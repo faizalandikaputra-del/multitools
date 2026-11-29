@@ -1567,18 +1567,6 @@ html[data-theme="light"]:not(.has-bg-media) .idle-message {
 /* ---------- Easy Layer options (Auto Parent switch) ---------- */
 .el-options { display: flex; flex-direction: column; gap: var(--space-1); margin-bottom: var(--space-3); }
 .el-flip { display: flex; flex-direction: column; gap: var(--space-1); margin-top: var(--space-3); }
-/* Sequence + Twixtor: two tiles (same look as Flip) and a compact options list */
-.el-clip { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-3); align-self: stretch; }
-.clip-opts { display: flex; flex-direction: column; gap: var(--space-1); }
-.clip-opts > #clip-speed, .clip-opts > label[for="clip-speed"] { margin-top: var(--space-2); }   /* Sequence rows above, Twixtor rows below */
-.clip-field {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
-  padding: 0.3rem 0.3rem 0.3rem 0.6rem; border-radius: var(--radius-s); background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--border); font-size: 0.72rem;
-}
-.clip-field > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.clip-num { width: 4.75rem; flex: 0 0 auto; padding: 0.3rem 0.5rem; text-align: right; font-variant-numeric: tabular-nums; }
-.switch-row > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- Animation Presets tab ---------- */
 /* Categorized/Ungrouped preset groups (host.jsx PRE_list -> {categorized, uncategorized}). preset-area

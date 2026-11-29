@@ -559,6 +559,7 @@
     renderDetached: function (tabId) {
       var cfg = TABS[tabId], b = null;
       if (cfg && cfg.custom === "utilityTools") { b = UtilityTools.render(); }
+      else if (cfg && cfg.custom === "quickCompEdit") { b = QuickCompEdit.render(); }
       if (b && window.PanelRefinements && window.PanelRefinements.groupifyTaSections) { window.PanelRefinements.groupifyTaSections(b, { tabId: tabId }); }
       return b;
     }
@@ -1297,7 +1298,8 @@
       // "selection changed" event - so this stays lightweight and self-cancels once the tab's
       // markup is no longer in the document (i.e. the user switched to another tab).
       var pollHandle = setInterval(function () {
-        if (!document.body.contains(wrap)) { clearInterval(pollHandle); return; }
+        // alive = the tab is on screen OR at least one of its cards lives in the dynamic island (a card dragged there keeps working)
+        if (!document.body.contains(wrap) && ![noteEl, startEl, resNoteEl, customWEl, fpsCustomEl, keepEl, matchBtn].some(function (n) { return n && document.body.contains(n); })) { clearInterval(pollHandle); return; }
         if (isBusy()) { return; }
         if (window.__mtMoving) { return; }   // fixCursor-H: no host call while the pointer is in the panel (it resets the cursor)
         if (window.__mtSettingsOpen && window.__mtSettingsOpen()) { return; }   // same while a Settings window is open

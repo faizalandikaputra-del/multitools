@@ -12,7 +12,7 @@
 (function () {
   "use strict";
   var KEY = "mtx.island.boxes", MIME = "text/mt-box";
-  var PIN_TABS = { "tools": 1 };                      // add a tab id here to make its boxes movable (its render() must keep using the element it returned)
+  var PIN_TABS = { "tools": 1, "quick-comp-edit": 1 };                      // add a tab id here to make its boxes movable (its render() must keep using the element it returned)
   var pinned = [], hosted = {}, known = {}, started = false;
 
   function load() { try { var a = JSON.parse(localStorage.getItem(KEY) || "[]"); pinned = (Object.prototype.toString.call(a) === "[object Array]") ? a.filter(function (x) { return typeof x === "string"; }) : []; } catch (e) { pinned = []; } }
@@ -28,6 +28,8 @@
     var l = group.querySelector(".ta-group-label"), t = l ? l.textContent : "";
     return tabId + "::" + t.replace(/\s+/g, " ").trim().replace(/\s*\(\d+\)\s*$/, "");
   }
+  function changed() { try { window.dispatchEvent(new Event("mt-boxes-changed")); } catch (e) { } }      // js/mt-tools-layout.js redraws the Compact icon bar
+  function iconHtml(group) { var s = group && group.querySelector(".ta-group-ico svg"); return s ? s.outerHTML : ""; }
   function labelOf(key) { return key.substring(key.indexOf("::") + 2); }
   function tabOf(key) { return key.substring(0, key.indexOf("::")); }
 
@@ -63,9 +65,11 @@
   }
 
   /* ---- the row that stays in the tab ---- */
-  function placeholder(key) {
+  function placeholder(key, group) {
     var p = el("div", "mi-moved"), b = el("button", "mi-moved-back", "Bring back");
     p.setAttribute("data-box-moved", key);
+    p.__mtIcon = iconHtml(group);                                                                // the Compact icon bar keeps this box's icon
+
     p.appendChild(el("span", "mi-moved-label", esc(labelOf(key))));
     p.appendChild(el("span", "mi-moved-note", "Pinned"));
     b.type = "button"; b.setAttribute("aria-label", "Bring " + labelOf(key) + " back to the tab");
@@ -98,11 +102,12 @@
     if (hosted[key]) { return false; }
     g = findGroup(key);
     if (!g) { toast("That box is not on screen.", true); return false; }
-    ph = placeholder(key);
+    ph = placeholder(key, g);
     g.parentNode.replaceChild(ph, g);
     if (!host(g, key)) { ph.parentNode.replaceChild(g, ph); return false; }
     if (pinned.indexOf(key) < 0) { pinned.push(key); save(); }
     if (i && i.focusBoxes) { i.focusBoxes(); }
+    changed();
     return true;
   }
 
@@ -114,6 +119,7 @@
     if (ph && ph.parentNode) { ph.parentNode.replaceChild(g, ph); } else if (box.parentNode) { box.parentNode.removeChild(box); }
     if (box.parentNode) { box.parentNode.removeChild(box); }
     var i = isle(); if (i && i.boxesChanged) { i.boxesChanged(count()); }
+    changed();
   }
 
   /* island turned off: every box goes back to its tab (the remembered list stays, so turning it on again moves them back) */
@@ -123,8 +129,9 @@
     all = document.querySelectorAll(".ta-group[data-box-key]");                                    // turned on again: boxes that are on screen and remembered go back in
     for (i = 0; i < all.length; i++) {
       key = all[i].getAttribute("data-box-key");
-      if (pinned.indexOf(key) >= 0 && !hosted[key]) { var ph = placeholder(key); all[i].parentNode.replaceChild(ph, all[i]); if (!host(all[i], key)) { ph.parentNode.replaceChild(all[i], ph); } }
+      if (pinned.indexOf(key) >= 0 && !hosted[key]) { var ph = placeholder(key, all[i]); all[i].parentNode.replaceChild(ph, all[i]); if (!host(all[i], key)) { ph.parentNode.replaceChild(all[i], ph); } }
     }
+    changed();
   }
   function returnToTab(key) {
     var box = hosted[key], g = box && box.firstChild, ph = findPlaceholder(key);
@@ -133,20 +140,22 @@
     if (ph && ph.parentNode) { ph.parentNode.replaceChild(g, ph); }
     if (box.parentNode) { box.parentNode.removeChild(box); }
     var i = isle(); if (i && i.boxesChanged) { i.boxesChanged(count()); }
+    changed();
   }
 
   /* ---- called for every tab render (and once for a detached render at start) ---- */
   function afterRender(tabId, built) {
     var groups, i, g, key, on;
     if (!PIN_TABS[tabId] || !built) { return; }
+    // v2: Quick Comp Edit joined (PIN_TABS). Its render() reads every field once into variables and its poll now lives as long as any of its fields is on screen (main.js).
     shim(built);
     groups = Element.prototype.querySelectorAll.call(built, ":scope > .ta-group");
     on = enabled();
     for (i = 0; i < groups.length; i++) {
       g = groups[i]; key = keyOf(tabId, g); decorate(g, key);
       if (!on || pinned.indexOf(key) < 0) { continue; }
-      if (hosted[key]) { g.parentNode.replaceChild(placeholder(key), g); continue; }              // the live one is already in the island: this fresh copy is dropped
-      g.parentNode.replaceChild(placeholder(key), g); host(g, key);                               // first time since start: this copy becomes the live one
+      if (hosted[key]) { g.parentNode.replaceChild(placeholder(key, g), g); continue; }           // the live one is already in the island: this fresh copy is dropped
+      g.parentNode.replaceChild(placeholder(key, g), g); host(g, key);                               // first time since start: this copy becomes the live one
     }
   }
 

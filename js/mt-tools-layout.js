@@ -28,14 +28,23 @@
   function tabTitle() { var t = $("panel-title"); return t ? t.textContent : ""; }
   function isTools() { return COMPACT_TABS.indexOf(tabTitle()) >= 0; }
   function selKey() { var t = tabTitle(); return t === "Tools" ? SEL : SEL + "." + t; }
-  function labelOf(g) { var l = g.querySelector(".ta-group-label"); return l ? l.textContent.replace(/\s+/g, " ").trim() : ""; }
-  function iconOf(g) {
-    var s = g.querySelector(".ta-group-ico svg");
-    return s ? s.outerHTML : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/></svg>';
+  // A card the user dragged onto the dynamic island is replaced in the tab by a ".mi-moved" row (js/mt-island-boxes.js).
+  // It keeps its icon in the bar, so the bar always shows every card (pinned ones get a dot).
+  function isMoved(g) { return !!(g.classList && g.classList.contains("mi-moved")); }
+  function items(h) { return Array.prototype.slice.call(Element.prototype.querySelectorAll.call(h, ":scope > .ta-group, :scope > .mi-moved[data-box-moved]")); }
+  function labelOf(g) {
+    if (isMoved(g)) { var k = g.getAttribute("data-box-moved") || ""; return k.substring(k.indexOf("::") + 2); }
+    var l = g.querySelector(".ta-group-label"); return l ? l.textContent.replace(/\s+/g, " ").trim() : "";
   }
+  function iconOf(g) {
+    var s = isMoved(g) ? g.__mtIcon : (g.querySelector(".ta-group-ico svg") || {}).outerHTML;
+    return s ? s : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/></svg>';
+  }
+  function islandOn() { try { return !!(window.MTIsland && window.MTIsland.isEnabled && window.MTIsland.isEnabled()); } catch (e) { return false; } }
 
   // A card the bar had to open (it was collapsed) is closed again when it is deselected / the layout goes back to Normal.
   function openCard(g) {
+    if (isMoved(g)) { return; }
     var body = g.querySelector(".ta-group-body"), head = g.querySelector(".ta-group-head");
     if (g.classList.contains("is-open")) { if (body) { body.style.maxHeight = "none"; } return; }
     g.setAttribute("data-mtt-opened", "1");
@@ -44,7 +53,7 @@
     if (head) { head.setAttribute("aria-expanded", "true"); }
   }
   function restoreCard(g) {
-    if (g.getAttribute("data-mtt-opened") !== "1") { return; }
+    if (isMoved(g) || g.getAttribute("data-mtt-opened") !== "1") { return; }
     var body = g.querySelector(".ta-group-body"), head = g.querySelector(".ta-group-head");
     g.removeAttribute("data-mtt-opened");
     g.classList.remove("is-open");
@@ -52,10 +61,10 @@
     if (head) { head.setAttribute("aria-expanded", "false"); }
   }
 
-  function host() { var g = panel && panel.querySelector(".ta-group"); return g ? g.parentNode : null; }
+  function host() { var g = panel && panel.querySelector(".ta-group, .mi-moved[data-box-moved]"); return g ? g.parentNode : null; }
 
   function select(h, i) {
-    var groups = qa(h, ":scope > .ta-group"), btns = qa(h, ":scope > .mtt-bar .mtt-ico"), k;
+    var groups = items(h), btns = qa(h, ":scope > .mtt-bar .mtt-ico"), k;
     if (i < 0 || i >= groups.length) { i = 0; }
     for (k = 0; k < groups.length; k++) {
       var on = k === i;
@@ -70,14 +79,14 @@
     var bar = h.querySelector(":scope > .mtt-bar");
     if (bar) { bar.parentNode.removeChild(bar); }
     h.classList.remove("mtt-host");
-    qa(h, ":scope > .ta-group").forEach(function (g) { g.classList.remove("mtt-on"); restoreCard(g); });
+    items(h).forEach(function (g) { g.classList.remove("mtt-on"); restoreCard(g); });
   }
 
   function enhance() {
     var h = host();
     if (!h || !isTools()) { return; }
     if (layout() !== "compact") { teardown(h); return; }
-    var groups = qa(h, ":scope > .ta-group");
+    var groups = items(h);
     if (!groups.length) { return; }
     var sig = groups.map(labelOf).join("|"), bar = h.querySelector(":scope > .mtt-bar");
     if (bar && bar.getAttribute("data-sig") === sig) { return; }
@@ -90,13 +99,27 @@
     bar.setAttribute("aria-label", tabTitle());
     bar.setAttribute("data-sig", sig);
     bar.innerHTML = groups.map(function (g, i) {
-      var name = esc(labelOf(g));
-      return '<button type="button" class="mtt-ico" role="tab" aria-selected="false" data-i="' + i + '" style="--i:' + i + '" title="' + name + '" aria-label="' + name + '">' + iconOf(g) + "</button>";
+      var name = esc(labelOf(g)), pin = isMoved(g);
+      return '<button type="button" class="mtt-ico' + (pin ? " is-pinned" : "") + '" role="tab" aria-selected="false" data-i="' + i + '" style="--i:' + i + '" title="' + name + (pin ? " (in the island)" : "") + '" aria-label="' + name + (pin ? ", in the island" : "") + '">' + iconOf(g) + "</button>";
     }).join("");
     bar.addEventListener("click", function (e) {
       var b = e.target; while (b && b !== bar && !(b.classList && b.classList.contains("mtt-ico"))) { b = b.parentNode; }
       if (b && b !== bar) { select(h, parseInt(b.getAttribute("data-i"), 10)); }
     });
+    // Drag an icon onto the dynamic island = the whole card moves there (js/mt-island-boxes.js, same as dragging its header in the Normal layout).
+    // Only cards that are in the tab can be dragged; a pinned one (dot) is brought back from the island or from the row below the bar.
+    bar.addEventListener("dragstart", function (e) {
+      var b = e.target, g, key;
+      while (b && b !== bar && !(b.classList && b.classList.contains("mtt-ico"))) { b = b.parentNode; }
+      if (!b || b === bar) { return; }
+      g = items(h)[parseInt(b.getAttribute("data-i"), 10)];
+      key = g && !isMoved(g) ? g.getAttribute("data-box-key") : "";
+      if (!key || !window.MTBoxes || !islandOn()) { e.preventDefault(); return; }
+      openCard(g);                                                           // it must be open when it lands in the island (closed again if the drag is cancelled: select() does that)
+      try { e.dataTransfer.setData(window.MTBoxes.mime || "text/mt-box", key); e.dataTransfer.setData("text/plain", labelOf(g)); e.dataTransfer.effectAllowed = "move"; } catch (er) { }
+      root.classList.add("mt-dragging-tool");
+    });
+    bar.addEventListener("dragend", function () { root.classList.remove("mt-dragging-tool"); });
     bar.addEventListener("keydown", function (e) {   // arrow keys move between the icons, like any tab list
       var d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
       if (!d) { return; }
@@ -104,6 +127,7 @@
       e.preventDefault(); select(h, next);
       var nb = qa(bar, ".mtt-ico")[next]; if (nb) { nb.focus(); }
     });
+    qa(bar, ".mtt-ico").forEach(function (b) { b.draggable = !b.classList.contains("is-pinned"); });
     h.classList.add("mtt-host");
     h.insertBefore(bar, h.firstChild);
     // Entrance: the icons pop in one after another (css .mtt-bar.is-fresh). The class is dropped afterwards so a held
@@ -146,6 +170,24 @@
     whLastStep = now;
     select(bar.parentNode, next);
   }, { passive: false, capture: true });
+
+  // A card went to / came back from the island: update the icons in place (no rebuild, so no pop-in animation) and keep the picked card.
+  window.addEventListener("mt-boxes-changed", function () {
+    var h = isTools() ? host() : null, bar = h && h.querySelector(":scope > .mtt-bar"), list, btns, k, cur;
+    if (!h || layout() !== "compact") { return; }
+    if (!bar) { schedule(); return; }
+    list = items(h); btns = qa(bar, ".mtt-ico");
+    if (list.length !== btns.length) { bar.parentNode.removeChild(bar); schedule(); return; }
+    for (k = 0; k < list.length; k++) {
+      var pin = isMoved(list[k]), name = labelOf(list[k]);
+      btns[k].classList.toggle("is-pinned", pin);
+      btns[k].draggable = !pin;
+      btns[k].title = name + (pin ? " (in the island)" : "");
+      btns[k].setAttribute("aria-label", name + (pin ? ", in the island" : ""));
+    }
+    cur = parseInt(get(selKey()), 10);
+    select(h, isFinite(cur) ? cur : 0);
+  });
 
   // The tab is rebuilt on every tab switch, and mt-newtools.js renames / rebuilds some cards a moment later: run again.
   var timers = [];

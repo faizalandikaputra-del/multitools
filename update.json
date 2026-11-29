@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.258",
-    "changelog":  "- Update 1.8.258",
+    "latest_version":  "1.8.259",
+    "changelog":  "- Update 1.8.259",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -71,6 +71,10 @@
                       "sha256":  "85be8e26bc8f29fc7c17b006f79e45bcbba6840dff1fcb3931334480ac329d51"
                   },
                   {
+                      "path":  "css/mt-fit-narrow.css",
+                      "sha256":  "6d5841cee356737d7563c30288d04dab92eecc9e61d4ab241f20cb8a78788c91"
+                  },
+                  {
                       "path":  "css/mt-gif-export.css",
                       "sha256":  "6290753c0ea1d47364c9f6dcbd0e3fb7119df5faef71b7354d2a06da7e5b2857"
                   },
@@ -136,7 +140,7 @@
                   },
                   {
                       "path":  "css/mt-palette-ui.css",
-                      "sha256":  "0b8308d64e9fdbc88f36cd7842b4c350f517987033341354498f4674a607f6d6"
+                      "sha256":  "e1e29120cffefd02b3b1699a21c4d4432120d551c71745e6b9b062a8f0b23d78"
                   },
                   {
                       "path":  "css/mt-preset-actions.css",
@@ -152,7 +156,7 @@
                   },
                   {
                       "path":  "css/mt-presets-tidy.css",
-                      "sha256":  "ae58103eb5461d0122d071e3819e3bc8eaaee541f9c0104d7575a8bedbee9914"
+                      "sha256":  "33e25ed46c8d52f090780235fac2a6b1c8bf86c37f7cf3d8d998a0370125a949"
                   },
                   {
                       "path":  "css/mt-preset-support.css",
@@ -196,7 +200,7 @@
                   },
                   {
                       "path":  "css/mt-shape.css",
-                      "sha256":  "8c658f3be1ac2bfad59f8ea37eeaeafd6c3bbc0254640c9961b0ba21afbb1e55"
+                      "sha256":  "a7da5196f37b575d9208b7a3624d52bd83656442fc9037bcdaa8f1dcecdac74c"
                   },
                   {
                       "path":  "css/mt-smooth.css",
@@ -272,7 +276,7 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "0a1972553ba80db1c427c0977e13725dfa9464da26537e8ac2aeae63608c6102"
+                      "sha256":  "7aa1de3697cb62459b67d4ceaf46b10ffc94a696023e01a9ac4a04c0fbed7282"
                   },
                   {
                       "path":  "html/settings.html",
@@ -292,7 +296,7 @@
                   },
                   {
                       "path":  "js/main.js",
-                      "sha256":  "3aa896037e3c89bd592eef6483d7c5469d565c725d6fb15743dff165a43123cf"
+                      "sha256":  "c2b6bcf63e3d4fab1e89f2522961fbc9d3e6902224ee4a8e00be1d85019dbda1"
                   },
                   {
                       "path":  "js/mt-anim.js",
@@ -788,7 +792,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "8b7334765b2783be9df9a0397ca49c4efdab5cdf8ae55b8ecfacf2e8ba85039d"
+                      "sha256":  "d9939db6d3664784949802a471b36879db16cd78ead8b0456d36cfe9fb5a872e"
                   }
               ]
 }

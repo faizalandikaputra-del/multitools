@@ -1,0 +1,10 @@
+/* Multi Tool - mt-fit-narrow.css (v1)
+   Narrow-panel fixes: the panel can be resized freely, so boxes wrap onto a new line instead of shrinking into thin slivers or clipped labels.
+   Flex + margins only (no flex-gap), CEF 74 safe. Color Palette strips live in mt-palette-ui.css, Shape tiles in mt-shape.css, Preset Folder buttons in mt-presets-tidy.css. */
+
+/* Animator Text: "Import from layer" + "Reset" wrap to two rows when the panel is narrow */
+.tf-actions { flex-wrap: wrap; margin: -0.25rem; }
+.tf-actions .btn, .tf-actions .tf-import, .tf-actions .tf-reset { flex: 1 1 7rem; width: auto; min-width: 0; margin: 0.25rem; white-space: normal; line-height: 1.2; }
+
+/* Export GIF > Background: "Transparent" needs more room than the other chip rows, so the three chips drop to a second line before the label collides */
+.chips.chips-wide { grid-template-columns: repeat(auto-fit, minmax(5.6rem, 1fr)); }

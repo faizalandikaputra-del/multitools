@@ -37,7 +37,7 @@
 /* ---------- list + tiles ---------- */
 .sh-gh { display: flex; align-items: baseline; margin: 0.35rem 0 0.5rem; font-size: 0.74rem; }
 .sh-gh b { color: var(--text); font-weight: 700; white-space: nowrap; }
-.sh-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-gap: 8px; margin-bottom: 0.9rem; }
+.sh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr)); grid-gap: 8px;   /* tiles keep a minimum width and wrap, never turn into tall thin pills */ margin-bottom: 0.9rem; }
 .sh-swap { animation: sh-swap 0.3s var(--sh-soft) both; }
 @keyframes sh-swap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .sh-empty { margin: 1.4rem 0; text-align: center; color: var(--text-dim); font-size: 0.8rem; }

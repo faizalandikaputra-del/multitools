@@ -2487,7 +2487,7 @@
             row.push('<button type="button" class="cp-chip cp-label-chip" data-label="' + l.index + '" data-ink="' + inkOf(l.hex) + '" style="background:' + l.hex + '" title="' + l.name + '" aria-label="Label color ' + l.name + '">' +
               '<span class="cp-chip-hex">' + l.name + "</span></button>");
           }
-          rows.push('<div class="cp-strip">' + row.join("") + "</div>");
+          rows.push('<div class="cp-strip cp-strip-lab">' + row.join("") + "</div>");
         }
         return rows.join("");
       })();
@@ -2568,12 +2568,22 @@
         Store.set("cpSwatchTab", key);
       });
       function moveSegInd() {
-        var ind = wrap.querySelector(".cp-seg-ind"), btns = wrap.querySelectorAll("[data-cp-tab]"), i, idx = 0;
+        var ind = wrap.querySelector(".cp-seg-ind"), btns = wrap.querySelectorAll("[data-cp-tab]"), i, idx = 0, b;
         if (!ind) { return; }
         for (i = 0; i < btns.length; i++) { if (btns[i].classList.contains("is-active")) { idx = i; } }
-        ind.style.transform = "translateX(" + (idx * 100) + "%)";
+        b = btns[idx];
+        if (b && b.offsetWidth > 0) {
+          // follow the real button box, so the thumb stays right when the switch wraps to two rows in a narrow panel
+          ind.style.left = "0"; ind.style.top = "0"; ind.style.bottom = "auto";
+          ind.style.width = b.offsetWidth + "px"; ind.style.height = b.offsetHeight + "px";
+          ind.style.transform = "translate(" + b.offsetLeft + "px," + b.offsetTop + "px)";
+        } else {
+          ind.style.left = ""; ind.style.top = ""; ind.style.bottom = ""; ind.style.width = ""; ind.style.height = "";
+          ind.style.transform = "translateX(" + (idx * 100) + "%)";
+        }
       }
       moveSegInd();
+      try { var segBox = wrap.querySelector(".cp-seg"); if (window.ResizeObserver && segBox) { new ResizeObserver(function () { moveSegInd(); }).observe(segBox); } } catch (eSegRo) { }   // layout only, never calls the host
 
       // Mouse wheel over the source switch (Curated / Saved / Image / Labels) = next / previous source. One notch = one step,
       // touchpad deltas are collected to ~55px, no wrap. Registered once on window (capture) so smooth-scroll.js never scrolls
@@ -3574,7 +3584,7 @@
             '<label class="chip"><input type="radio" name="gif-colors" value="64"><span>64</span></label>' +
           '</div>' +
           '<span class="gif-label">Background</span>' +
-          '<div class="chips chips-3">' +
+          '<div class="chips chips-3 chips-wide">' +
             '<label class="chip"><input type="radio" name="gif-bg" value="transparent" checked><span>Transparent</span></label>' +
             '<label class="chip"><input type="radio" name="gif-bg" value="white"><span>White</span></label>' +
             '<label class="chip"><input type="radio" name="gif-bg" value="black"><span>Black</span></label>' +

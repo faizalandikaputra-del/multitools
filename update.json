@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.247",
-    "changelog":  "- Update 1.8.247",
+    "latest_version":  "1.8.248",
+    "changelog":  "- Update 1.8.248",
     "files":  [
                   {
                       "path":  "banzal/css/style.css",
@@ -296,7 +296,7 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "d6cd39a02eb7ad92187ac74f6e7ac15d4a6502e2d2d608eaafa4df17db3e578b"
+                      "sha256":  "874527f6c4d4e9574b8c65cc465ed7de83fa4ce82deaa7dcb7c4fdb0982b2bac"
                   },
                   {
                       "path":  "html/settings.html",
@@ -812,7 +812,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "29435d9de52d5eff23ecc68351229b92f1f905c6bb392cf571e054360426e640"
+                      "sha256":  "1bb535a124f6781178381251e6d9a8a247d00a55c136e5c573ebdee8104bd9f7"
                   }
               ]
 }

@@ -2957,3 +2957,15 @@ island-box-x-tidy (tombol silang kotak di dynamic island lebih rapi dan sejajar)
   - Perubahan: x kini item terakhir di baris header (ikon, judul, panah, x), jadi satu garis tengah dengan yang lain. Bulat 20 px, ikon silang 9 px, latar putih 10 persen (hover merah seperti sebelumnya), jarak ke panah satu gap baris + 4 px. Padding kanan 56 px header island dihapus. Elemen x kini span role="button" (tombol di dalam tombol header tidak valid), bisa dengan Tab, Enter dan Spasi, klik tidak ikut melipat header.
   - Uji (Chromium headless, panel 380x700): garis tengah header, ikon, judul, panah dan x sama (124,8 px), klik x dan Enter pada x menghapus salinan, tanpa error konsol. Belum diuji di After Effects asli.
   - Files: js/mt-island-boxes.js (v5), css/mt-island-boxes.css (?v=3), html/index.html (?v=), README.txt. Versi tidak diubah.
+
+island-pin-button (tombol pin di header tiap card: satu klik = pin ke dynamic island, tanpa drag)
+  - Laporan: user tidak bisa menambahkan kotak (card) ke dynamic island. Drag HTML5 di panel CEP belum terbukti jalan (catatan lama di README juga menyebut hal ini).
+  - Perubahan: setiap card Tools dan Quick Comp Edit punya tombol pin bulat 22 px di header (urutan: ikon, nama, pin, panah). Klik = pin ke island (island terbuka di tampilan Pin, toast "Pinned."). Klik lagi saat sudah di island = hapus salinan (toast "Removed from the island."). Pin menyala (warna aksen, terisi) selama salinannya ada di island. Bisa dengan Tab, Enter, Spasi. Klik pin tidak melipat card. Island dimatikan di Settings = toast "Turn on the dynamic island in Settings first."
+  - Layout Compact: header card terpilih tetap tidak bisa diklik, tetapi pin di kanan judul bisa (pointer-events auto). Drag header (Normal) dan drag ikon (Compact) tetap ada sebagai cara kedua.
+  - Files: js/mt-island-boxes.js (v6: PIN_SVG, addPin, paintPin, repaintPins, togglePin; changed() ikut mengecat ulang pin), css/mt-island-boxes.css (?v=4), html/index.html, README.txt. Versi tidak diubah.
+  - Uji (node dengan DOM tiruan, 14 pemeriksaan): pin tertambah di header sebelum panah, klik pin = salinan di island + toast Pinned., klik tidak ikut melipat header, klik kedua = hapus, Enter dan Spasi bekerja, island mati = toast error tanpa pin, render ulang tidak menggandakan pin. Tanpa uji tampilan (Chromium tidak tersedia di sesi ini) dan tanpa After Effects asli.
+
+island-drag-only (pin ke dynamic island hanya lewat drag, tombol pin dihapus)
+  - Permintaan: kotak (card) hanya bisa ditambahkan ke dynamic island lewat drag. Tombol pin dari entri island-pin-button di atas dihapus.
+  - Perubahan: js/mt-island-boxes.js dan css/mt-island-boxes.css kembali ke isi v5 (tombol pin, toast "Removed from the island." dan aturan Compact pointer-events pin hilang). Cara pin: tarik header card (layout Normal) atau ikon (layout Compact) ke dynamic island. Hapus salinan lewat tombol x di island.
+  - Files: js/mt-island-boxes.js (v7 di ?v=, isi sama dengan v5), css/mt-island-boxes.css (?v=5), html/index.html, README.txt. Versi tidak diubah.

@@ -2969,3 +2969,10 @@ island-drag-only (pin ke dynamic island hanya lewat drag, tombol pin dihapus)
   - Permintaan: kotak (card) hanya bisa ditambahkan ke dynamic island lewat drag. Tombol pin dari entri island-pin-button di atas dihapus.
   - Perubahan: js/mt-island-boxes.js dan css/mt-island-boxes.css kembali ke isi v5 (tombol pin, toast "Removed from the island." dan aturan Compact pointer-events pin hilang). Cara pin: tarik header card (layout Normal) atau ikon (layout Compact) ke dynamic island. Hapus salinan lewat tombol x di island.
   - Files: js/mt-island-boxes.js (v7 di ?v=, isi sama dengan v5), css/mt-island-boxes.css (?v=5), html/index.html, README.txt. Versi tidak diubah.
+
+island-box-drop-fix (kotak tidak bisa dijatuhkan ke dynamic island: dropEffect cocok dengan effectAllowed)
+  - Laporan (screenshot tampilan Pin saat kotak ditarik, "Nothing pinned yet"): island terbuka dan area drop menyala, tetapi kotak tidak bisa ditaruh.
+  - Penyebab: sumber drag kotak (header card dan ikon Compact) memakai effectAllowed "copy" sejak island-copy-stay, tetapi island menjawab dragover dengan dropEffect "move" untuk kotak. Bila dropEffect tidak termasuk effectAllowed, browser membatalkan drop dan event drop tidak pernah terkirim. Tile tool dan preset tidak kena karena keduanya "copy". Uji headless dengan event buatan tidak menangkap ini karena event buatan tidak menjalankan aturan browser itu.
+  - Perbaikan: js/mt-island.js dragover memakai dropEffect "copy" untuk semua jenis drag. Cara drag tidak berubah. Tombol pin tetap tidak ada (drag adalah satu-satunya cara).
+  - Files: js/mt-island.js (?v=24), html/index.html, README.txt. Versi tidak diubah.
+  - Uji: node --check saja. Tanpa uji tarik nyata (Chromium tidak tersedia di sesi ini) dan tanpa After Effects asli.

@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.248",
-    "changelog":  "- Update 1.8.248",
+    "latest_version":  "1.8.249",
+    "changelog":  "- Update 1.8.249",
     "files":  [
                   {
                       "path":  "banzal/css/style.css",
@@ -296,7 +296,7 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "874527f6c4d4e9574b8c65cc465ed7de83fa4ce82deaa7dcb7c4fdb0982b2bac"
+                      "sha256":  "a0187d47b2700b85110f1bf9a7ad6e9d64a9ddc7861be278af71266910b24c1c"
                   },
                   {
                       "path":  "html/settings.html",
@@ -372,7 +372,7 @@
                   },
                   {
                       "path":  "js/mt-island.js",
-                      "sha256":  "2fdcfab4bd969fb6de9cdc9604f8a96356a336b24ae64a6e87db63a8d571f243"
+                      "sha256":  "7d5f9bea6282e8136eef89598d146ee50020c5433dd4f4a5ebab256d4c109e85"
                   },
                   {
                       "path":  "js/mt-island-boxes.js",
@@ -812,7 +812,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "1bb535a124f6781178381251e6d9a8a247d00a55c136e5c573ebdee8104bd9f7"
+                      "sha256":  "1a114d64f883e33ed6444c37ec028c1c4a609aeb4db20409838d44c76e90f6cf"
                   }
               ]
 }

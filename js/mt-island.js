@@ -483,7 +483,7 @@
       if (!open) { setOpen(true); }
       if (view !== "fav") { pick("fav"); }
     });
-    root.addEventListener("dragover", function (e) { if (!isToolDrag(e)) { return; } e.preventDefault(); try { e.dataTransfer.dropEffect = dragKind(e) === "box" ? "move" : "copy"; } catch (er) { } });
+    root.addEventListener("dragover", function (e) { if (!isToolDrag(e)) { return; } e.preventDefault(); try { e.dataTransfer.dropEffect = "copy"; } catch (er) { } });      // must be inside the source effectAllowed ("copy" for tiles, boxes and presets), else the browser cancels the drop
     root.addEventListener("dragleave", function (e) { if (!isToolDrag(e)) { return; } dropDepth = Math.max(0, dropDepth - 1); if (!dropDepth) { root.classList.remove("is-drop"); } });
     root.addEventListener("drop", function (e) {
       if (!isToolDrag(e)) { return; }

@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.235",
-    "changelog":  "- Update 1.8.235",
+    "latest_version":  "1.8.236",
+    "changelog":  "- Update 1.8.236",
     "files":  [
                   {
                       "path":  "banzal/css/style.css",
@@ -16,11 +16,11 @@
                   },
                   {
                       "path":  "banzal/js/mt-bridge.js",
-                      "sha256":  "fac5eb030d2feb6295a733372561ee8128179af62255946a0c152e15ecbc6508"
+                      "sha256":  "6c3c88450677744331c62e96df2c912f988cd72023584593884632266e6dc3eb"
                   },
                   {
                       "path":  "banzal/jsx/host.jsx",
-                      "sha256":  "41a74ced80cfc8e3d2a1ec916cdccd58e6a4dad2182559a2111bf833e6392dbb"
+                      "sha256":  "f8768cae5a6cb3ec7c3b9fbc0ac2be7bc616e678c1c18dd31aff3e7f34c6cd54"
                   },
                   {
                       "path":  "banzal/VERSION",
@@ -296,7 +296,7 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "59e31648e29c1d4421464a6a3b15bb8e0e46f9024eb2283307ed187bf5582818"
+                      "sha256":  "36107a6c12542be4d0ed7b45aa3a434ab750f2285b9a3ea706677597ac9c2da5"
                   },
                   {
                       "path":  "html/settings.html",
@@ -332,7 +332,7 @@
                   },
                   {
                       "path":  "js/mt-banzal.js",
-                      "sha256":  "a35e35ac0b973b2e5c0e71001fd2a03f9ba2abc4172d8e4294ba35cd79bd7cca"
+                      "sha256":  "38d810bddc9f3654f227a15a7be4a0c4d13c26edbfc778d3fc1fdb6019561362"
                   },
                   {
                       "path":  "js/mt-bg-preview.js",
@@ -812,7 +812,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "6c1a05c713505d998d793eda1eae80a2d844a666729790b7571bbb79da202f9d"
+                      "sha256":  "063d3d56fe806b304591f3e269561e3ded5d92e3b0c84b2dd83680f34faff845"
                   }
               ]
 }

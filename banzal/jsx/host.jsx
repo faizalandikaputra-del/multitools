@@ -36,3 +36,17 @@ function bzBackup(srcPath) {
         return JSON.stringify({ ok: false, reason: String(e) });
     }
 }
+
+// Multi Tool theme color, read from the ExtendScript host. Multi Tool writes it ($.global.__mtAccent live, app.settings "MultiTool"/"accent"
+// so it survives a restart). Every CEP panel of After Effects talks to the same host, so this works even when CEP events or
+// localStorage are not shared between the two panels. Returns "#rrggbb" or "". No file access, so the
+// "Allow Scripts to Write Files" preference is not needed.
+function bzGetAccent() {
+    try {
+        var h = $.global.__mtAccent;
+        if (!h && app.settings.haveSetting("MultiTool", "accent")) { h = app.settings.getSetting("MultiTool", "accent"); }
+        return (h && /^#[0-9a-fA-F]{6}$/.test(String(h))) ? String(h) : "";
+    } catch (e) {
+        return "";
+    }
+}

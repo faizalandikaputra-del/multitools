@@ -41,17 +41,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* no focus outlines anywhere */
 *, *:focus, *:focus-visible { outline: none !important; }
 
-/* top bar */
-.bar {
-  position: absolute; top: 0; left: 0; right: 0; z-index: 5;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 8px 6px;
-  background: rgba(0, 0, 0, .8); border-bottom: 1px solid var(--line);
-}
-.bar, .dock { transition: transform .22s var(--ease), opacity .22s var(--ease), visibility 0s linear 0s; }
-.bar .btn { flex: none; }
-.info { flex: 1 1 60px; min-width: 0; overflow: hidden; display: flex; gap: 8px; align-items: baseline; }
-.info .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 0 1 auto; }
-.info .dims { flex: none; color: var(--mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dock { transition: transform .22s var(--ease), opacity .22s var(--ease), visibility 0s linear 0s; }
 
 .btn {
   height: 26px; padding: 0 10px; border-radius: 8px;
@@ -177,8 +167,10 @@ input[type="range"]:disabled::-webkit-slider-thumb { transform: none; }
 .chip:hover { background: rgba(255, 255, 255, .12); }
 .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: rgba(var(--accent-rgb), .8); }
 
-.foot { flex: none; cursor: pointer; position: relative; display: flex; align-items: center; justify-content: center; min-height: 30px; padding: 4px 36px; }
-.credit { color: var(--mute); font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* bottom bar: file, background and lock buttons on the left, collapse arrow on the right */
+.foot { flex: none; cursor: pointer; position: relative; display: flex; align-items: center; justify-content: flex-start; min-height: 34px; padding: 4px 40px 4px 8px; }
+.tools { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.tools .btn { flex: none; }
 .chev { position: absolute; right: 10px; top: 50%; margin-top: -11px; width: 22px; height: 22px; border: 0; background: transparent; color: var(--mute); border-radius: 11px; display: grid; place-items: center; }
 .chev:hover { color: var(--ink); background: var(--fill-hover); }
 .chev svg { transition: transform .22s var(--ease); }
@@ -237,7 +229,7 @@ input[type="range"]:disabled::-webkit-slider-thumb { transform: none; }
 .trim-title { font-weight: 600; font-size: 13px; }
 .trim-len { color: var(--mute); font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .trim-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 10px; }
-#app.trimming .bar, #app.trimming .dock { opacity: 0; visibility: hidden; pointer-events: none; }
+#app.trimming .dock { opacity: 0; visibility: hidden; pointer-events: none; }
 
 /* composition guides: a thin light line over a soft dark one, so it reads on any picture */
 #guides { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
@@ -247,23 +239,22 @@ input[type="range"]:disabled::-webkit-slider-thumb { transform: none; }
 #guides .shade { stroke: rgba(0, 0, 0, .5); stroke-width: 3; }
 
 /* hold to see the original: every menu steps aside and the filter is off while the key or chip is held */
-#app.comparing .bar, #app.comparing .dock { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .1s var(--ease), visibility 0s linear .1s; }
+#app.comparing .dock { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .1s var(--ease), visibility 0s linear .1s; }
 
 /* focus (locked, or no activity for a moment): the menus slide away.
    While locked they reappear at the top and bottom edges. */
-#app.focus .bar, #app.focus .dock {
+#app.focus .dock {
   opacity: 0; visibility: hidden;
   transition: transform .22s var(--ease), opacity .22s var(--ease), visibility 0s linear .22s;
 }
-#app.focus .bar { transform: translateY(-100%); }
 #app.focus .dock { transform: translateY(100%); }
-#app.focus.show-top .bar, #app.focus.show-dock .dock {
+#app.focus.show-dock .dock {
   transform: none; opacity: 1; visibility: visible; transition-delay: 0s;
 }
 
 /* adjusting: while a slider is held, everything else fades so the image is easy to judge */
 .vbar, .tabs, .presetbar, .chips, .foot, .row, .vsummary, .trim-head, .trim-actions { transition: opacity .15s var(--ease); }
-#app.adjusting .bar, #app.adjusting .vbar, #app.adjusting .tabs, #app.adjusting .presetbar,
+#app.adjusting .vbar, #app.adjusting .tabs, #app.adjusting .presetbar,
 #app.adjusting .chips, #app.adjusting .foot, #app.adjusting .vsummary, #app.adjusting .trim-head,
 #app.adjusting .trim-actions, #app.adjusting .row:not(.active) { opacity: 0; pointer-events: none; }
 #app.adjusting .card::after, #app.adjusting .card::before,
@@ -273,7 +264,6 @@ input[type="range"]:disabled::-webkit-slider-thumb { transform: none; }
 
 /* narrow panel: keep every control readable and never overlapping */
 @media (max-width: 320px) {
-  .info .dims { display: none; }
   .dd-k { display: none; }
   .row, .row.has-rst { grid-template-columns: 1fr auto; grid-template-areas: "l o" "s s"; height: auto; gap: 0 8px; padding: 3px 0 5px; }
   .row.has-rst { grid-template-columns: 1fr auto 16px; grid-template-areas: "l o r" "s s s"; }
@@ -285,10 +275,9 @@ input[type="range"]:disabled::-webkit-slider-thumb { transform: none; }
   .panes { padding-left: 0; padding-right: 0; }
 }
 @media (max-width: 250px) {
-  .info { display: none; }
-  .foot { padding: 4px 30px 4px 10px; justify-content: flex-start; }
-  .bar { gap: 6px; padding: 6px; }
-  .bar .btn { padding: 0 8px; }
+  .foot { padding: 4px 30px 4px 6px; }
+  .tools { gap: 4px; }
+  .tools .btn.icon { min-width: 28px; padding: 0 6px; }
   .vbar { flex-wrap: wrap; }
   .vbar #seek { order: 9; flex: 1 0 100%; }
   .time { display: none; }
@@ -296,7 +285,6 @@ input[type="range"]:disabled::-webkit-slider-thumb { transform: none; }
 
 /* short panel: give the sliders more room, the viewer keeps a thin strip */
 @media (max-height: 300px) {
-  .bar { padding: 4px 8px 3px; }
   .card { margin: 4px 8px; }
   .tabs { margin-top: 6px; }
   .foot { min-height: 24px; padding-top: 0; padding-bottom: 0; }

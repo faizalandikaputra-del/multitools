@@ -2875,3 +2875,9 @@ rename-glass-comments (kata "glass" di komentar kode diganti)
   - Perubahan: sisa kata "glass" di komentar css, js, html (NeuCurve dan Banzal ikut) diganti "translucent" / "frosted" / "Base". Tidak ada perubahan fungsi atau tampilan (diuji: tangkapan layar sama, tanpa error).
   - Sengaja tetap: ikon hourglass, entri README lama (riwayat), dan nama kunci lama mtx.glassMode di 4 tempat (cadangan baca + migrasi ke mtx.baseMode, js/mt-uitheme.js, js/main.js, js/mt-material.js, js/mt-backup.js).
   - Files: komentar di css/*.css, js/*.js, html/*.html, neucurve/*, banzal/css/style.css, README.txt.
+
+banzal-single-bar (Banzal: menu atas digabung ke bar bawah)
+  - Perubahan: bar atas Banzal dihapus (nama file, ukuran, dan tiga tombol). Tiga tombol (Open file, Background, Apply/Adjust) pindah ke bar bawah, di kiri. Teks "(c) 2026 Banzal. All rights reserved." dihapus. Panah lipat tetap di kanan. Klik area kosong di bar tetap melipat/membuka kontrol; klik tombol tidak.
+  - Nama file dan ukuran tidak ditampilkan lagi sebagai teks: muncul di tooltip tombol Open ("Open file. Now showing: nama (WxH)").
+  - Saat Apply (terkunci) atau fokus media, bar bawah menghilang dan muncul lagi di tepi bawah panel; tepi atas tidak lagi memunculkan apa pun. Gambar tidak bergeser.
+  - Files: banzal/html/index.html, banzal/css/style.css, banzal/js/app.js, README.txt. Versi Multi Tool tidak diubah.

@@ -9,13 +9,6 @@
 <body>
 <div id="app">
 
-  <header class="bar">
-    <button class="btn icon" id="openBtn" type="button" aria-label="Open file" title="Open file"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button>
-    <div class="info" id="fileInfo"><span class="name">Nothing open</span></div>
-    <button class="btn icon" id="bgBtn" type="button" aria-label="Background: Checker" title="Background: Checker. Click to change."></button>
-    <button class="btn icon primary" id="applyBtn" type="button" aria-label="Apply: lock position and zoom" title="Apply: lock position and zoom"></button>
-  </header>
-
   <main id="stage" data-bg="checker" tabindex="0" aria-label="Viewer. Drag to move, scroll to zoom.">
     <div id="empty" role="button" tabindex="0" aria-label="Open a file">
       <svg class="empty-ico" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>
@@ -85,7 +78,11 @@
       </div>
     </div>
     <footer class="foot">
-      <span class="credit">&copy; 2026 Banzal. All rights reserved.</span>
+      <div class="tools">
+        <button class="btn icon" id="openBtn" type="button" aria-label="Open file" title="Open file"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button>
+        <button class="btn icon" id="bgBtn" type="button" aria-label="Background: Checker" title="Background: Checker. Click to change."></button>
+        <button class="btn icon primary" id="applyBtn" type="button" aria-label="Apply: lock position and zoom" title="Apply: lock position and zoom"></button>
+      </div>
       <button class="chev" id="collapseBtn" type="button" aria-expanded="true" aria-label="Collapse controls">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </button>

@@ -294,7 +294,7 @@
     const tip = on ? 'Adjust: unlock to move and zoom again' : 'Apply: lock position and zoom';
     b.title = tip; b.setAttribute('aria-label', tip);
     if (byUser && on) b.blur();
-    app.classList.remove('show-top', 'show-dock');
+    app.classList.remove('show-dock');
     if (on && byUser) updateReveal(true);
     save();
   }
@@ -304,28 +304,23 @@
   let ptrY = -1, ptrIn = false, hideTimer = 0;
   function wants() {
     const H = window.innerHeight;
-    const topOn = app.classList.contains('show-top');
     const dockOn = app.classList.contains('show-dock');
     const kb = document.activeElement && document.activeElement !== document.body && document.activeElement.matches(':focus-visible');
-    const inBar = kb && $('.bar').contains(document.activeElement);
     const inDock = kb && $('#dock').contains(document.activeElement);
     return {
-      top: inBar || (ptrIn && ptrY >= 0 && ptrY <= (topOn ? $('.bar').offsetHeight + 8 : EDGE)),
       dock: inDock || (ptrIn && ptrY >= 0 && ptrY >= H - (dockOn ? $('#dock').offsetHeight + 8 : EDGE))
     };
   }
   // show at once, hide after a short delay so the menus do not flicker
   function updateReveal(grace) {
-    if (!locked) { app.classList.remove('show-top', 'show-dock'); return; }
+    if (!locked) { app.classList.remove('show-dock'); return; }
     const w = wants();
-    if (w.top) app.classList.add('show-top');
     if (w.dock) app.classList.add('show-dock');
     clearTimeout(hideTimer);
-    if (!w.top || !w.dock) {
+    if (!w.dock) {
       hideTimer = setTimeout(() => {
         if (!locked) return;
         const n = wants();
-        if (!n.top) app.classList.remove('show-top');
         if (!n.dock) app.classList.remove('show-dock');
       }, grace ? 900 : 450);
     }
@@ -351,7 +346,7 @@
   function setIdle(on) {
     if (idleHidden === on) return;
     idleHidden = on;
-    if (on) app.classList.remove('show-top', 'show-dock');
+    if (on) app.classList.remove('show-dock');
     applyFocus();
   }
 
@@ -619,15 +614,11 @@
     empty.hidden = true;
   }
 
+  // the file name and size now live in the tooltip of the Open button (the top bar is gone)
   function setInfo(name, w, h) {
-    const info = $('#fileInfo');
-    info.textContent = '';
-    const n = document.createElement('span'); n.className = 'name'; n.textContent = name; n.title = name;
-    info.appendChild(n);
-    if (w) {
-      const d = document.createElement('span'); d.className = 'dims'; d.textContent = w + '×' + h;
-      info.appendChild(d);
-    }
+    const b = $('#openBtn');
+    const t = w ? 'Open file. Now showing: ' + name + ' (' + w + '×' + h + ')' : (name && name !== 'Nothing open' ? 'Open file. Now showing: ' + name : 'Open file');
+    b.title = t; b.setAttribute('aria-label', t);
   }
 
   function fail(name, why) {
@@ -1056,7 +1047,7 @@
   }
   const toggleCard = () => setCollapsed(!$('#card').classList.contains('collapsed'));
   $('#collapseBtn').addEventListener('click', toggleCard);
-  $('.foot').addEventListener('click', (e) => { if (!e.target.closest('#collapseBtn')) toggleCard(); });
+  $('.foot').addEventListener('click', (e) => { if (!e.target.closest('button')) toggleCard(); });
 
   /* ---------- guides and compare ---------- */
   const guidesEl = $('#guides'), gBtn = $('#gBtn'), holdBtn = $('#holdOrig');

@@ -34,8 +34,9 @@
   const pct = (v) => Math.round(v) + '%';
 
   /* ---------- slider definitions ---------- */
+  let scaleBase = 0;   // slider value of the smallest allowed zoom (Fill); the Scale readout counts from it
   const DEFS = {
-    scale:      { label: 'Scale',      min: -100, max: 100, step: 0.5, def: 0,   fmt: (v) => signed((Math.pow(2, v / ZOOM_DIV) - 1) * 100) },
+    scale:      { label: 'Scale',      min: -100, max: 100, step: 0.5, def: 0,   fmt: (v) => signed((Math.pow(2, (v - scaleBase) / ZOOM_DIV) - 1) * 100) },
     opacity:    { label: 'Opacity',    min: 0,    max: 100, step: 1,   def: 100, fmt: pct },
     posx:       { label: 'Position X', min: -100, max: 100, step: 0.5, def: 0,   fmt: signed },
     posy:       { label: 'Position Y', min: -100, max: 100, step: 0.5, def: 0,   fmt: signed },
@@ -197,20 +198,23 @@
   function fitScale() { return dw > 0 && dh > 0 ? Math.min(stageW / dw, stageH / dh) : 1; }
 
   /* ---------- limits: the three View sliders follow the media, so it never leaves the panel ----------
-     Scale    : from Fit (or real pixel size for a small image) up to 4x real pixels or 2x Fill, whichever is larger (never above 64x Fit).
+     Scale    : from Fill (the media always covers the panel, so the background never shows) up to 4x real pixels or 2x Fill, whichever is larger
+                (never above 64x Fit). Readout and reset (double-click, 0 key, Fill button) count from Fill.
      Position : as far as the media has room. Smaller than the panel on one axis: it stays fully inside. Larger: its edge stops at the panel edge,
-                so no empty gap opens. At Fit the fitted axis has no room (slider 0). Bounds are rounded to the slider step so 0 stays on the grid. */
+                so no empty gap opens. At the smallest zoom (Fill) the axis that fits exactly has no room (slider 0). Bounds are rounded to the slider step so 0 stays on the grid. */
   const MAX_ZOOM = 64;     // highest zoom, relative to Fit
   const LIM_STEP = 0.5;    // same as the slider step
   const qDown = (v) => Math.floor(v / LIM_STEP + 1e-6) * LIM_STEP;
+  const qUp = (v) => Math.ceil(v / LIM_STEP - 1e-6) * LIM_STEP;
   function zoomRange() {
-    if (!(dw > 0 && dh > 0)) return { min: DEFS.scale.min, max: DEFS.scale.max };
+    if (!(dw > 0 && dh > 0)) return { min: DEFS.scale.min, max: DEFS.scale.max, base: 0 };
     const fit = fitScale();
     const native = 1 / (window.devicePixelRatio || 1) / fit;           // zoom factor that shows real pixels
-    const fill = Math.max(stageW / dw, stageH / dh) / fit;
-    const lo = Math.min(1, native);
-    const hi = Math.min(MAX_ZOOM, Math.max(1, native * 4, fill * 2));
-    return { min: 0 - qDown(-ZOOM_DIV * Math.log2(lo)), max: qDown(ZOOM_DIV * Math.log2(hi)) };
+    const fill = Math.max(stageW / dw, stageH / dh) / fit;             // smallest zoom that still covers the whole panel
+    const lo = ZOOM_DIV * Math.log2(fill);
+    const min = qUp(lo);                                               // rounded UP: never a hair too small
+    const hiF = Math.min(MAX_ZOOM, Math.max(fill * 2, native * 4));
+    return { min: min, max: Math.max(min, qDown(ZOOM_DIV * Math.log2(hiF))), base: min };
   }
   function panRange(scaleVal) {
     if (!(dw > 0 && dh > 0)) return { x: 100, y: 100 };
@@ -225,6 +229,7 @@
   // fix = true also pulls the current values inside the limits; false only updates the slider bounds (locked view stays untouched)
   function applyLimits(fix) {
     const z = zoomRange();
+    scaleBase = z.base; DEFS.scale.def = z.base;                        // Fill is the new "default" zoom
     if (fix) S.scale = clamp(S.scale, z.min, z.max);
     const p = panRange(S.scale);
     if (fix) { S.posx = clamp(S.posx, -p.x, p.x); S.posy = clamp(S.posy, -p.y, p.y); }
@@ -303,8 +308,8 @@
   }
 
   /* ---------- view helpers ---------- */
-  function resetView() { S.scale = 0; S.posx = 0; S.posy = 0; applyLimits(true); ['scale', 'posx', 'posy'].forEach(syncSlider); kick(); }
-  // Fit, Fill and 100% buttons: set the zoom factor relative to "fit" and center the media
+  function resetView() { S.scale = zoomRange().min; S.posx = 0; S.posy = 0; applyLimits(true); ['scale', 'posx', 'posy'].forEach(syncSlider); kick(); }
+  // Fill and 100% buttons: set the zoom factor relative to "fit" and center the media (clamped to the allowed range)
   function zoomTo(factor) {
     S.scale = ZOOM_DIV * Math.log2(factor);
     S.posx = 0; S.posy = 0;
@@ -325,7 +330,7 @@
       rows[k].input.disabled = on;
       rows[k].input.title = on ? 'Locked. Press the lock button to adjust.' : '';
     });
-    ['zFit', 'zFill', 'z100'].forEach((id) => { $('#' + id).disabled = on; });
+    ['zFill', 'z100'].forEach((id) => { $('#' + id).disabled = on; });
     const b = $('#applyBtn');
     b.innerHTML = on ? ICON_LOCKED : ICON_UNLOCKED;
     b.classList.toggle('primary', !on);
@@ -1056,7 +1061,6 @@
   /* ---------- toolbar, tabs, card ---------- */
   $('#openBtn').addEventListener('click', openDialog);
   $('#applyBtn').addEventListener('click', () => setLocked(!locked, true));
-  $('#zFit').addEventListener('click', () => { if (el) { zoomTo(1); } });
   $('#zFill').addEventListener('click', () => { if (el) zoomTo(Math.max(stageW / dw, stageH / dh) / fitScale()); });
   $('#z100').addEventListener('click', () => { if (el) zoomTo(1 / (window.devicePixelRatio || 1) / fitScale()); });
 
@@ -1128,7 +1132,9 @@
   /* ---------- size tracking ---------- */
   function measure() {
     const r = stage.getBoundingClientRect();
+    const atFill = !!el && !locked && Math.abs(S.scale - DEFS.scale.def) < 0.01;   // sitting at the smallest zoom: keep following it
     stageW = Math.max(1, r.width); stageH = Math.max(1, r.height);
+    if (atFill) S.scale = zoomRange().min;
     applyLimits(!locked);                    // a resized panel changes how much room the media has
     if (!locked && el) { ['scale', 'posx', 'posy'].forEach(syncSlider); }
     render();

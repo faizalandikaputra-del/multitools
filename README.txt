@@ -2904,3 +2904,11 @@ banzal-view-limits (Banzal: Position X/Y dan Scale mengikuti ukuran media, tidak
   - View yang sudah dikunci (Apply) tidak diubah oleh batas baru: dipulihkan persis seperti disimpan. Batas dipakai lagi setelah Adjust.
   - Uji (Chromium headless, panel 380x620): gambar 1600x900, 600x1200, dan 100x60. Drag jauh, scroll zoom, geser slider ke ujung, Fit, dan ubah ukuran panel: tepi media tidak pernah meninggalkan celah kosong, gambar kecil tidak keluar panel, tanpa error konsol. Belum diuji di After Effects asli.
   - Files: banzal/js/app.js, banzal/css/style.css, README.txt. Versi tidak diubah.
+
+banzal-scale-fill (Banzal: Scale minimum = Fill, tombol Fit dihapus)
+  - Permintaan: Scale masih melebihi gambar dan latar di belakang gambar terlihat. Dipilih user: zoom minimum = Fill, gambar selalu menutup panel, latar tidak pernah terlihat, Fit tidak ada lagi.
+  - Perubahan: batas bawah Scale kini zoom Fill (dibulatkan ke atas ke langkah slider supaya tidak pernah kurang sedikit pun). Batas atas tetap yang lebih besar antara 4x piksel asli dan 2x Fill, paling tinggi 64x Fit. Posisi X/Y mengikuti: karena media selalu sebesar panel atau lebih, tepi media berhenti di tepi panel di semua zoom.
+  - Zoom awal, reset (double-click gambar, double-click label Scale, tombol 0) dan tombol Fill semuanya ke Fill. Angka Scale dihitung dari Fill (Fill = 0%, bukan lagi dari Fit). Tombol Fit di tab View dihapus. Tombol 100% pada gambar yang lebih kecil dari panel berhenti di Fill.
+  - Saat ukuran panel diubah dan zoom sedang di Fill, zoom ikut mengikuti Fill yang baru. View yang dikunci (Apply) dipulihkan persis seperti disimpan.
+  - Uji (Chromium headless, panel 380x620, gambar 1600x900, 600x1200, 100x60, 500x500): dari zoom awal, drag jauh, scroll zoom, slider ke ujung, tombol Fill dan 100%, double-click label, ubah ukuran panel: tidak ada celah di tepi mana pun (selisih tepi media dan panel selalu nol atau menutup), Fill terbaca 0%, tanpa error konsol. Belum diuji di After Effects asli.
+  - Files: banzal/js/app.js, banzal/html/index.html, README.txt. Versi tidak diubah.

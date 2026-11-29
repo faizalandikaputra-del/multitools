@@ -2912,3 +2912,10 @@ banzal-scale-fill (Banzal: Scale minimum = Fill, tombol Fit dihapus)
   - Saat ukuran panel diubah dan zoom sedang di Fill, zoom ikut mengikuti Fill yang baru. View yang dikunci (Apply) dipulihkan persis seperti disimpan.
   - Uji (Chromium headless, panel 380x620, gambar 1600x900, 600x1200, 100x60, 500x500): dari zoom awal, drag jauh, scroll zoom, slider ke ujung, tombol Fill dan 100%, double-click label, ubah ukuran panel: tidak ada celah di tepi mana pun (selisih tepi media dan panel selalu nol atau menutup), Fill terbaca 0%, tanpa error konsol. Belum diuji di After Effects asli.
   - Files: banzal/js/app.js, banzal/html/index.html, README.txt. Versi tidak diubah.
+
+banzal-resize-keep-size (Banzal: ukuran gambar tetap sama saat panel diubah ukurannya)
+  - Laporan: saat ukuran panel Banzal diubah, gambar tidak mengikuti dan malah mengecil (celah latar muncul di tepi saat panel diperbesar).
+  - Penyebab: nilai zoom yang dihaluskan (animasi) tertinggal di angka lama saat panel berubah, dan zoom dihitung dari Fit sehingga berubah arti bila rasio panel berubah.
+  - Perbaikan (banzal/js/app.js, measure): zoom dipertahankan relatif terhadap Fill (Fill tetap Fill, +100% tetap +100%), posisi tetap bagian yang sama dari panel, dan nilai yang dihaluskan langsung disamakan dengan nilai baru, jadi tidak ada jeda di belakang tepi panel.
+  - Uji (Chromium headless, gambar 1600x900): panel 260x300 ke 380x620, 600x300, 200x200, dan kembali: tidak ada celah di tepi, hasil sama langsung setelah resize dan setelah selesai. Sebelumnya celah 88,7 px muncul di atas dan bawah pada 380x620. Zoom +100% tetap +100% setelah resize (sebelumnya menjadi +183%). View terkunci dan batas Position/Scale tidak berubah. Belum diuji di After Effects asli.
+  - Files: banzal/js/app.js, README.txt. Versi tidak diubah.

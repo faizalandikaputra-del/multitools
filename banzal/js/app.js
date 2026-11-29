@@ -1132,11 +1132,14 @@
   /* ---------- size tracking ---------- */
   function measure() {
     const r = stage.getBoundingClientRect();
-    const atFill = !!el && !locked && Math.abs(S.scale - DEFS.scale.def) < 0.01;   // sitting at the smallest zoom: keep following it
+    // Resize keeps the media looking the same: the zoom is kept relative to Fill (so "Fill" stays Fill and +100% stays +100%) and the
+    // position stays the same share of the panel. The smoothed values jump straight to the new ones, so nothing lags behind the panel edge.
+    const keep = !!el && !locked;
+    const off = keep ? S.scale - DEFS.scale.def : 0;
     stageW = Math.max(1, r.width); stageH = Math.max(1, r.height);
-    if (atFill) S.scale = zoomRange().min;
+    if (keep) { S.scale = zoomRange().min + off; }
     applyLimits(!locked);                    // a resized panel changes how much room the media has
-    if (!locked && el) { ['scale', 'posx', 'posy'].forEach(syncSlider); }
+    if (keep) { SMOOTH_KEYS.forEach((k) => { C[k] = S[k]; }); }
     render();
   }
   if (window.ResizeObserver) { new ResizeObserver(measure).observe(stage); } else { window.addEventListener('resize', measure); }

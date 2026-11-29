@@ -2926,3 +2926,11 @@ banzal-resize-locked (Banzal: latar tidak terlihat saat panel diubah ukurannya s
   - Perbaikan (banzal/js/app.js, measure dan initView): view terkunci kini ikut aturan yang sama dengan view bebas. Zoom dijaga relatif terhadap Fill, posisi ditarik masuk ke batas, dan nilai yang dihaluskan langsung disamakan. Nilai terkunci yang bergeser disimpan lagi. Saat file dipulihkan dalam keadaan terkunci, view ditarik masuk ke batas supaya panel yang ukurannya berbeda juga tanpa celah.
   - Uji (Chromium headless): gambar 1600x900 dan 600x1200, terkunci dan tidak, panel 380x620 ke 380x300, 600x300, 200x700, 300x900 dan kembali, serta gambar yang digeser lalu dikunci lalu diubah ukurannya: tidak ada celah di tepi mana pun, hasil terkunci sama dengan tidak terkunci, tanpa error konsol.
   - Files: banzal/js/app.js, README.txt. Versi tidak diubah.
+
+banzal-video-bar (Banzal: bar kontrol video lebih rapi)
+  - Permintaan: bar video setelah import video terlihat berantakan (tulisan Loop, Mute, 1x berdempetan, jam hilang, slider seek besar di baris kedua).
+  - Perubahan (banzal/html/index.html, css/style.css, js/app.js): tombol Loop dan Mute kini ikon (loop, speaker, speaker dicoret). Status ditunjukkan warna ikon, bukan kotak: Loop menyala = warna aksen, mati = abu. Mute memakai ikon speaker dicoret saat bisu. Kecepatan tetap teks kecil (1x, 1.5x). Tooltip dan label aksesibilitas menyebut status (Loop: on, Unmute, Mute).
+  - Tata letak: panel sempit (di bawah 340 px) dua baris rapi: baris atas play, jam, loop, mute, kecepatan; baris bawah slider seek selebar penuh. Panel lebar satu baris: play, seek, jam, tombol. Jam kini tampil juga di panel sempit.
+  - Seek: garis tipis 3 px dengan bagian terisi (warna aksen Multi Tool) dan thumb kecil 10 px. GIF tetap hanya tombol play.
+  - Uji (Chromium headless, webm 4 detik, lebar 215, 250, 380): tidak ada tumpang tindih atau scroll horizontal, tangkapan layar dicek, klik loop, mute, kecepatan, play berfungsi dan status ikut berubah, tanpa error konsol.
+  - Files: banzal/html/index.html, banzal/css/style.css, banzal/js/app.js, README.txt. Versi tidak diubah.

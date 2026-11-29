@@ -24,6 +24,10 @@
     return SVG_OPEN + body + '</svg>';
   };
   const ICON_PLAY = '<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
+  const ico = (d) => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const ICON_LOOP = ico('<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>');
+  const ICON_SOUND = ico('<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>');
+  const ICON_MUTED = ico('<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6"/><path d="M16 9l6 6"/>');
   const ICON_PAUSE = '<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
 
   const $ = (sel) => document.querySelector(sel);
@@ -767,10 +771,21 @@
     bar.hidden = false;
     bar.classList.toggle('gif', kind === 'gif');
     loopOn = true;
-    loopBtn.setAttribute('aria-pressed', 'true');
-    muteBtn.setAttribute('aria-pressed', 'true');
-    muteBtn.textContent = 'Mute';
-    speedBtn.textContent = '1x';
+    setLoopUi(); setMuteUi(true); setSpeedUi(1);
+  }
+  function setLoopUi() {
+    const t = 'Loop: ' + (loopOn ? 'on' : 'off');
+    loopBtn.innerHTML = ICON_LOOP; loopBtn.setAttribute('aria-pressed', String(loopOn));
+    loopBtn.setAttribute('aria-label', t); loopBtn.title = t;
+  }
+  function setMuteUi(muted) {
+    const t = muted ? 'Unmute' : 'Mute';
+    muteBtn.innerHTML = muted ? ICON_MUTED : ICON_SOUND; muteBtn.setAttribute('aria-pressed', String(muted));
+    muteBtn.setAttribute('aria-label', t); muteBtn.title = t;
+  }
+  function setSpeedUi(r) {
+    speedBtn.textContent = r + 'x';
+    speedBtn.setAttribute('aria-label', 'Playback speed: ' + r + 'x');
   }
   function syncPlayIcon() {
     const playing = curKind === 'video' ? (vid && !vid.paused) : !frozen;
@@ -784,6 +799,7 @@
     const len = Math.max(0.001, rEnd - rStart);
     const rel = clamp(v.currentTime - rStart, 0, len);
     seek.value = Math.round((rel / len) * 1000);
+    seek.style.setProperty('--p', (seek.value / 10) + '%');
     timeEl.textContent = fmtTime(rel) + ' / ' + fmtTime(len);
   }
   function bindVideo(v) {
@@ -947,24 +963,23 @@
     if (curKind === 'video' && vid) { vid.paused ? vid.play().catch(() => {}) : vid.pause(); }
     else if (curKind === 'gif') { frozen ? gifThaw() : (gifFreeze(), syncPlayIcon()); }
   });
-  seek.addEventListener('input', () => { if (vid && vDur) { scrubbing = true; vid.currentTime = rStart + (seek.value / 1000) * (rEnd - rStart); } });
+  seek.addEventListener('input', () => { seek.style.setProperty('--p', (seek.value / 10) + '%'); if (vid && vDur) { scrubbing = true; vid.currentTime = rStart + (seek.value / 1000) * (rEnd - rStart); } });
   seek.addEventListener('change', () => { scrubbing = false; });
   loopBtn.addEventListener('click', () => {
     if (!vid) return;
     loopOn = !loopOn;
-    loopBtn.setAttribute('aria-pressed', String(loopOn));
+    setLoopUi();
   });
   muteBtn.addEventListener('click', () => {
     if (!vid) return;
     vid.muted = !vid.muted;
-    muteBtn.setAttribute('aria-pressed', String(vid.muted));
-    muteBtn.textContent = vid.muted ? 'Mute' : 'Sound';
+    setMuteUi(vid.muted);
   });
   speedBtn.addEventListener('click', () => {
     if (!vid) return;
     const i = (SPEEDS.indexOf(vid.playbackRate) + 1) % SPEEDS.length;
     vid.playbackRate = SPEEDS[i];
-    speedBtn.textContent = SPEEDS[i] + 'x';
+    setSpeedUi(SPEEDS[i]);
   });
 
   /* pause everything when the panel is hidden */

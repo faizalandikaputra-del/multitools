@@ -14,8 +14,8 @@
 
   function read(k) { try { return parseInt(w.localStorage.getItem(k || KEY), 10) || 0; } catch (e) { return 0; } }
   function alive(k) { var t = read(k), d = Date.now() - t; return t > 0 && d > -TTL && d < TTL; }
-  // cursorFix-J: the same gate also rests while the pointer is over the separate Banzal panel (Banzal's js/mt-bridge.js writes the heartbeat key
-  // "mtbus.banzalActive"; window.__mtBanzalIn is set from its CEP event by js/mt-banzal.js in the main panel). Does nothing when Banzal is not installed.
+  // cursorFix-J: the same gate also rests while the pointer is over the Banzal panel (banzal/js/mt-bridge.js: heartbeat key
+  // "mtbus.banzalActive", and window.__mtBanzalIn set from the CEP event by js/mt-banzal.js in the main panel).
   w.__mtSettingsOpen = function () { return w.__mtBanzalIn === true || alive(KEY) || alive("mtbus.banzalActive"); };
 
   if (!inSettings) { return; }

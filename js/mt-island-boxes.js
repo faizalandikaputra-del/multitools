@@ -73,18 +73,6 @@
     if (head) { head.setAttribute("aria-expanded", "true"); }
   }
 
-  /* a copy shares ids with the box in the tab, so label[for] would reach the tab's input: wrapped inputs need no "for", others get a click that focuses the copy's own input */
-  function ownLabels(group) {
-    var ls = Element.prototype.querySelectorAll.call(group, "label[for]"), i, id, inp;
-    for (i = 0; i < ls.length; i++) {
-      id = ls[i].getAttribute("for"); inp = null;
-      try { inp = group.querySelector("#" + id.replace(/([^\w-])/g, "\\$1")); } catch (e) { inp = null; }
-      if (!inp) { continue; }
-      ls[i].removeAttribute("for");
-      if (!ls[i].contains(inp)) { (function (lb, el) { lb.addEventListener("click", function () { try { el.focus(); } catch (e) { } }); })(ls[i], inp); }
-    }
-  }
-
   /* ---- island side ---- */
   function host(group, key) {
     var i = isle(), box, rm, head, h = i && i.boxHost ? i.boxHost() : null;
@@ -94,7 +82,7 @@
     rm.addEventListener("click", function (e) { e.stopPropagation(); unpin(key); });
     rm.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); unpin(key); } });
     box.setAttribute("data-box-copy", key);
-    openBox(group); ownLabels(group);
+    openBox(group);
     box.appendChild(group);
     head = group.querySelector(".ta-group-head");                        // the x sits in the header row (icon, name, chevron, x), so it shares the row's centre line
     if (head) { head.appendChild(rm); } else { box.appendChild(rm); }
@@ -111,7 +99,7 @@
     if (b === undefined) {
       b = null;
       try { if (window.__MT && window.__MT.renderDetached) { b = window.__MT.renderDetached(tabId) || null; } } catch (e) { b = null; }
-      if (b) { try { if (tabId === "tools" && window.MTNewTools) { window.MTNewTools.enhanceIn(b); } } catch (e2) { } shim(b); }   // fills the shell cards (Motion Tile Generator, Stagger Pro...) before the key lookup
+      if (b) { shim(b); }
       cache[tabId] = b;
     }
     if (!b) { return null; }

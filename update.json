@@ -1,7 +1,31 @@
 {
-    "latest_version":  "1.8.254",
-    "changelog":  "- Update 1.8.254",
+    "latest_version":  "1.8.255",
+    "changelog":  "- Update 1.8.255",
     "files":  [
+                  {
+                      "path":  "banzal/css/style.css",
+                      "sha256":  "bb32ffc4a7c6ab392b7b60559494313b1df2f1a78240f5e4e2ed7d6fbd29b91a"
+                  },
+                  {
+                      "path":  "banzal/html/index.html",
+                      "sha256":  "7129f34f8a10baf365832e86cebb1c254e7d4f26215f0c1635dbc3392be0e8c6"
+                  },
+                  {
+                      "path":  "banzal/js/app.js",
+                      "sha256":  "f2e408bce2f306f127eced68dc80d38aac3d895e751422796221d8bd4c33409f"
+                  },
+                  {
+                      "path":  "banzal/js/mt-bridge.js",
+                      "sha256":  "0b368e9635aed823bb921d2dc6f0b158628bec004e6206a619e9664d34d7cb01"
+                  },
+                  {
+                      "path":  "banzal/jsx/host.jsx",
+                      "sha256":  "f8768cae5a6cb3ec7c3b9fbc0ac2be7bc616e678c1c18dd31aff3e7f34c6cd54"
+                  },
+                  {
+                      "path":  "banzal/VERSION",
+                      "sha256":  "c92df6bdde330be219d62f48ec6490b01889436f2f59027aab200e74de619168"
+                  },
                   {
                       "path":  "css/ambient-orbs.css",
                       "sha256":  "78b309a50330ebee850cbf041177fcb13b44d7425f28aecc3526677511f2304e"
@@ -260,7 +284,7 @@
                   },
                   {
                       "path":  "CSXS/manifest.xml",
-                      "sha256":  "f212a781d90eac886097ee62458d80272b1b93ce80671443b0dc6ea45373899f"
+                      "sha256":  "77616aa438e06e4f176550afaad9cd93043b5617f8e5c14e814a18869f3b3ca2"
                   },
                   {
                       "path":  "desktop.ini",
@@ -272,11 +296,11 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "dd5f7260e00fe1d5bacf270ebb559f77cbc68f783b443d68bcc4b72910e778e1"
+                      "sha256":  "3169973ccbdcb9cbf772a5cb15c2a15029bf403d040733c2dc6cdc8e1bef66a8"
                   },
                   {
                       "path":  "html/settings.html",
-                      "sha256":  "91ce79e8a27930c277edfb047aaee945c3590d0f452c3ed1c67f91c8fa1369c0"
+                      "sha256":  "baf9851968329bd051adacd4ef546b061c7cadc1f4c8a2fb1bf2c4f98bd9c365"
                   },
                   {
                       "path":  "js/ae2021-compat.js",
@@ -292,7 +316,7 @@
                   },
                   {
                       "path":  "js/main.js",
-                      "sha256":  "f917867027407b930bc9ad5e25242cffbca513c33f13e4d714ba4d5c87618b77"
+                      "sha256":  "78189d9cafd28d47e0c49187ee2c44024a65c39dfb643cd84e9e5d4933837a46"
                   },
                   {
                       "path":  "js/mt-anim.js",
@@ -308,7 +332,7 @@
                   },
                   {
                       "path":  "js/mt-banzal.js",
-                      "sha256":  "bf1eb7be647e1ed1bd13ef7aabb9e35dce9a3d38dd6e81c061c7c99eb24d23c5"
+                      "sha256":  "86d4bc668b35c0a6941a3d46cd33cfc02eba5910d61dc591df285dc1165e9eda"
                   },
                   {
                       "path":  "js/mt-bg-preview.js",
@@ -352,7 +376,7 @@
                   },
                   {
                       "path":  "js/mt-island-boxes.js",
-                      "sha256":  "fe312d7079ecfa08ab97ca01be507e418d12dc3c420f103df7fffe8a71089d7d"
+                      "sha256":  "f55df50d271f27551a3643c898f404c1076bab0315fd661012792dd2201a43f4"
                   },
                   {
                       "path":  "js/mt-island-presets.js",
@@ -372,7 +396,7 @@
                   },
                   {
                       "path":  "js/mt-newtools.js",
-                      "sha256":  "50dc0682ed1d26ae747ffbdb6fd538eb9510194b79a454c38056f1a771125537"
+                      "sha256":  "d0fac5029b151f8ad52138f56b01cdda4f04528fc61926ecc56de8e178b900c6"
                   },
                   {
                       "path":  "js/mt-persist.js",
@@ -396,7 +420,7 @@
                   },
                   {
                       "path":  "js/mt-settings-open.js",
-                      "sha256":  "4d65f523dd20ee49728e7c18daa981b1299ea034a6ac9985778927bd90bf0898"
+                      "sha256":  "9c97cd30e63b3c6afdd98e498bbf66211ae3c39e8f3ea96df03487894d25adeb"
                   },
                   {
                       "path":  "js/mt-settings-polish.js",
@@ -476,7 +500,7 @@
                   },
                   {
                       "path":  "neucurve/assets/index.js",
-                      "sha256":  "d4344da9f4d95b72b21b3baebb12c1353d23fd053d193e1b86220a6e2cbc8749"
+                      "sha256":  "f34ab51763afcee7e13d97b67fe7582ab3dd07b8b7e01750a0ae21996e74eb56"
                   },
                   {
                       "path":  "neucurve/CSInterface.js",
@@ -592,7 +616,7 @@
                   },
                   {
                       "path":  "neucurve/nc-flow.js",
-                      "sha256":  "01421cefac87a0be63552a6ea96909e403ae63998c569499ba20a7178af90001"
+                      "sha256":  "c090da736a6ab40986df2de5be976660ed48636e4136066ec7e4420ecc96b649"
                   },
                   {
                       "path":  "neucurve/nc-flowfx.css",
@@ -644,7 +668,7 @@
                   },
                   {
                       "path":  "neucurve/nc-icons-pro.js",
-                      "sha256":  "335eafcb555c5553dc54b9eff30138f6a3e6d27dfe0d2c609a8df710c8f85cf3"
+                      "sha256":  "cd825e630e7c1cc64d764591c70e5c8ff570db7f7e17882336be15153096971c"
                   },
                   {
                       "path":  "neucurve/nc-light.css",
@@ -788,7 +812,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "aa0b74ec8dadd05e2aea779197c4733c204a0ca016fe6ebe6afc16507d6b434f"
+                      "sha256":  "52245602731a3f914e9cea2c06436eabcefc4f84fe3c35ff2be96bdd00f549b8"
                   }
               ]
 }

@@ -559,7 +559,16 @@
         <p class="field-note">The small name that appears when the pointer rests on a button. Turn it off if the mouse cursor flickers.</p>
       </div>
 
-
+      <!-- Banzal viewer on / off. Logic: js/mt-banzal.js (key mtx.banzalOn, "1" = on). -->
+      <div class="field field-column" id="banzal-field">
+        <span class="field-label">Banzal viewer</span>
+        <label class="switch-row" for="banzal-enabled">
+          <span>Show Banzal viewer</span>
+          <input type="checkbox" id="banzal-enabled">
+          <span class="switch-track"></span>
+        </label>
+        <p class="field-note">Opens the Banzal panel to look at an image, GIF or video. Turn it off to close it. Dock it once and After Effects remembers the place.</p>
+      </div>
 
       <!-- Idle screen extras: time in After Effects (live h/m/s), countdown timer with sound, notes, daily list.
            Logic: js/mt-idle-focus.js (keys mtx.timer*, mtx.notes, mtx.todo*). Shown by css/mt-idle-focus.css while body.is-idle. -->
@@ -775,7 +784,7 @@
   <script src="../js/mt-anim.js?v=1"></script>
   <script src="../js/mt-idle-roll.js?v=2"></script>
   <script src="../js/mt-island.js?v=24"></script>
-  <script src="../js/mt-island-boxes.js?v=8"></script>
+  <script src="../js/mt-island-boxes.js?v=7"></script>
   <script src="../js/mt-island-presets.js?v=1"></script>
   <script src="../js/mt-pro.js?v=3"></script>
   <script src="../js/mt-shape-data.js?v=1"></script>
@@ -796,13 +805,13 @@
   <script src="../js/mt-idle-adjust.js?v=24"></script>
   <script src="../js/mt-settings-bus.js?v=5"></script>
   <script src="../js/mt-settings-remote.js?v=7"></script>
-  <script src="../js/mt-banzal.js?v=6"></script>
+  <script src="../js/mt-banzal.js?v=4"></script>
   <script src="../js/mt-hotkeys.js?v=9"></script>
   <!-- Panel refinements: grouped capsule cards + range slider fill-trail/value bubble - see the
        file's own header comment. Loaded last so window.PanelRefinements is guaranteed to exist
        by the time any tab (currently just Tools) calls groupifyTaSections(). -->
   <script src="../js/panel-refinements.js?v=13"></script>
-  <script src="../js/mt-newtools.js?v=8"></script>
+  <script src="../js/mt-newtools.js?v=7"></script>
   <script src="../js/mt-tools-reset.js?v=1"></script>
   <script src="../js/mt-tools-layout.js?v=7"></script>
   <script src="../js/mt-backup.js?v=3"></script>

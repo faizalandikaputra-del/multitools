@@ -5812,7 +5812,7 @@
 
       ThemeState.hex = effectiveHex;
       ThemeState.rgb = er + "," + eg + "," + eb;
-      window.__mtAccent = effectiveHex;   // current Theme color (Banzal no longer reads it)
+      window.__mtAccent = effectiveHex;   // js/mt-banzal.js sends this to the Banzal panel
       try { window.dispatchEvent(new CustomEvent("mt-accent", { detail: effectiveHex })); } catch (e) { }
       if (window.MTMaterial) { window.MTMaterial.setSeed(effectiveHex); }   // Material You palette follows Theme color
       Curve.sync();

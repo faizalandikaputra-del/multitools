@@ -2999,3 +2999,28 @@ cursorFix-J (kursor masih berkedip selama switch "Show Banzal viewer" ON: pollin
   - Efek samping: titik/field Quick Comp Edit, Keyframe Timing, dan penanda lain tidak ter-update selama pointer di Banzal; ter-update lagi setelah pointer keluar (sama seperti saat pointer di panel Multi Tool).
   - Uji (node, CEP dan localStorage tiruan): pointer masuk = gate aktif dan satu event; gerak berulang tidak mengirim event lagi; pointer keluar = gate mati dan detak dihapus; flag event juga mengaktifkan gate. Belum diuji di After Effects asli.
   - Files: banzal/js/mt-bridge.js (banzal/html/index.html ?v=3), js/mt-settings-open.js, js/mt-banzal.js, html/index.html, html/settings.html, neucurve/index.html, neucurve/settings.html, README.txt. Versi tidak diubah.
+
+split-banzal (Banzal dipisah dari Multi Tool jadi paket sendiri)
+  - Permintaan: Banzal dan Multi Tool dipisah, dua zip. Banzal sekarang paket mandiri Banzal-1.13.0.zip (extension com.banzal.viewer.panel, folder Banzal/, dengan install.bat, uninstall.bat, update.bat).
+  - Dihapus dari Multi Tool: folder banzal/, extension com.ogatt.multitool.banzal di CSXS/manifest.xml, switch "Show Banzal viewer" di Settings > Appearance (html/index.html), semua kode buka/tutup panel Banzal.
+  - Dipertahankan (opsional, tidak berbuat apa-apa bila Banzal tidak terpasang) di js/mt-banzal.js (?v=5): (1) warna aksen Theme color dikirim ke Banzal (event com.multitool.banzal.theme dan host, cursorFix-I/accent-sync),
+    (2) bila pointer di panel Banzal, polling Multi Tool ke After Effects istirahat lewat window.__mtBanzalIn dan js/mt-settings-open.js (cursorFix-J). Tanpa tautan ini kursor kembali berkedip di atas Banzal.
+  - Key mtx.banzalOn tidak dipakai lagi. Pemasangan lama: folder banzal/ dan panel Banzal lama bisa tertinggal di folder extension; hapus manual atau pasang ulang Multi Tool. Pasang Banzal lewat install.bat di zip Banzal.
+  - Banzal naik ke 1.13.0 (berisi semua perubahan sejak 1.12.0: bar video rapi, resize tanpa celah, sinkron aksen, tanpa polling host). Versi Multi Tool tidak diubah.
+  - Uji: node --check dan parse XML manifest lolos; semua src/href di index.html dan settings.html ada. Belum diuji di After Effects asli. File .bat belum dijalankan di Windows.
+
+remove-large-graph-editor (Large Graph Editor NeuCurve dihapus)
+  - Permintaan: hapus Large Graph Editor di NeuCurve.
+  - Dihapus: extension com.ogatt.multitool.curve.graph (CSXS/manifest.xml, menu "NeuCurve Graph Editor"), tombol "Open Large Graph Editor" di bar tab Curve (neucurve/assets/index.js: elemen tombol, pendengar klik, fungsi pembuka, closeExtension),
+    blok pemindah tombol di neucurve/nc-flow.js, ikon di neucurve/nc-icons-pro.js. Tombol resize grip grafik (nc-gsize.js) tetap ada.
+  - Tersisa sebagai kode mati (tanpa pintu masuk lagi): cabang ?ext=graph di neucurve/nc-bg.js, nc-gsize.js, nc-theme-sync.js, nc-view.js, nc-live.js, nc-warm.js, aturan CSS .fl-expand, dan komentar. Tidak berpengaruh; bisa dibersihkan kemudian.
+  - Setelah update: tutup dan buka After Effects sekali karena manifest berubah.
+  - Uji: bundle diperiksa node --check (sebagai modul), manifest XML valid. Belum diuji di After Effects asli.
+  - Files: CSXS/manifest.xml, neucurve/assets/index.js, neucurve/nc-flow.js, neucurve/nc-icons-pro.js, js/mt-banzal.js (?v=5), js/mt-settings-open.js, html/index.html, README.txt. Versi tidak diubah.
+
+banzal-link-pointer-only (Multi Tool tidak lagi mengirim warna aksen ke Banzal)
+  - Permintaan: base color Banzal putih. Banzal sekarang paket mandiri dengan aksen putih tetap, tidak mengikuti Theme color Multi Tool.
+  - js/mt-banzal.js (?v=6) kini hanya mendengarkan: com.multitool.banzal.pointer (pointer di panel Banzal -> window.__mtBanzalIn, polling Multi Tool istirahat, cursorFix-J) dan com.multitool.banzal.state (panel ditutup -> flag dihapus).
+    Dihapus: pengiriman warna lewat event CEP, evalScript pushHost (menyimpan aksen di host), jawaban themeRequest.
+  - CATATAN PENTING: jangan menambah perintah pemanggil yang berulang (timer + evalScript, CEP event, registerKeyEventsInterest, requestOpenExtension). Tiap panggilan host atau event CEP membuat After Effects mereset kursor, jadi kursor berkedip.
+  - Files: js/mt-banzal.js, js/main.js (komentar), html/index.html (?v=), README.txt. Versi tidak diubah.

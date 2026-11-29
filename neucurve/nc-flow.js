@@ -247,14 +247,7 @@
       if (modes.parentNode !== fixed) { fixed.insertBefore(modes, fixed.firstChild); }
     }
 
-    /* large graph editor -> the tab bar on top (v25). It used to sit in the graph's bottom-right corner, on top of the plot, and was
-       clicked by accident while dragging handles. The tab bar is outside the plot. nc-gsize.js parks its resize grip next to it. */
-    var big = btnByTitle("Open Large Graph Editor");
-    var gt = gTools();
-    if (big && gt) {
-      if (big.parentNode !== gt) { gt.appendChild(big); }
-      if (big.className !== "fl-expand") { big.className = "fl-expand"; }   /* same-value writes still fire the observer -> endless rAF loop */
-    }
+    /* (the "Open Large Graph Editor" button was removed together with the Graph Editor window) */
 
     /* tool icons -> library toolbar */
     if (head) {

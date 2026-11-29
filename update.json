@@ -1,18 +1,18 @@
 {
-    "latest_version":  "1.8.243",
-    "changelog":  "- Update 1.8.243",
+    "latest_version":  "1.8.244",
+    "changelog":  "- Update 1.8.244",
     "files":  [
                   {
                       "path":  "banzal/css/style.css",
-                      "sha256":  "c50e77fdf3e01f94baf92522168ac627a68f582effdbdee6f816181fdac52644"
+                      "sha256":  "bb32ffc4a7c6ab392b7b60559494313b1df2f1a78240f5e4e2ed7d6fbd29b91a"
                   },
                   {
                       "path":  "banzal/html/index.html",
-                      "sha256":  "e782c6ccd1cc374edce30e1d2e83be0a53ba7e53a3c01369a0b7cb1b0ec00eb1"
+                      "sha256":  "f8cebb7b6288a425f7df0c4e4fa638c771f9ca48ae53442c6a326c23ec4dc746"
                   },
                   {
                       "path":  "banzal/js/app.js",
-                      "sha256":  "32659ff6ba55dff113b2333831a3f8943e033754e7cbcbd6604770ce030625d0"
+                      "sha256":  "f2e408bce2f306f127eced68dc80d38aac3d895e751422796221d8bd4c33409f"
                   },
                   {
                       "path":  "banzal/js/mt-bridge.js",
@@ -276,7 +276,7 @@
                   },
                   {
                       "path":  "css/style.css",
-                      "sha256":  "aaef121c45798421ce9010bcd693d80d94c910f730efccf354e0d3eb9250aaad"
+                      "sha256":  "c2e944084dd06073e0f26bbf32b26120d85377571219cee408da2b96a06926f8"
                   },
                   {
                       "path":  "css/tab-motion.css",
@@ -296,7 +296,7 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "36107a6c12542be4d0ed7b45aa3a434ab750f2285b9a3ea706677597ac9c2da5"
+                      "sha256":  "72a8328c301370abe721d3281409c436c2f720b509b7c2f4278b592cb78278b7"
                   },
                   {
                       "path":  "html/settings.html",
@@ -316,7 +316,7 @@
                   },
                   {
                       "path":  "js/main.js",
-                      "sha256":  "66db8027b770e0bef48ef521431526d5ada3ee77985a5c83e4190fb4ced23444"
+                      "sha256":  "5d1f6a2eecd038a5cc6bd5f9b7cd3b3334253d48fc12eddadc4c6496ed9c4108"
                   },
                   {
                       "path":  "js/mt-anim.js",
@@ -496,7 +496,7 @@
                   },
                   {
                       "path":  "jsx/host.jsx",
-                      "sha256":  "dedf12ac7e77ac29d9370581e821c88884ea552837e5b1ad7917e0b7fcaea558"
+                      "sha256":  "1dde518f9779940ad120de5f5b12a62c04326a209e6c5bc819fca111ce7f175c"
                   },
                   {
                       "path":  "neucurve/assets/index.js",
@@ -812,7 +812,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "9e28b0f6467e693d0aa115b703dc2b628c9662884a601400fde031c4aaffdbae"
+                      "sha256":  "d7461e7d6255b936af03dc56821ff7d77fdf82f3b3aebd026511db6d986e8f57"
                   }
               ]
 }

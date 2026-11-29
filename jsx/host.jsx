@@ -10074,3 +10074,193 @@ function TOOLS_motionTile(opts) {
     if (undoOpen) { try { app.endUndoGroup(); } catch (eU) { } }
   }
 }
+
+// ---------- Easy Layer: Sequence + Twixtor (clip editing) ----------
+// Both work on the SELECTED layers of the active comp and wrap every change in one undo group.
+//   EL_sequence(overlapFrames, bottomFirst, precomp)  puts the selected layers one after another, then (precomp) precomposes them into one comp.
+//   EL_twixtor(speedPercent, ripple)                  precomposes every selected clip, adds Twixtor to the precomp and sets Speed %.
+// Locked layers are skipped (and counted). ES3 only: no Array.indexOf, no JSON.
+
+// Selected, unlocked layers that can be timed (AVLayer). needVideo = footage or comp clips only (Twixtor). Sorted by index, top first.
+function _clipSelection(comp, needVideo) {
+  var sel = comp.selectedLayers, arr = [], skipped = 0, i, l, ok;
+  if (!sel) { return { layers: arr, skipped: 0 }; }
+  for (i = 0; i < sel.length; i++) {
+    l = sel[i];
+    ok = !l.locked && (l instanceof AVLayer);
+    if (ok && needVideo) {
+      ok = !!(l.source && l.hasVideo && l.source.duration > 0 && !(l.source.mainSource instanceof SolidSource));
+    }
+    if (ok) { arr.push(l); } else { skipped++; }
+  }
+  arr.sort(function (a, b) { return a.index - b.index; });
+  return { layers: arr, skipped: skipped };
+}
+
+// Finds the layer that now shows the comp item created by precompose().
+function _layerOfSource(comp, item) {
+  var j, l;
+  for (j = 1; j <= comp.numLayers; j++) {
+    l = comp.layer(j);
+    if (l.source && l.source.id === item.id) { return l; }
+  }
+  return null;
+}
+
+function _selectOnly(comp, layers) {
+  var cur = comp.selectedLayers, i;
+  for (i = 0; i < cur.length; i++) { cur[i].selected = false; }
+  for (i = 0; i < layers.length; i++) { if (layers[i]) { layers[i].selected = true; } }
+}
+
+function EL_sequence(overlapFrames, bottomFirst, precomp) {
+  var undoOpen = false;
+  try {
+    var comp = _activeComp();
+    var info = _clipSelection(comp, false);
+    var arr = info.layers, i, l, d, cursor, end, ov, idx, item, pl;
+    if (arr.length < 2) { throw new Error("Select at least two unlocked layers to sequence."); }
+    if (bottomFirst) { arr.reverse(); }
+    ov = Math.max(0, Math.min(Number(overlapFrames) || 0, 600)) * comp.frameDuration;
+
+    app.beginUndoGroup("Sequence Layers");
+    undoOpen = true;
+    cursor = arr[0].inPoint;
+    for (i = 0; i < arr.length; i++) {
+      l = arr[i];
+      if (i > 0) { l.startTime = l.startTime + (cursor - l.inPoint); }
+      d = l.outPoint - l.inPoint;
+      cursor = l.outPoint - Math.min(ov, Math.max(0, d - comp.frameDuration));
+      end = l.outPoint;
+    }
+
+    var made = "";
+    if (precomp) {
+      idx = [];
+      for (i = 0; i < arr.length; i++) { idx.push(arr[i].index); }
+      idx.sort(function (a, b) { return a - b; });
+      item = comp.layers.precompose(idx, "Sequence", true);
+      pl = item ? _layerOfSource(comp, item) : null;
+      if (pl) { _selectOnly(comp, [pl]); }
+      made = " Precomposed.";
+    }
+    app.endUndoGroup();
+    undoOpen = false;
+
+    return _ok("Sequence: " + arr.length + " layers in a row." + made +
+      (info.skipped ? " (" + info.skipped + " skipped)" : "") +
+      (end > comp.duration + 1e-6 ? " It ends after the comp (" + (Math.round(end * 100) / 100) + " s): extend the comp to see it all." : ""));
+  } catch (e) {
+    if (undoOpen) { app.endUndoGroup(); }
+    return _err(e);
+  }
+}
+
+// The Twixtor effect, found by name at run time (its match name differs between versions, so it is never hard-coded).
+function _twixtorEffect() {
+  var list = app.effects, i, n, best = null;
+  for (i = 0; i < list.length; i++) {
+    n = String(list[i].displayName);
+    if (n.toLowerCase().indexOf("twixtor") !== -1 && (!best || n.length < best.displayName.length)) {
+      best = { displayName: n, matchName: list[i].matchName };
+    }
+  }
+  return best;
+}
+
+// First effect parameter whose name holds every word (lower case). Names are used, not indexes, because they differ between Twixtor and Twixtor Pro.
+function _twxParam(effect, words) {
+  var i, k, p, nm, ok;
+  for (i = 1; i <= effect.numProperties; i++) {
+    p = effect.property(i);
+    nm = String(p.name).toLowerCase();
+    ok = true;
+    for (k = 0; k < words.length; k++) { if (nm.indexOf(words[k]) === -1) { ok = false; break; } }
+    if (ok && p.propertyValueType !== PropertyValueType.NO_VALUE) { return p; }
+  }
+  return null;
+}
+
+// Shifts every other unlocked layer that starts at or after fromTime by delta (ripple). seen[index] marks each layer that moved.
+function _rippleAfter(comp, skipIndex, fromTime, delta, seen) {
+  var j, o;
+  for (j = 1; j <= comp.numLayers; j++) {
+    if (j === skipIndex) { continue; }
+    o = comp.layer(j);
+    if (o.locked || o.inPoint < fromTime - 1e-4) { continue; }
+    o.startTime = o.startTime + delta;
+    seen[j] = true;
+  }
+}
+
+function EL_twixtor(speedPercent, ripple) {
+  var undoOpen = false;
+  try {
+    var comp = _activeComp();
+    var spd = Number(speedPercent);
+    if (!(spd > 0)) { throw new Error("Enter a speed above 0 %."); }
+    spd = Math.max(1, Math.min(spd, 1000));
+    var fx = _twixtorEffect();
+    if (!fx) { throw new Error("Twixtor is not installed (no effect named Twixtor was found)."); }
+
+    var info = _clipSelection(comp, true);
+    var clips = [], i, l;
+    if (info.layers.length === 0) { throw new Error("Select at least one unlocked video clip first."); }
+    for (i = 0; i < info.layers.length; i++) { clips.push({ idx: info.layers[i].index, inP: info.layers[i].inPoint }); }
+    clips.sort(function (a, b) { return b.inP - a.inP; });   // latest clip first, so a ripple never moves a clip that is still waiting
+
+    app.beginUndoGroup("Twixtor Retime");
+    undoOpen = true;
+    var done = [], manual = 0, seen = {}, moved = 0, k, c, pl, item, oldIn, oldOut, oldDur, newDur, fps, eff, sp, fr, old, parade, j, e2;
+    for (i = 0; i < clips.length; i++) {
+      c = clips[i];
+      l = comp.layer(c.idx);
+      oldIn = l.inPoint; oldOut = l.outPoint; oldDur = oldOut - oldIn;
+      parade = l.property("ADBE Effect Parade");
+
+      // Twixtor already on this layer: change its speed and stretch the layer by the same ratio, nothing is stacked.
+      eff = null;
+      for (j = 1; j <= parade.numProperties; j++) {
+        if (parade.property(j).matchName === fx.matchName) { eff = parade.property(j); break; }
+      }
+      if (eff) {
+        sp = _twxParam(eff, ["speed", "%"]) || _twxParam(eff, ["speed"]);
+        if (!sp) { manual++; continue; }
+        old = Number(sp.value); if (!(old > 0)) { old = 100; }
+        newDur = oldDur * old / spd;
+        sp.setValue(spd);
+        pl = l;
+      } else {
+        fps = (l.source && l.source.frameRate > 0) ? l.source.frameRate : comp.frameRate;
+        newDur = oldDur * 100 / spd;
+        item = comp.layers.precompose([l.index], "Twixtor " + l.name, true);
+        pl = item ? _layerOfSource(comp, item) : null;
+        if (!pl) { throw new Error("Could not find the precomposed layer."); }
+        eff = pl.property("ADBE Effect Parade").addProperty(fx.matchName);
+        sp = _twxParam(eff, ["speed", "%"]) || _twxParam(eff, ["speed"]);
+        fr = _twxParam(eff, ["input", "frame rate"]) || _twxParam(eff, ["frame rate"]);
+        if (sp) { sp.setValue(spd); } else { manual++; }
+        if (fr) { fr.setValue(fps); }
+      }
+
+      // Twixtor does not change the layer length: the layer needs the new length, and so does the precomp behind it.
+      if (pl.source instanceof CompItem && newDur > pl.source.duration) { pl.source.duration = newDur; }
+      pl.outPoint = pl.inPoint + newDur;
+      if (ripple && Math.abs(newDur - oldDur) > 1e-6) { _rippleAfter(comp, pl.index, oldOut, newDur - oldDur, seen); }
+      done.push(pl);
+    }
+    _selectOnly(comp, done);
+    for (k in seen) { if (seen.hasOwnProperty(k)) { moved++; } }
+    app.endUndoGroup();
+    undoOpen = false;
+
+    if (done.length === 0) { throw new Error("Twixtor was found on the layer but its Speed % parameter was not."); }
+    return _ok("Twixtor " + spd + " %: " + done.length + " clip" + (done.length === 1 ? "" : "s") + " precomposed." +
+      (manual ? " Set Speed % by hand on " + manual + " (parameter not found)." : "") +
+      (moved ? " " + moved + " later layer" + (moved === 1 ? "" : "s") + " moved." : "") +
+      (info.skipped ? " (" + info.skipped + " skipped)" : ""));
+  } catch (e) {
+    if (undoOpen) { app.endUndoGroup(); }
+    return _err(e);
+  }
+}

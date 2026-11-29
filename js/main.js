@@ -5186,6 +5186,7 @@
     }
     panel.appendChild(built);
     if (tabId === "easy-layer") { panel.appendChild(EasyLayerFlip.render()); }   // Flip Horizontal/Vertical beneath the grid
+    if (tabId === "easy-layer") { panel.appendChild(EasyLayerClip.render()); }   // Sequence + Twixtor beneath Flip
 
     // Feature B: grouped capsule cards, applied panel-wide. groupifyTaSections() only wraps
     // DIRECT ".ta-section" children of the node it's given, so calling it once here on `built`
@@ -6213,7 +6214,7 @@
       $("settings-reset").addEventListener("click", function () {
         Store.remove("bgColor"); Store.remove("bgImage"); Store.remove("bgImagePath"); Store.remove("themeColor"); Store.removeMatching("toolImg.");
         Store.remove("bgMotionGif"); Store.remove("bgMotionType"); Store.remove("bgMotionVideoPath"); Store.remove(self.opacityKey); Store.remove("tabOrder");
-        Store.remove("easyLayerLabels");
+        Store.remove("easyLayerLabels"); Store.removeMatching("clip.");
         Store.remove("bgOrig"); if ($("bg-original-color")) { $("bg-original-color").checked = true; } document.documentElement.classList.remove("mt-bg-gray");
         if (Node) { Node.clearSlot("bg-image"); Node.clearSlot("bg-motion-video"); }
         Idle.reset();
@@ -6301,6 +6302,77 @@
         });
       });
 
+      return wrap;
+    }
+  };
+
+  // ---------------------------------------------------------
+  // Easy Layer: Sequence + Twixtor (clip editing), beneath the Flip row. Same tile look and the same Bridge -> is-pending ->
+  // flashButtonResult() pattern as Flip. Settings are kept in Store ("clip.*") and read from the fields at click time.
+  // host.jsx: EL_sequence(overlapFrames, bottomFirst, precomp) - selected layers one after another, then precomposed.
+  //           EL_twixtor(speedPercent, ripple)                 - every selected clip precomposed, Twixtor added, Speed % set.
+  // ---------------------------------------------------------
+  var CLIP_BUTTONS = [
+    { code: "seq", label: "Sequence", tip: "Put the selected layers one after another, then precompose them", icon: '<path d="M3 8h5v8H3zM10 8h5v8h-5zM17 8h4v8h-4z"/>' },
+    { code: "twx", label: "Twixtor",  tip: "Precompose each selected clip and retime it with Twixtor (needs the Twixtor plugin)", icon: '<path d="M3 17c4 0 5-10 9-10s5 10 9 10"/><path d="M3 20h18"/>' }
+  ];
+  var EasyLayerClip = {
+    defs: { overlap: "0", bottom: "0", pre: "1", speed: "50", ripple: "1" },
+    get: function (k) { var v = Store.get("clip." + k); return v === null ? this.defs[k] : v; },
+    num: function (input, k, min, max) {
+      var v = parseFloat(input.value);
+      if (!isFinite(v)) { v = parseFloat(this.defs[k]); }
+      v = Math.max(min, Math.min(max, v));
+      input.value = v;
+      Store.set("clip." + k, String(v));
+      return v;
+    },
+    render: function () {
+      var self = this, wrap = document.createElement("div");
+      wrap.className = "el-clip";
+      var btns = CLIP_BUTTONS.map(function (a) {
+        return '<button class="flip-btn" data-clip="' + a.code + '" title="' + a.tip + '" aria-label="' + a.label + '">' +
+          '<span class="align-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + a.icon + '</svg></span>' +
+          '<span class="align-text">' + a.label + '</span></button>';
+      }).join("");
+      function sw(id, label, key, tip) {
+        return '<label class="switch-row" for="' + id + '" title="' + tip + '"><span>' + label + '</span>' +
+          '<input type="checkbox" id="' + id + '"' + (self.get(key) === "1" ? " checked" : "") + '><span class="switch-track"></span></label>';
+      }
+      function field(id, label, key, min, max, tip) {
+        return '<label class="clip-field" for="' + id + '" title="' + tip + '"><span>' + label + '</span>' +
+          '<input class="text-input clip-num" type="number" id="' + id + '" min="' + min + '" max="' + max + '" step="1" value="' + self.get(key) + '"></label>';
+      }
+      wrap.innerHTML =
+        '<div class="flip-grid">' + btns + '</div>' +
+        '<div class="clip-opts">' +
+          field("clip-overlap", "Overlap (frames)", "overlap", 0, 600, "Sequence: frames each clip overlaps the one before it. 0 = end to end.") +
+          sw("clip-bottom", "Sequence: bottom layer first", "bottom", "Off: the top selected layer plays first. On: the bottom one.") +
+          sw("clip-pre", "Sequence: precompose", "pre", "Precompose the sequenced layers into one comp.") +
+          field("clip-speed", "Speed (%)", "speed", 1, 1000, "Twixtor: 50 = half speed (slow motion), 200 = double speed.") +
+          sw("clip-ripple", "Twixtor: ripple after", "ripple", "Move the layers after each retimed clip so no gap or overlap is left.") +
+        '</div>';
+
+      function q(id) { return wrap.querySelector("#" + id); }
+      q("clip-overlap").addEventListener("change", function (e) { self.num(e.target, "overlap", 0, 600); });
+      q("clip-speed").addEventListener("change", function (e) { self.num(e.target, "speed", 1, 1000); });
+      [["clip-bottom", "bottom"], ["clip-pre", "pre"], ["clip-ripple", "ripple"]].forEach(function (p) {
+        q(p[0]).addEventListener("change", function (e) { Store.set("clip." + p[1], e.target.checked ? "1" : "0"); });
+      });
+
+      Array.prototype.forEach.call(wrap.querySelectorAll(".flip-btn"), function (btn) {
+        btn.addEventListener("click", function () {
+          if (btn.classList.contains("is-pending")) { return; }
+          var isSeq = btn.getAttribute("data-clip") === "seq", fn, args;
+          if (isSeq) { fn = "EL_sequence"; args = [self.num(q("clip-overlap"), "overlap", 0, 600), q("clip-bottom").checked, q("clip-pre").checked]; }
+          else { fn = "EL_twixtor"; args = [self.num(q("clip-speed"), "speed", 1, 1000), q("clip-ripple").checked]; }
+          btn.classList.add("is-pending");
+          Bridge.call(fn, args).then(function (res) {
+            flashButtonResult(btn, !!(res && res.ok));
+            toast((res && res.message) || (res && res.ok ? "Done." : "Something went wrong."), !(res && res.ok));
+          });
+        });
+      });
       return wrap;
     }
   };

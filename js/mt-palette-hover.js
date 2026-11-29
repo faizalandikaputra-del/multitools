@@ -1,8 +1,10 @@
-/* Color Palette: the chips after a hovered, focused or menu-open chip, in the same row, get .cp-shift (see css/mt-palette-ui.css).
-   Layout only: no host calls, no timers. */
+/* Color Palette chips (css/mt-palette-ui.css). Layout only: no host calls, no timers.
+   1) fit(): sizes the square chips of each strip from the strip width (ResizeObserver), so a row is filled and centered.
+   2) hover: chips before the hovered, focused or menu-open chip in the same row get .cp-shift-l, chips after it get .cp-shift-r. */
 (function () {
   "use strict";
   var SEL = ".cp-chip, .cp-chip-ghost, .cp-add-chip";
+  var GAP = 4, MIN_W = 30, MAX_W = 60, WANT_W = 44;
   function up(el, cls) {
     while (el && el !== document) {
       if (el.classList && el.classList.contains(cls)) return el;
@@ -10,19 +12,58 @@
     }
     return null;
   }
-  /* Touch the class only when it changes: add/remove on an unchanged token still queues a mutation record, which would loop the observer. */
-  function mark(el, on) {
-    if (el.classList.contains("cp-shift") !== on) el.classList[on ? "add" : "remove"]("cp-shift");
+  /* ---------- 1) fit ---------- */
+  var ro = window.ResizeObserver ? new ResizeObserver(function () { schedule(); }) : null;
+  var watched = [];
+  var pending = false;
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    (window.requestAnimationFrame || setTimeout)(function () { pending = false; fitAll(); });
+  }
+  function fit(strip) {
+    var W = strip.clientWidth, count = strip.querySelectorAll(SEL).length;
+    if (!W || !count) return;
+    var k = strip.classList.contains("cp-strip-lab") ? 1.4 : 0.9;     /* hover growth as a share of the chip width */
+    var best = null, n, w, score, even;
+    for (n = Math.min(count, 12); n >= 1; n--) {
+      w = (W - GAP * n) / (n + k);
+      if (w < MIN_W) continue;
+      if (w > MAX_W) w = MAX_W;
+      even = count % n === 0 ? 0 : 1000;                              /* prefer rows that fill evenly */
+      score = even + Math.abs(w - WANT_W);
+      if (!best || score < best.score) best = { score: score, w: w };
+    }
+    if (!best) best = { w: Math.max(16, (W - GAP * 2) / (2 + k)) };   /* very narrow: 2 per row */
+    var w1 = Math.floor(best.w * 10) / 10, wh = Math.round((w1 * (1 + k)) * 10) / 10;
+    var a = w1 + "px", b = wh + "px";
+    if (strip.style.getPropertyValue("--cp-w") !== a) strip.style.setProperty("--cp-w", a);
+    if (strip.style.getPropertyValue("--cp-wh") !== b) strip.style.setProperty("--cp-wh", b);
+  }
+  function fitAll() {
+    var all = document.querySelectorAll(".cp-strip"), i;
+    for (i = 0; i < all.length; i++) {
+      if (ro && watched.indexOf(all[i]) < 0) { watched.push(all[i]); ro.observe(all[i]); }
+      fit(all[i]);
+    }
+    watched = watched.filter(function (el) { return document.documentElement.contains(el); });
+  }
+  /* ---------- 2) hover shift ---------- */
+  /* Touch a class only when it changes: add/remove on an unchanged token still queues a mutation record, which would loop the observer. */
+  function mark(el, cls, on) {
+    if (el.classList.contains(cls) !== on) el.classList[on ? "add" : "remove"](cls);
   }
   function clear(strip) {
-    var k = strip.querySelectorAll(".cp-shift"), i;
-    for (i = 0; i < k.length; i++) mark(k[i], false);
+    var k = strip.querySelectorAll(".cp-shift-l, .cp-shift-r"), i;
+    for (i = 0; i < k.length; i++) { mark(k[i], "cp-shift-l", false); mark(k[i], "cp-shift-r", false); }
   }
   function apply(strip, chip) {
-    var all = strip.querySelectorAll(SEL), top = chip.offsetTop, after = false, i;
+    var all = strip.querySelectorAll(SEL), top = chip.offsetTop, after = false, i, same;
     for (i = 0; i < all.length; i++) {
-      if (all[i] === chip) { after = true; mark(all[i], false); continue; }
-      mark(all[i], after && all[i].offsetTop === top);
+      if (all[i] === chip) { after = true; mark(all[i], "cp-shift-l", false); mark(all[i], "cp-shift-r", false); continue; }
+      same = all[i].offsetTop === top;
+      mark(all[i], "cp-shift-r", after && same);
+      mark(all[i], "cp-shift-l", !after && same);
     }
   }
   function settle(strip) {
@@ -44,12 +85,18 @@
   document.addEventListener("focusin", enter, true);
   document.addEventListener("mouseout", leave, true);
   document.addEventListener("focusout", leave, true);
+  window.addEventListener("resize", schedule);
   if (window.MutationObserver) {
     new MutationObserver(function (list) {
-      for (var i = 0; i < list.length; i++) {
-        var t = list[i].target, s = t.classList && t.classList.contains("cp-chip") && up(t, "cp-strip");
+      var rebuilt = false, i, t, s;
+      for (i = 0; i < list.length; i++) {
+        t = list[i].target;
+        if (list[i].type === "childList") { if (up(t, "cp-root")) rebuilt = true; continue; }
+        s = t.classList && t.classList.contains("cp-chip") && up(t, "cp-strip");
         if (s) settle(s);
       }
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"], subtree: true });
+      if (rebuilt) schedule();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"], childList: true, subtree: true });
   }
+  schedule();
 })();

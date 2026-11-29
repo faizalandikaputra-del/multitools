@@ -12,11 +12,8 @@
   var KEY = "mtbus.settingsAlive", BEAT_MS = 1000, TTL = 3500;
   var inSettings = /settings\.html$/i.test(String((w.location && w.location.pathname) || ""));
 
-  function read(k) { try { return parseInt(w.localStorage.getItem(k || KEY), 10) || 0; } catch (e) { return 0; } }
-  function alive(k) { var t = read(k), d = Date.now() - t; return t > 0 && d > -TTL && d < TTL; }
-  // cursorFix-J: the same gate also rests while the pointer is over the Banzal panel (banzal/js/mt-bridge.js: heartbeat key
-  // "mtbus.banzalActive", and window.__mtBanzalIn set from the CEP event by js/mt-banzal.js in the main panel).
-  w.__mtSettingsOpen = function () { return w.__mtBanzalIn === true || alive(KEY) || alive("mtbus.banzalActive"); };
+  function read() { try { return parseInt(w.localStorage.getItem(KEY), 10) || 0; } catch (e) { return 0; } }
+  w.__mtSettingsOpen = function () { var t = read(), d = Date.now() - t; return t > 0 && d > -TTL && d < TTL; };
 
   if (!inSettings) { return; }
 

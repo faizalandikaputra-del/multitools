@@ -1,14 +1,14 @@
 /* ==========================================================
    Multi Tool - mt-keyframes.css                      Keyframe Timing box in the Tools tab (js/main.js KeyframeTiming)
    Loaded AFTER material-theme.css. Two looks, one markup:
-     1. BASE (default)      dark inset timeline well, accent range handles, cyan playhead, gradient mode pill.
+     1. GLASS (default)      dark inset timeline well, accent range handles, cyan playhead, gradient mode pill.
      2. MATERIAL YOU         under <html data-ui-theme="material">: tonal surfaces and M3 shapes, all colours from the
                              --md-* palette (js/mt-material.js): primary container = range, tertiary = playhead,
                              outlined segmented button with a check, filled text fields, tonal icon buttons.
    CEF / AE 2021 (Chromium 74) SAFE: no inset shorthand, no flex gap, no aspect-ratio, no color-mix.
    ========================================================== */
 
-/* ---------- 1. Base ---------- */
+/* ---------- 1. Glass ---------- */
 .kt { --kt-ph: #5ad1ff; --kt-key: var(--text); display: flex; flex-direction: column; gap: var(--space-2); }
 :root[data-theme="light"] .kt { --kt-ph: #0a86c2; }
 

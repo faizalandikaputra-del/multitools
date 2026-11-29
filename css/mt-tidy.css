@@ -1,6 +1,6 @@
 /* mt-tidy.css - layout clean-up for the main panel (everything except the Curve tab).
    Loaded after mt-uitheme.css and before material-theme.css, so it only evens out sizes/alignment
-   and never changes colours (both Base and Material You keep working). */
+   and never changes colours (both Glass and Material You keep working). */
 
 /* Anchor Point: 3x3 grid fills the card instead of stopping at 11rem */
 .anchor-grid { max-width: 15rem; width: 100%; margin-inline: auto; }

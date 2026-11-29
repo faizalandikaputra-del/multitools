@@ -1,7 +1,7 @@
 /* ==========================================================
-   Multi Tool - base-theme.css
+   Multi Tool - glass-theme.css
    FINAL pass, loaded AFTER every other stylesheet (see html/index.html).
-   "Clean Dark Minimalist": quiet translucent surfaces,
+   "Clean Dark Glassmorphism Minimalist": quiet translucent surfaces,
    hairline borders, one accent, soft depth. No neon, no scanlines,
    no glitch. Every rule here is an override - delete this file and
    the panel falls back to the previous look.
@@ -33,11 +33,11 @@
 
   /* Derived helpers (not part of the core set) */
   --border-strong: rgba(255, 255, 255, 0.14);
-  --highlight-top: rgba(255, 255, 255, 0.05);                 /* 1px light edge on the top of translucent */
+  --highlight-top: rgba(255, 255, 255, 0.05);                 /* 1px light edge on the top of glass */
   --surface-solid: #1e1e24;                                   /* OPAQUE twin of --surface-card (saber masks, <option>) */
   --surface-hover-solid: #272730;                             /* OPAQUE twin of --surface-hover */
   --field-bg: rgba(0, 0, 0, 0.28);                            /* inputs / wells sit slightly below the card */
-  --base-blur-card: 14px;
+  --glass-blur-card: 14px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-ui: 0.18s;
 }
@@ -83,11 +83,11 @@
     inset 0 0 0 1px rgba(var(--accent-rgb), 0.6),
     0 0 18px var(--accent-glow);
 
-  --base-surface: var(--surface-card);
-  --base-border: var(--border-subtle);
-  --sidebar-base-bg: rgba(22, 22, 26, 0.34);   /* was 0.6 - more see-through, stronger translucent feel */
-  --sidebar-base-edge: var(--border-subtle);
-  --sidebar-base-blur: 20px;                    /* a touch more blur to compensate for the lower fill */
+  --glass-surface: var(--surface-card);
+  --glass-border: var(--border-subtle);
+  --sidebar-glass-bg: rgba(22, 22, 26, 0.34);   /* was 0.6 - more see-through, stronger glass feel */
+  --sidebar-glass-edge: var(--border-subtle);
+  --sidebar-glass-blur: 20px;                    /* a touch more blur to compensate for the lower fill */
   --ornament-glow: var(--accent-glow);
 
   /* Typography: sentence case, calmer weights */
@@ -97,7 +97,7 @@
   --surface-sunken: #e2e2e8;
   --text: #1f1f26;
   --text-dim: #63636f;
-  --sidebar-base-bg: rgba(255, 255, 255, 0.32);   /* was 0.55 - matches the dark-theme transparency bump */
+  --sidebar-glass-bg: rgba(255, 255, 255, 0.32);   /* was 0.55 - matches the dark-theme transparency bump */
   --border-soft: rgba(0, 0, 0, 0.06);
   --overlay: rgba(255, 255, 255, 0.5);
 }
@@ -136,7 +136,7 @@ textarea:focus-visible { outline: 2px solid rgba(var(--accent-rgb), 0.9); outlin
 
 /* ---------- 5. Sidebar ---------- */
 .sidebar {
-  background-color: var(--sidebar-base-bg);
+  background-color: var(--sidebar-glass-bg);
   border-right: 1px solid var(--border-subtle);
   box-shadow: inset -1px 0 0 var(--highlight-top);
 }
@@ -188,8 +188,8 @@ textarea:focus-visible { outline: 2px solid rgba(var(--accent-rgb), 0.9); outlin
      via their own `background: var(--surface-card)` above (already an rgba() with alpha baked
      into the token) - they just skip the expensive "blur whatever is behind me" sampling. */
   .tool, .beat-card, .info, .qce-res-tile, .ta-group, .panel-head {
-    -webkit-backdrop-filter: blur(var(--base-blur-card));
-    backdrop-filter: blur(var(--base-blur-card));
+    -webkit-backdrop-filter: blur(var(--glass-blur-card));
+    backdrop-filter: blur(var(--glass-blur-card));
   }
   /* premium-ornaments.css re-tinted these with color-mix(); use the token directly. */
   @supports (background: color-mix(in srgb, red 50%, transparent)) {
@@ -336,12 +336,12 @@ input[type="color"] { border: 0; border-radius: var(--radius-btn); box-shadow: i
 /* ---------- 13. Motion policy ---------- */
 [data-reduce-motion] .tool, [data-reduce-motion] .btn { transition: none; }
 
-/* ---------- 14. Make the translucent actually visible ----------
+/* ---------- 14. Make the glass actually visible ----------
    backdrop-filter only shows up when there is something colourful BEHIND the card to blur. On the plain
    #16161a panel there was nothing, so the cards read as flat grey. Two fixes:
    (a) ambient colour pools behind the whole UI (all derived from --accent-rgb so they follow the theme) - strong enough for the blur to
        show through the translucent cards, still soft and slow-moving-free (static, no animation);
-   (b) a faint diagonal sheen on each translucent surface so the "translucent pane" reads even on a flat background.
+   (b) a faint diagonal sheen on each glass surface so the "pane of glass" reads even on a flat background.
    With a custom background image/GIF/video set, that media becomes the thing being blurred instead. */
 .app::before {
   background:
@@ -443,10 +443,10 @@ input[type="color"] { border: 0; border-radius: var(--radius-btn); box-shadow: i
 
 /* ---------- Sidebar rail follows the theme colour ----------
    The blurred rail was a fixed neutral grey. It now carries a tint of the accent (--accent-rgb, which the
-   theme picker updates live) laid over the same dark/light translucent base, so it changes with the theme while
+   theme picker updates live) laid over the same dark/light glass base, so it changes with the theme while
    the blur of the background image/GIF behind it stays visible. */
 .sidebar {
-  /* Tint lowered 0.24 -> 0.1 to match the more transparent --sidebar-base-bg above - a strong
+  /* Tint lowered 0.24 -> 0.1 to match the more transparent --sidebar-glass-bg above - a strong
      tint here would just re-opaque the rail and cancel out that change. */
   background-image:
     linear-gradient(rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0.1)),

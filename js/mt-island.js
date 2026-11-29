@@ -473,7 +473,7 @@
   }
   function onFavChange() { if (!root) { return; } fKey = "\u0001"; if (open && view === "fav") { paint(false); } else if (open) { applySize(); } }
 
-  // a tool tile or a box dragged from the Tools tab: the capsule opens on Pin, the drop pins the tile (it stays where it was) / pins a live copy of the box
+  // a tool tile or a box dragged from the Tools tab: the capsule opens on Pin, the drop pins the tile (it stays where it was) / moves the box in
   function dragKind(e) { var t = e.dataTransfer && e.dataTransfer.types, i; if (!t) { return ""; } for (i = 0; i < t.length; i++) { if (t[i] === "text/mt-tool") { return "tool"; } if (t[i] === "text/mt-box") { return "box"; } if (t[i] === "text/mt-preset") { return "preset"; } } return ""; }
   function isToolDrag(e) { return !!dragKind(e); }
   function bindDrop() {
@@ -483,7 +483,7 @@
       if (!open) { setOpen(true); }
       if (view !== "fav") { pick("fav"); }
     });
-    root.addEventListener("dragover", function (e) { if (!isToolDrag(e)) { return; } e.preventDefault(); try { e.dataTransfer.dropEffect = "copy"; } catch (er) { } });      // must be inside the source effectAllowed ("copy" for tiles, boxes and presets), else the browser cancels the drop
+    root.addEventListener("dragover", function (e) { if (!isToolDrag(e)) { return; } e.preventDefault(); try { e.dataTransfer.dropEffect = dragKind(e) === "box" ? "move" : "copy"; } catch (er) { } });
     root.addEventListener("dragleave", function (e) { if (!isToolDrag(e)) { return; } dropDepth = Math.max(0, dropDepth - 1); if (!dropDepth) { root.classList.remove("is-drop"); } });
     root.addEventListener("drop", function (e) {
       if (!isToolDrag(e)) { return; }

@@ -1,6 +1,6 @@
 /* NeuCurve - nc-settings-pro.css
    NeuCurve-only part of the settings redesign. Load AFTER ../css/mt-settings-pro.css (shared tokens, header, nav, rows, switch, sliders).
-   This file removes the old card-stack / translucent look and restyles the NeuCurve controls: color buttons, swatches, handle presets,
+   This file removes the old card-stack / glass look and restyles the NeuCurve controls: color buttons, swatches, handle presets,
    dropzones, segmented control, dropdowns, color editor and profile editor. No ids, classes or scripts changed. */
 
 html { background: var(--p-ground); }

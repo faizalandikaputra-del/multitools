@@ -1,4 +1,4 @@
-/* Multi Tool - mt-uitheme.css : the "Style" picker in Settings (Base / Material You). Companion: js/mt-uitheme.js.
+/* Multi Tool - mt-uitheme.css : the "Style" picker in Settings (Glass / Material You). Companion: js/mt-uitheme.js.
    Always loaded, and written to look right in BOTH styles. The Material You look itself lives in css/material-theme.css.
    Chromium-74 safe: no flex gap, no inset, no aspect-ratio. */
 .ui-theme-cards { display: flex; width: 100%; margin: 0 -4px; }
@@ -15,18 +15,18 @@
 .ui-theme-card:focus-visible { outline: 2px solid rgba(var(--accent-rgb, 255, 255, 255), 0.9); outline-offset: 2px; }
 .ui-theme-card > span { display: block; margin-top: 6px; }
 
-/* mini previews. Base = fixed colours (it always looks like this). Material You = a miniature of the REAL style (nav rail with a
+/* mini previews. Glass = fixed colours (it always looks like this). Material You = a miniature of the REAL style (nav rail with a
    pill indicator, flat tonal card, filled primary pill + tonal pill, no shadows) painted with the live --md-* palette that
    js/mt-uitheme.js paintPreview() copies onto this element, so it follows Theme color + Light/Dark + Background color.
    The var() fallbacks below are the default purple / light palette (first paint, before the script runs). */
 .ui-theme-swatch { position: relative; display: block; height: 48px; border-radius: 10px; overflow: hidden; }
 .ui-theme-swatch::before, .ui-theme-swatch::after { content: ""; position: absolute; border-radius: 999px; }
-.ui-theme-swatch--base { background: linear-gradient(135deg, rgba(var(--gp-rgb, 255, 255, 255), 0.06) 0%, rgba(var(--gp-rgb, 255, 255, 255), 0.30) 100%), var(--gp-bg, #1b1b22); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10); }
-.ui-theme-swatch--base::before { left: 8px; top: 9px; width: 58%; height: 11px; background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); border-radius: 5px; }
-.ui-theme-swatch--base::after { left: 8px; top: 25px; width: 36%; height: 11px; background: var(--gp-accent, #ffffff); border-radius: 5px; }
-/* Base preview in Light: same translucent look as the real Light scheme (frosted white card, dark hairlines) */
-.ui-theme-swatch--base[data-gp-scheme="light"] { background: linear-gradient(135deg, rgba(var(--gp-rgb, 255, 255, 255), 0.08) 0%, rgba(var(--gp-rgb, 255, 255, 255), 0.28) 100%), var(--gp-bg, #e9e9ee); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
-.ui-theme-swatch--base[data-gp-scheme="light"]::before { background: rgba(255, 255, 255, 0.78); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.10); }
+.ui-theme-swatch--glass { background: linear-gradient(135deg, rgba(var(--gp-rgb, 255, 255, 255), 0.06) 0%, rgba(var(--gp-rgb, 255, 255, 255), 0.30) 100%), var(--gp-bg, #1b1b22); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10); }
+.ui-theme-swatch--glass::before { left: 8px; top: 9px; width: 58%; height: 11px; background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); border-radius: 5px; }
+.ui-theme-swatch--glass::after { left: 8px; top: 25px; width: 36%; height: 11px; background: var(--gp-accent, #ffffff); border-radius: 5px; }
+/* Glass preview in Light: same glass look as the real Light scheme (frosted white card, dark hairlines) */
+.ui-theme-swatch--glass[data-gp-scheme="light"] { background: linear-gradient(135deg, rgba(var(--gp-rgb, 255, 255, 255), 0.08) 0%, rgba(var(--gp-rgb, 255, 255, 255), 0.28) 100%), var(--gp-bg, #e9e9ee); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.ui-theme-swatch--glass[data-gp-scheme="light"]::before { background: rgba(255, 255, 255, 0.78); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.10); }
 
 .ui-theme-swatch--material { background: var(--md-bg, #f9f9ff); box-shadow: inset 0 0 0 1px rgba(var(--md-outline-rgb, 119, 117, 137), 0.28); border-radius: 14px; }
 .ui-theme-swatch--material > b { position: absolute; display: block; font-weight: 400; }
@@ -43,7 +43,7 @@
 .mu-pv-btn { left: 22px; top: 33px; width: 38%; height: 9px; border-radius: 999px; background: var(--md-primary, #6843cb); }
 .mu-pv-btn::after { content: ""; position: absolute; left: calc(100% + 5px); top: 0; width: 62%; height: 9px; border-radius: 999px; background: var(--md-secondary-container, #e2dfff); }
 
-/* Palette / Light-Dark / background Default now exist on BOTH styles; .mu-only (none left in the markup) hides on Base, .base-only hides on Material You */
+/* Palette / Light-Dark / background Default now exist on BOTH styles; .mu-only (none left in the markup) hides on Glass, .glass-only hides on Material You */
 :root:not([data-ui-theme="material"]) .mu-only { display: none !important; }
 .mu-swatches { display: flex; flex-wrap: wrap; width: 100%; margin: -4px; }
 .mu-swatch { flex: 0 0 auto; width: 26px; height: 26px; margin: 4px 5px; border-radius: 50%; border: 0; cursor: pointer; padding: 0;

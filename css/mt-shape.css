@@ -1,6 +1,6 @@
 /* Multi Tool - mt-shape.css
    Shape tab: search + group chips, 4-column tile grid, collapsible Modifiers card, preview + options dock.
-   JS: js/mt-shape.js (data: js/mt-shape-data.js). Base is the base; light and Material You override at the end.
+   JS: js/mt-shape.js (data: js/mt-shape-data.js). Glass is the base; light and Material You override at the end.
    Animated properties: transform, opacity, box-shadow (the Modifiers card also tweens its height). html[data-reduce-motion] switches every
    animation off. CEF 74 safe: no flex-gap, inset shorthand, aspect-ratio or :is(). */
 

@@ -16,7 +16,7 @@
     { id: "shape", label: "Shape tab", re: /^mtx\.shape(State|FabPos)$/ },
     { id: "background", label: "Background image, GIF and position", re: /^mtx\.bg(?!Color)/, heavy: true },
     { id: "toolimg", label: "Tool images", re: /^mtx\.toolImg\./, heavy: true },
-    { id: "style", label: "Style, theme, layout and animation", re: /^(mtx\.(uiTheme|baseMode|glassMode|mdScheme|mdBg|mdMode|themeColor|bgColor|navPos|taGroupAccent|tabOrder|pro\.|island|tooltipOn|anim|uiScale)|mt_theme_state)/ },
+    { id: "style", label: "Style, theme, layout and animation", re: /^(mtx\.(uiTheme|glassMode|mdScheme|mdBg|mdMode|themeColor|bgColor|navPos|taGroupAccent|tabOrder|pro\.|island|tooltipOn|anim|uiScale)|mt_theme_state)/ },
     { id: "other", label: "Everything else", re: /^/ }
   ];
   function groupOf(key) { var i; for (i = 0; i < GROUPS.length; i++) { if (GROUPS[i].re.test(key)) { return GROUPS[i].id; } } return "other"; }

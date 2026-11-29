@@ -4,7 +4,7 @@
    shows. Logic: js/mt-idle-adjust.js. Load AFTER css/mt-idle-focus.css.
    Chromium-74 safe: no flex gap, no inset shorthand.
 
-   MOTION (one personality for the whole idle UI: calm / premium, translucent)
+   MOTION (one personality for the whole idle UI: calm / premium, glass)
      entrance  decelerate  --ia-in   cubic-bezier(0.05, 0.7, 0.1, 1)   480 ms  (staggered 45 ms per box, 5 boxes < 250 ms)
      exit      accelerate  --ia-out  cubic-bezier(0.3, 0, 1, 1)        340 ms  (reverse stagger 25 ms)
      on-screen standard    --ia-std  cubic-bezier(0.2, 0, 0, 1)        280 ms  (box resize / reflow, js FLIP)

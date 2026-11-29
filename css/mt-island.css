@@ -147,7 +147,7 @@ html.mt-dragging-tool .mt-island.is-on:not(.is-open) { transform: scale(1.18); b
 .mi-tb:hover { color: rgba(255, 255, 255, 0.92); }
 .mi-tb.is-on, .mi-tb.is-on:hover { color: #0b0b0d; }
 .mi-tb:active .mi-ti { transform: scale(0.9); }
-.mi-tb:focus, .mi-tb:focus-visible, .mi-tb:active { outline: none !important; box-shadow: none; }      /* no square focus ring on click (base-theme.css button:focus-visible); the white pill already marks the tab */
+.mi-tb:focus, .mi-tb:focus-visible, .mi-tb:active { outline: none !important; box-shadow: none; }      /* no square focus ring on click (glass-theme.css button:focus-visible); the white pill already marks the tab */
 .mi-tb-u:not(.is-vis) { display: none; }
 .mi-tb-u.is-vis { animation: mi-tb-pop 0.18s var(--mi-ease) both; }
 @keyframes mi-tb-pop { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: none; } }

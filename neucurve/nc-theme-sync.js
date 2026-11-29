@@ -135,7 +135,7 @@
        from NeuCurve Settings (UI Color / Graph Line Color / Handle & Node Color), so changing the Multi Tool theme
        no longer recolors the Curve tab. Only the Background color + motion flag are still synced. */
 
-    /* AUTO LIGHT STYLE: the panel reports its style scheme ("light" | "dark" - Base auto/pinned light-dark, or Material
+    /* AUTO LIGHT STYLE: the panel reports its style scheme ("light" | "dark" - Glass auto/pinned light-dark, or Material
        You) and its real background color (panelBgHex). NeuCurve is light when the panel is, or when the user picked a
        light Background color (so a white pick in a dark style no longer leaves white-on-white text). nc-light.js then
        flips text/borders/overlays/grid; the surfaces below follow the panel's own background color. */

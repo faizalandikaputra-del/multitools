@@ -314,7 +314,7 @@ html[data-theme="light"]:not(.has-bg-media) .iu-track {
 
 /* =============================================================================================
    Idle dashboard: stopwatch + alarms side by side, Notes / To-Do tabs below (markup in index.html #idle-dash)
-   Same frosted chips as the rest of the idle screen. Buttons say what they do (Start, Pause, Set alarm),
+   Same frosted-glass chips as the rest of the idle screen. Buttons say what they do (Start, Pause, Set alarm),
    and empty cards invite the next step instead of showing a blank box.
    ============================================================================================= */
 .idle-chips { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); max-width: min(100%, 36rem); }

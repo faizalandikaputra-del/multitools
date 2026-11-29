@@ -6,15 +6,15 @@
    palette, and every surface / accent is a tone of it - flat tonal cards (no raised shadows), big rounded corners,
    a pill-shaped active indicator on the navigation rail, filled-tonal buttons, a filled primary action colour.
    Light AND dark. Settings > Background color changes the canvas colour; cards and text follow it.
-   Exception: the colour settings (colour swatch inputs + colour picker popup) deliberately keep the BASE look (section 10).
+   Exception: the colour settings (colour swatch inputs + colour picker popup) deliberately keep the GLASS look (section 10).
 
    WHERE THE COLOURS COME FROM: js/mt-material.js computes the palette and writes --md-* variables on <html>
    (inline). The values in section 0 are only the first-paint fallback (default purple seed, light) - they are
    overridden by those inline values as soon as the script runs. This file never hard-codes a colour elsewhere.
 
-   HOW IT WORKS: re-declare the shared tokens base-theme.css already remaps everything to, then give the few
-   hard-coded components a Material treatment. Selectors carry [data-theme] so they out-rank both base-theme.css
-   and its :root[data-theme="light"] block regardless of order. Delete this file (and its <link>) and Base is untouched.
+   HOW IT WORKS: re-declare the shared tokens glass-theme.css already remaps everything to, then give the few
+   hard-coded components a Material treatment. Selectors carry [data-theme] so they out-rank both glass-theme.css
+   and its :root[data-theme="light"] block regardless of order. Delete this file (and its <link>) and Glass is untouched.
    CEF / AE 2021 (Chromium 74) SAFE: no inset shorthand, no flex gap, no aspect-ratio, no color-mix.
    ========================================================== */
 
@@ -64,7 +64,7 @@
   --text-dim: var(--md-on-surface-variant);
   --text-faint: var(--md-outline);
   --overlay: rgba(var(--md-bg-rgb), 0.55);
-  --base-blur-card: 0px;
+  --glass-blur-card: 0px;
   --radius-card: var(--mu-r-card);
   --radius-btn: 999px;
   --radius-m: var(--mu-r-card);
@@ -73,9 +73,9 @@
   --shadow-card: none;
   --shadow-card-hover: none;
   --shadow-card-active: 0 0 0 2px var(--md-primary);
-  --sidebar-base-bg: var(--md-bg);
-  --sidebar-base-edge: transparent;
-  --sidebar-base-blur: 0px;
+  --sidebar-glass-bg: var(--md-bg);
+  --sidebar-glass-edge: transparent;
+  --sidebar-glass-blur: 0px;
   --sb-thumb: rgba(var(--md-on-surface-rgb), 0.22);
   --sb-thumb-hover: rgba(var(--md-on-surface-rgb), 0.42);
 
@@ -235,7 +235,7 @@
 :root[data-ui-theme="material"][data-theme] input[type="range"]::-webkit-slider-runnable-track { background: var(--md-secondary-container); box-shadow: none; }
 :root[data-ui-theme="material"][data-theme] input[type="range"]::-webkit-slider-thumb { background: var(--md-primary); box-shadow: 0 0 0 4px rgba(var(--md-primary-rgb), 0.18); }
 
-/* dropdown menu (js/mt-select.js) + tooltips. The colour picker popup (js/mt-colorpicker.js) stays Base: see section 10. */
+/* dropdown menu (js/mt-select.js) + tooltips. The colour picker popup (js/mt-colorpicker.js) stays Glass: see section 10. */
 :root[data-ui-theme="material"][data-theme] .mt-menu {
   background: var(--md-surface-high); color: var(--md-on-surface); border-radius: 20px; -webkit-backdrop-filter: none; backdrop-filter: none;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.14);
@@ -291,11 +291,11 @@
     radial-gradient(circle at 0 0, transparent calc(var(--mu-r-big, 28px) - 0.5px), var(--md-bg) var(--mu-r-big, 28px)) 100% 100% / var(--mu-r-big, 28px) var(--mu-r-big, 28px) no-repeat;
 }
 
-/* ---------- 10. Colour settings stay BASE ----------
+/* ---------- 10. Colour settings stay GLASS ----------
    Settings > Theme color / Background color: the swatch inputs and the colour picker popup (js/mt-colorpicker.js) keep the
-   Base look under Material You - translucent blurred surface, hairline border, light top edge, small radii - instead of the
-   tonal Material treatment. Base values are hard-coded per scheme (the shared tokens are remapped to --md-* here), so the
-   popup looks exactly like the Base one; --accent (= Material primary) still tints focus rings and the open state. */
+   Glass look under Material You - translucent blurred surface, hairline border, light top edge, small radii - instead of the
+   tonal Material treatment. Glass values are hard-coded per scheme (the shared tokens are remapped to --md-* here), so the
+   popup looks exactly like the Glass one; --accent (= Material primary) still tints focus rings and the open state. */
 :root[data-ui-theme="material"][data-theme] {
   --gc-pop: rgba(45, 45, 55, 0.85);   --gc-field: rgba(0, 0, 0, 0.28);
   --gc-border: rgba(255, 255, 255, 0.14);  --gc-edge: rgba(255, 255, 255, 0.08);  --gc-hi: rgba(255, 255, 255, 0.05);
@@ -375,7 +375,7 @@
 
 /* ---------- 11. Idle screensaver widgets (Material You) ----------
    The idle screen (clock, "Time in After Effects", timer, stopwatch, alarms, Notes / To-Do, unlock bar, adjust button and the
-   widget handles) used to stay frosted BASE in every style (white-on-translucent chips, blur, glow). Under Material You each
+   widget handles) used to stay frosted GLASS in every style (white-on-translucent chips, blur, glow). Under Material You each
    widget is now a flat TONAL surface of the same palette (js/mt-material.js -> --md-*), exactly like the cards in the panel:
      Time in After Effects + Stopwatch ..... primary container      (the two "hero" tiles)
      Timer + unlock bar + small buttons .... secondary container
@@ -385,7 +385,7 @@
    that morphs into a circle while running (same shape-morph idea as the Quick Resolution tiles).
    Text colour: --mu-idle-fg = on-surface on the plain palette canvas, white when a background image / GIF / video is behind the
    idle screen (html.has-bg-media). The cards are SOLID (not translucent), so they stay readable on top of any media.
-   Selector prefix keeps specificity >= the Base rules in mt-idle-focus.css / mt-idle-adjust.css / style.css; this file loads last.
+   Selector prefix keeps specificity >= the Glass rules in mt-idle-focus.css / mt-idle-adjust.css / style.css; this file loads last.
    Chromium 74 safe: no color-mix, no gap on flex (margins only where new), no aspect-ratio. */
 :root[data-ui-theme="material"][data-theme] body {
   --mu-idle-fg: var(--md-on-surface);
@@ -403,7 +403,7 @@
 :root[data-ui-theme="material"][data-theme].has-bg-media body .idle-date,
 :root[data-ui-theme="material"][data-theme].has-bg-media body .idle-time { text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45); }
 
-/* chips + message: flat tonal, no translucent */
+/* chips + message: flat tonal, no glass */
 :root[data-ui-theme="material"][data-theme] body .idle-session,
 :root[data-ui-theme="material"][data-theme] body .idle-message {
   color: var(--md-on-tertiary-container); background: var(--md-tertiary-container); border: 0; border-radius: 20px; box-shadow: none;
@@ -574,7 +574,7 @@
 :root[data-ui-theme="material"][data-theme] body .iu-fill { background: rgba(var(--md-primary-rgb), 0.28); }
 :root[data-ui-theme="material"][data-theme] body .iu-label { font-weight: 500; }
 :root[data-ui-theme="material"][data-theme] body .iu-handle { color: var(--md-on-primary); background: var(--md-primary); box-shadow: none; }
-/* tap mode: bare ring + dot + label in the idle text colour (no filled disc), like the Base version */
+/* tap mode: bare ring + dot + label in the idle text colour (no filled disc), like the Glass version */
 :root[data-ui-theme="material"][data-theme] body .idle-unlock[data-mode="tap"] .iu-track { background: none; color: var(--mu-idle-fg); }
 :root[data-ui-theme="material"][data-theme] body .idle-unlock[data-mode="tap"] .iu-handle { color: var(--mu-idle-fg); background: transparent; border-color: currentColor; }
 :root[data-ui-theme="material"][data-theme] body .idle-unlock[data-mode="tap"] .iu-handle::before { background: currentColor; }
@@ -602,7 +602,7 @@
 
 /* ---------- 9. Colour wheel (Color Palette > .cw) ----------
    The dial is drawn differently under Material You (Dot orbit while still, morphing into a Cookie bloom while the colour changes,
-   + pill brightness track; js/main.js ColorWheel drawMaterial). The card around it drops the Base colour glow for a tonal surface; the HEX row becomes a pill. */
+   + pill brightness track; js/main.js ColorWheel drawMaterial). The card around it drops the Glass colour glow for a tonal surface; the HEX row becomes a pill. */
 :root[data-ui-theme="material"][data-theme] body .cw {
   background: var(--md-surface-low); border: 0; border-radius: 28px; box-shadow: 0 0 0 2px rgba(var(--md-primary-rgb), 0); padding: var(--space-4, 1rem);
   transition: box-shadow 0.32s var(--mu-ease);   /* the drag ring fades in and out instead of switching */
@@ -617,7 +617,7 @@
 
 /* ---------- Tools tab: section title icons (Material You) ----------
    Icon sits in a tonal rounded-square container (primary-container / on-primary-container), like the mockup.
-   Base keeps the plain accent-coloured glyph (style.css .ta-title-icon svg). */
+   Glass keeps the plain accent-coloured glyph (style.css .ta-title-icon svg). */
 :root[data-ui-theme="material"][data-theme] .ta-title-icon { gap: 0.6rem; }
 :root[data-ui-theme="material"][data-theme] .ta-title-icon svg {
   width: 1.9rem; height: 1.9rem; padding: 0.38rem; box-sizing: border-box; border-radius: 0.6rem;

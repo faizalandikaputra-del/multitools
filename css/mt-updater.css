@@ -3,7 +3,7 @@
 .mt-update {
   position: fixed; top: 8px; left: 8px; right: 8px; z-index: 55;
   box-sizing: border-box; padding: 10px 12px; overflow: hidden;
-  /* opaque on purpose: the base theme makes --surface see-through, which let the UI show through the banner */
+  /* opaque on purpose: the glass theme makes --surface see-through, which let the UI show through the banner */
   background-color: #1c1c21;
   background-image: linear-gradient(rgba(var(--accent-rgb, 255, 255, 255), 0.10), rgba(var(--accent-rgb, 255, 255, 255), 0.10));
   color: var(--text, #f0f0f0);

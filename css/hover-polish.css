@@ -1,6 +1,6 @@
 /* ==========================================================
    Multi Tool - hover-polish.css (v17)
-   LAST stylesheet (after base-theme.css). Purely additive: nicer hover / press / focus feedback for every tab
+   LAST stylesheet (after glass-theme.css). Purely additive: nicer hover / press / focus feedback for every tab
    (sidebar tabs, tool tiles, buttons, icon buttons, cards, preset / snippet tiles, inputs, dropdowns, chips,
    swatches, Settings rows). Uses the panel's own accent (--accent / --accent-rgb, i.e. Settings > Theme color).
    Motion = transform + opacity + box-shadow only, ease-out, <= .2s. Delete the file (and its <link>) to undo.

@@ -1,15 +1,16 @@
 /* Multi Tool - mt-pro.js  (PANEL side)
-   Three additions, all controlled from the Settings window (the real controls live in a hidden block inside #settings-modal,
+   Four additions, all controlled from the Settings window (the real controls live in a hidden block inside #settings-modal,
    created below, so js/mt-settings-remote.js mirrors them to html/settings.html exactly like every other control):
      1. Density        compact / normal / roomy spacing  (html[data-mtp-density], tokens in css/mt-pro.css)
-     2. Toast          position + how long it stays (main.js toast() asks MTPro.toastMs())
-     3. Settings profile  export / import every Multi Tool + NeuCurve setting as one .json file (host.jsx PROFILE_FILE_*)
+     2. Glass blur     slider that scales the Glass blur (a <style> that overrides --glass-blur-card / --sidebar-glass-blur)
+     3. Toast          position + how long it stays (main.js toast() asks MTPro.toastMs())
+     4. Settings profile  export / import every Multi Tool + NeuCurve setting as one .json file (host.jsx PROFILE_FILE_*)
    Storage keys: mtx.pro.*  (plain localStorage, mirrored to disk by js/mt-persist.js). ES5, Chromium-74 safe. */
 (function () {
   "use strict";
   var root = document.documentElement;
-  var K = { density: "mtx.pro.density", tpos: "mtx.pro.toastPos", tdur: "mtx.pro.toastMs" };
-  var D = { density: "normal", tpos: "bottom", tdur: "2400" };
+  var K = { density: "mtx.pro.density", blur: "mtx.pro.blur", tpos: "mtx.pro.toastPos", tdur: "mtx.pro.toastMs" };
+  var D = { density: "normal", blur: "50", tpos: "bottom", tdur: "2400" };
   var TOAST_POS = { "bottom": 1, "top": 1, "bottom-right": 1, "top-right": 1, "bottom-left": 1, "top-left": 1 };
 
   function $(id) { return document.getElementById(id); }
@@ -24,6 +25,17 @@
   function applyDensity(v) {
     if (v === "compact" || v === "roomy") { root.setAttribute("data-mtp-density", v); } else { root.removeAttribute("data-mtp-density"); }
     try { window.dispatchEvent(new Event("resize")); } catch (e) { }          /* tab indicator + tooltips re-measure */
+  }
+
+  /* ---------------- 2. glass blur ---------------- */
+  var dyn = document.createElement("style"); dyn.id = "mtp-dyn";
+  (document.head || root).appendChild(dyn);
+  function blurVal() { return Math.round(clamp(get(K.blur, D.blur), 0, 100, 50)); }
+  function applyBlur(v) {
+    v = Math.round(clamp(v, 0, 100, 50));
+    if (v === 50) { dyn.textContent = ""; return; }
+    var f = v / 50, card = Math.round(14 * f * 10) / 10, side = Math.round(20 * f * 10) / 10;
+    dyn.textContent = ':root:not([data-ui-theme="material"]){--glass-blur-card:' + card + 'px !important;--sidebar-glass-blur:' + side + 'px !important}';
   }
 
   /* ---------------- 3. toast ---------------- */
@@ -135,6 +147,8 @@
       '<button type="button" role="radio" aria-checked="false" id="mtp-density-compact">Compact</button>' +
       '<button type="button" role="radio" aria-checked="false" id="mtp-density-normal">Normal</button>' +
       '<button type="button" role="radio" aria-checked="false" id="mtp-density-roomy">Roomy</button>' +
+      '<input type="range" id="mtp-blur" min="0" max="100" step="1" value="50" aria-label="Glass blur strength">' +
+      '<button type="button" id="mtp-blur-reset">Default blur</button>' +
       '<select id="mtp-toast-pos" aria-label="Toast position">' +
         '<option value="bottom">Bottom center</option><option value="top">Top center</option>' +
         '<option value="bottom-right">Bottom right</option><option value="top-right">Top right</option>' +
@@ -151,6 +165,7 @@
   function syncControls() {
     var dv = density(), ids = { compact: "mtp-density-compact", normal: "mtp-density-normal", roomy: "mtp-density-roomy" }, k, el;
     for (k in ids) { if (ids.hasOwnProperty(k) && (el = $(ids[k]))) { el.setAttribute("aria-checked", k === dv ? "true" : "false"); } }
+    if ((el = $("mtp-blur"))) { el.value = String(blurVal()); }
     if ((el = $("mtp-toast-pos"))) { el.value = toastPos(); }
     if ((el = $("mtp-toast-dur"))) {
       var ms = String(toastMs()); el.value = ms;
@@ -165,6 +180,9 @@
         applyDensity(name); syncControls();
       });
     });
+    on("mtp-blur", "input", function (e) { applyBlur(e.target.value); });
+    on("mtp-blur", "change", function (e) { var v = Math.round(clamp(e.target.value, 0, 100, 50)); if (v === 50) { del(K.blur); } else { set(K.blur, v); } applyBlur(v); });
+    on("mtp-blur-reset", "click", function () { del(K.blur); applyBlur(50); syncControls(); });
     on("mtp-toast-pos", "change", function (e) { var v = TOAST_POS[e.target.value] ? e.target.value : "bottom"; if (v === "bottom") { del(K.tpos); } else { set(K.tpos, v); } applyToastPos(v); if (get("mtx.islandOn", "1") === "0") { toast("Toasts will appear here."); } });   /* island on = the position is not used, so no message */
     on("mtp-toast-dur", "change", function (e) { var v = String(Math.round(clamp(e.target.value, 800, 15000, 2400))); if (v === "2400") { del(K.tdur); } else { set(K.tdur, v); } toast("Toasts stay this long."); });
     on("mtp-toast-test", "click", function () { toast("This is how a toast looks."); });
@@ -173,13 +191,13 @@
   }
 
   function reset() {
-    [K.density, K.tpos, K.tdur, "mtx.pro.favBar", "mtx.pro.fav"].forEach(del);   // the two old favorite keys are still wiped
-    applyDensity("normal"); applyToastPos("bottom");
+    [K.density, K.blur, K.tpos, K.tdur, "mtx.pro.favBar", "mtx.pro.fav"].forEach(del);   // the two old favorite keys are still wiped
+    applyDensity("normal"); applyBlur(50); applyToastPos("bottom");
     syncControls();
   }
 
   /* first paint: apply stored values right away (this script loads before main.js) */
-  applyDensity(density()); applyToastPos(toastPos());
+  applyDensity(density()); applyBlur(blurVal()); applyToastPos(toastPos());
   function init() { buildControls(); syncControls(); bind(); }
   if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", init); } else { init(); }
 

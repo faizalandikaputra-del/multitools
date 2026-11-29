@@ -10,7 +10,7 @@ html.nc-grad-panel #app { position: relative; z-index: 1; }
 html.nc-grad-graph .canvas-area { position: relative; }
 html.nc-grad-graph .canvas-area > svg, html.nc-grad-graph .canvas-area > .canvas-container { position: relative; z-index: 1; }
 
-/* Whole panel: make the big opaque surfaces see-through (specific + !important so nc-theme-sync / nc-base rules lose) */
+/* Whole panel: make the big opaque surfaces see-through (specific + !important so nc-theme-sync / nc-glass rules lose) */
 html.nc-grad-on body .shell.shell .extension-wrapper.extension-wrapper,
 html.nc-grad-panel body .extension-wrapper.extension-wrapper,
 html.nc-grad-panel body .main-container.main-container,

@@ -11,7 +11,7 @@
      Fix: the box keeps the SAME full-screen geometry in both states. Nothing changes size when idle starts or ends,
      only opacity + transform move. (Position of the clock inside the box is alignment only, see style.css.)
 
-   MOTION (same personality as the rest of the idle UI: calm / premium translucent)
+   MOTION (same personality as the rest of the idle UI: calm / premium glass)
      ENTER idle   panel   accelerate  --ia-out  300 ms   fades + sinks 0.5 rem, then is parked (JS PARK_DELAY_MS 450 > 300)
                   clock   decelerate  --ia-in   480 ms   starts 120 ms after the panel starts leaving (overlap, no empty beat)
                   hero    date, time first; boxes follow, 45 ms apart (5 boxes = 225 ms stagger, < 500 ms budget)

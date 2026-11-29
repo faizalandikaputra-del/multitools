@@ -2,7 +2,7 @@
    Smooth icon motion for the Idle Screensaver. Pure CSS, no JS change. Load AFTER css/mt-idle-motion.css.
    Chromium-74 safe: no inset shorthand, no gap on flex, no clamp()/min(), no individual rotate/scale properties.
 
-   Personality: same calm / premium translucent as the rest of the idle UI. Light icons (80-250 ms, tiny 5 % overshoot).
+   Personality: same calm / premium glass as the rest of the idle UI. Light icons (80-250 ms, tiny 5 % overshoot).
    Curves: --ia-in (decelerate, from mt-idle-adjust.css) for arrivals, --ii-soft (sine) for looping ambient.
 
    Three layers

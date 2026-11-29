@@ -13,13 +13,12 @@
 .mt-island .mi-box { position: relative; margin: 0 0 8px; }
 .mt-island .mi-box:last-child { margin-bottom: 0; }
 .mt-island .mi-box > .ta-group { margin: 0; background: rgba(255, 255, 255, 0.07); box-shadow: none; }
-.mt-island .mi-box .ta-group-head { cursor: default; }
-/* the x is the last item of the header row: same centre line as the icon, name and chevron, 20 px round, 4 px more room than the row gap */
+.mt-island .mi-box .ta-group-head { padding-right: 56px; cursor: default; }
+.mt-island .mi-box .ta-group-chevron { right: 12px; }
 .mt-island .mi-boxrm {
-  flex: 0 0 auto; display: grid; place-items: center; width: 20px; height: 20px; margin: 0 0 0 4px; padding: 0; border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.78); cursor: pointer; transition: background 0.15s ease, color 0.15s ease;
+  position: absolute; top: 8px; right: 34px; display: grid; place-items: center; width: 20px; height: 20px; margin: 0; padding: 0; border: 0; border-radius: 50%;
+  background: #2b2b30; color: rgba(255, 255, 255, 0.8); cursor: pointer; z-index: 2; transition: background 0.15s ease, color 0.15s ease;
 }
-.mt-island .mi-boxrm svg { display: block; width: 9px; height: 9px; pointer-events: none; }
 .mt-island .mi-boxrm:hover { background: #ff5a5a; color: #fff; }
 .mt-island .mi-boxrm:focus-visible { outline: 2px solid var(--accent, #5b8cff); outline-offset: 2px; }
 .mt-island .mi-boxes input[type="text"], .mt-island .mi-boxes input[type="number"] { user-select: text; -webkit-user-select: text; }

@@ -1,7 +1,7 @@
 /* Multi Tool - mt-bg-editor.css
    "Adjust Background" editor (#bg-editor) restyled to be identical to NeuCurve's (neucurve/nc-bg.css #nc-bg-editor):
    dark card 300px / 12px radius, 13px title, 10px labels, thin 3px track (no fill-trail), small white thumb with an
-   accent ring, mono value readout, 6px-radius Reset / Done buttons. Specificity + !important on purpose: the Base,
+   accent ring, mono value readout, 6px-radius Reset / Done buttons. Specificity + !important on purpose: the Glass,
    Material You and fill-trail (panel-refinements.css) slider rules would otherwise win. */
 #bg-editor.bg-editor {
   width: min(94vw, 300px); gap: 8px; padding: 12px; bottom: 12px;

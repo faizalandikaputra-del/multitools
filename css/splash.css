@@ -75,7 +75,7 @@
    ===================================================================================================== */
 .mts-orbs, .mts-glint, .mts-cookie, .mts-prog { display: none; }
 
-/* ---------- BASE (minimal): no card, no orbs. A base tile with the curve, the title, a hairline, the author line.
+/* ---------- GLASS (minimal): no card, no orbs. A glass tile with the curve, the title, a hairline, the author line.
    One soft accent glow behind (the base ::before) and one light glint across the tile. ---------- */
 :root:not([data-ui-theme="material"]) .mts-glint { display: none; }
 :root:not([data-ui-theme="material"]) .mts-mark { position: relative; overflow: hidden; border-radius: 22px; }

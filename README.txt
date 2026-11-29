@@ -2944,3 +2944,9 @@ palette-chips-fit-center (kotak warna Color Palette terlalu kecil: kini persegi,
   - js/mt-palette-hover.js (?v=3): fit() menghitung ukuran per strip dari lebar strip (ResizeObserver, rAF satu kali, tanpa host call). Jumlah kotak per baris dipilih agar baris terisi rata (6 kotak = 6 per baris, atau 3+3 di panel sempit), ukuran mendekati 44 px, batas 30 sampai 60 px. Tambahan hover 0.9 x lebar kotak (Labels 1.4 x).
   - Uji (Chromium headless, halaman uji, 6 kotak, lebar 380/300/260/200): kotak persegi 52.2/40.5/34.7 px dan 49.2 px (3+3 di 200 px), margin kiri sama dengan margin kanan, hover tiap kotak: 0 tumpang tindih, kotak lain tidak berubah posisi layout, tepi hover tepat di batas panel (tidak melewati), .cp-shift bersih setelah kursor keluar. Tangkapan layar dicek.
   - Belum diuji di After Effects asli, dan strip Saved/Image dengan jumlah kotak lain hanya diuji lewat aturan pemilihan di kode (belum di halaman asli). Versi tidak diubah.
+
+palette-seg-even (tombol Curated / Saved / Image / Labels turun 3 + 1 saat panel sempit, kini 2 + 2)
+  - Laporan (lewat /caveman /frontend-design, screenshot 3 tombol di atas dan Labels sendirian di bawah): layout menu aneh, buat bagus.
+  - Penyebab: css/mt-palette-ui.css memakai grid repeat(auto-fit, minmax(4.4rem, 1fr)); panel sekitar 294 px muat 3 kolom, jadi tombol ke-4 turun sendirian.
+  - Perubahan css/mt-palette-ui.css (?v=8): .cp-seg 2 kolom sama lebar; mulai lebar panel 270 px (@media min-width) 4 kolom dalam satu baris. Tidak pernah 3 + 1. Thumb aktif tetap mengikuti tombol lewat moveSegInd + ResizeObserver (js/main.js, tanpa perubahan).
+  - Uji (Chromium headless, halaman uji dengan panel-refinements.css dan mt-palette-ui.css, lebar 180 sampai 520): 180/200/230/269 px = 2 + 2 (tombol 70 sampai 115 px); 270/294/330/380/520 px = 1 baris 4 tombol (57 sampai 119 px), tidak ada teks terpotong. Thumb tidak diuji karena butuh JS main.js. Belum diuji di After Effects asli. Versi tidak diubah.

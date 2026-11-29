@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Banzal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <header class="bar">
+    <button class="btn icon" id="openBtn" type="button" aria-label="Open file" title="Open file"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button>
+    <div class="info" id="fileInfo"><span class="name">Nothing open</span></div>
+    <button class="btn icon" id="bgBtn" type="button" aria-label="Background: Checker" title="Background: Checker. Click to change."></button>
+    <button class="btn icon primary" id="applyBtn" type="button" aria-label="Apply: lock position and zoom" title="Apply: lock position and zoom"></button>
+  </header>
+
+  <main id="stage" data-bg="checker" tabindex="0" aria-label="Viewer. Drag to move, scroll to zoom.">
+    <div id="empty" role="button" tabindex="0" aria-label="Open a file">
+      <svg class="empty-ico" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>
+      <p class="empty-title" id="emptyTitle">Drop an image, GIF or video here</p>
+      <p class="empty-sub" id="emptySub">Click here to open, or drop a file anywhere. PNG, JPG, WebP, AVIF, SVG, GIF, MP4, WebM, MOV.</p>
+    </div>
+  </main>
+
+  <svg id="guides" data-mode="off" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <g class="g-thirds"><path d="M33.333 0V100M66.667 0V100M0 33.333H100M0 66.667H100"/></g>
+    <g class="g-center"><path d="M50 0V100M0 50H100"/></g>
+    <g class="g-grid"><path d="M16.667 0V100M33.333 0V100M50 0V100M66.667 0V100M83.333 0V100M0 16.667H100M0 33.333H100M0 50H100M0 66.667H100M0 83.333H100"/></g>
+  </svg>
+
+  <div class="dock" id="dock">
+  <div class="vbar" id="vbar" hidden>
+    <button class="btn icon" id="playBtn" type="button" aria-label="Pause"></button>
+    <input type="range" id="seek" min="0" max="1000" step="1" value="0" aria-label="Seek">
+    <span class="time" id="time">0:00 / 0:00</span>
+    <button class="btn icon vonly" id="loopBtn" type="button" aria-pressed="true" aria-label="Loop" title="Loop">Loop</button>
+    <button class="btn icon vonly" id="muteBtn" type="button" aria-pressed="true" aria-label="Muted" title="Mute">Mute</button>
+    <button class="btn icon vonly" id="speedBtn" type="button" aria-label="Speed" title="Playback speed">1x</button>
+  </div>
+
+  <section class="card" id="card" aria-label="Controls">
+    <div class="collapse">
+      <div class="inner">
+        <nav class="tabs" role="tablist" aria-label="Controls">
+          <button type="button" role="tab" data-tab="view" aria-selected="true">View</button>
+          <button type="button" role="tab" data-tab="color" aria-selected="false">Color</button>
+          <button type="button" role="tab" data-tab="video" id="tabVideo" aria-selected="false" hidden>Video</button>
+        </nav>
+        <div class="panes">
+          <div class="pane" id="pane-view" role="tabpanel">
+            <div class="rows" id="rows-view"></div>
+            <div class="chips" aria-label="Zoom shortcuts">
+              <button class="chip" type="button" id="zFit">Fit</button>
+              <button class="chip" type="button" id="zFill">Fill</button>
+              <button class="chip" type="button" id="z100">100%</button>
+              <button class="chip" type="button" id="gBtn" title="Composition guides (G)">Guides: Off</button>
+            </div>
+          </div>
+          <div class="pane" id="pane-video" role="tabpanel" hidden>
+            <div class="rows" id="rows-video"></div>
+            <div class="chips" aria-label="Video duration shortcuts">
+              <button class="chip" type="button" id="vSetStart" title="Start the video at the current frame">Start here</button>
+              <button class="chip" type="button" id="vSetEnd" title="End the video at the current frame">End here</button>
+              <button class="chip" type="button" id="vFull">Full video</button>
+            </div>
+            <p class="vsummary" id="vSummary"></p>
+          </div>
+          <div class="pane" id="pane-color" role="tabpanel" hidden>
+            <div class="presetbar" id="presetBar">
+              <button type="button" class="dd" id="ddBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="ddList" aria-label="Filter preset">
+                <span class="dd-k">Preset</span>
+                <span class="dd-v" id="ddLabel">Original</span>
+                <svg class="dd-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <button type="button" class="btn" id="presetSave" title="Save the current color settings as a preset">Save</button>
+            </div>
+            <div class="rows" id="rows-color"></div>
+            <div class="chips" aria-label="Compare">
+              <button class="chip" type="button" id="holdOrig" title="Hold to see the original, no filter (O)">Hold to see original</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="foot">
+      <span class="credit">&copy; 2026 Banzal. All rights reserved.</span>
+      <button class="chev" id="collapseBtn" type="button" aria-expanded="true" aria-label="Collapse controls">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </footer>
+  </section>
+  </div>
+
+  <section class="trim" id="trim" role="dialog" aria-label="Video duration" hidden>
+    <div class="trim-head">
+      <span class="trim-title">Video duration</span>
+      <span class="trim-len" id="trimLen"></span>
+    </div>
+    <div class="rows" id="trimRows"></div>
+    <div class="trim-actions">
+      <button class="btn" type="button" id="trimFull">Full video</button>
+      <button class="btn primary" type="button" id="trimOk">Show video</button>
+    </div>
+  </section>
+
+</div>
+<ul class="ddlist" id="ddList" role="listbox" tabindex="-1" aria-label="Filter presets"></ul>
+<script src="../js/app.js"></script>
+<script src="../js/mt-bridge.js"></script>
+</body>
+</html>

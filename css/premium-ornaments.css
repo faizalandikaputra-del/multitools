@@ -9,7 +9,7 @@
    Replaces the earlier HUD/cyberpunk pass (corner brackets, dot-grid
    texture) with a quieter, After-Effects-native/Apple-dark-mode feel:
    soft ambient glow, thin hairline dividers, restrained pulsing status
-   dots, real frosted glass on floating + card surfaces, and a single
+   dots, real frosted on floating + card surfaces, and a single
    calm gradient-stroke "signature" trace instead of a HUD frame. Every
    rule below is additive and reversible - delete this file and the
    panel is back to the plain style.css/fluid-polish.css look.
@@ -25,7 +25,7 @@
         every full-cover pseudo-element below spells out
         top/right/bottom/left instead of `inset: 0`.
    A third constraint is new to this pass: AE 2021's Chromium 74 also
-   predates `backdrop-filter` and `color-mix()`. Every frosted-glass
+   predates `backdrop-filter` and `color-mix()`. Every frosted
    rule below is wrapped in @supports so that host just keeps
    style.css's plain opaque surface - nothing breaks, it simply
    doesn't get the extra polish.
@@ -33,18 +33,18 @@
 
 :root {
   --ornament-glow: rgba(var(--accent-rgb), 0.45);
-  /* Frosted-glass tokens. Fallback (pre-color-mix) surface below is a fixed dark tint per the
+  /* Frosted tokens. Fallback (pre-color-mix) surface below is a fixed dark tint per the
      design spec; the @supports color-mix() block further down upgrades this to a live tint of
-     the CURRENT --surface, so glass cards still re-tint together with everything else when the
+     the CURRENT --surface, so translucent cards still re-tint together with everything else when the
      user changes Settings > Background color instead of staying pinned to one hardcoded hue. */
-  --glass-surface: rgba(32, 32, 32, 0.75);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-blur: 16px;
+  --base-surface: rgba(32, 32, 32, 0.75);
+  --base-border: rgba(255, 255, 255, 0.08);
+  --base-blur: 16px;
   --ornament-radius: 0.7rem;   /* ~11px - "10-12px" card/button radius from the design spec */
 }
 :root[data-theme="light"] {
-  --glass-surface: rgba(255, 255, 255, 0.68);
-  --glass-border: rgba(0, 0, 0, 0.08);
+  --base-surface: rgba(255, 255, 255, 0.68);
+  --base-border: rgba(0, 0, 0, 0.08);
 }
 
 /* ---------- 1. Ambient background soft glow -----------------------------------------------
@@ -132,7 +132,7 @@
     animation: none; opacity: 0.9;
   }
 
-/* ---------- 3. Frosted glassmorphism: top action bar + floating overlays + cards -----------
+/* ---------- 3. Frosted translucent style: top action bar + floating overlays + cards -----------
    Guarded behind @supports so AE 2021's Chromium 74 (predates backdrop-filter) just keeps the
    plain solid surface from style.css instead of an unblurred half-transparent panel.
 
@@ -151,23 +151,23 @@
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .panel-head {
     background: var(--surface);   /* live token - upgraded to a translucent tint in 3b when color-mix() is also supported */
-    -webkit-backdrop-filter: blur(var(--glass-blur));
-    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--base-blur));
+    backdrop-filter: blur(var(--base-blur));
     border: 1px solid var(--border);
     border-radius: var(--ornament-radius);
     padding: 0.7rem var(--space-4);
     margin-left: -0.1rem; margin-right: -0.1rem;
   }
   .modal, .ctx-menu {
-    background: var(--glass-surface);
+    background: var(--base-surface);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
-    border-color: var(--glass-border);
+    border-color: var(--base-border);
   }
 
   /* 3b. Persistent card surfaces (tool tiles, boxed cards, expression rows, and now the panel
      head) DO participate in that live re-tint via var(--surface), so they only get real
-     frosted glass where BOTH backdrop-filter AND color-mix() are supported: color-mix() lets
+     frosted where BOTH backdrop-filter AND color-mix() are supported: color-mix() lets
      the tint itself keep reading the live --surface value instead of a hardcoded color, so
      re-tinting (Settings > Background color) still works exactly as before, just now through a
      translucent lens instead of an opaque one. Nested inside the backdrop-filter @supports
@@ -239,7 +239,7 @@
   box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.6), 0 0 14px rgba(var(--accent-rgb), 0.35), 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
-/* ---------- 7. GPU hints for the new decorative + glass layers ------------------------------
+/* ---------- 7. GPU hints for the new decorative + translucent layers ------------------------------
    Only on elements that gained a new always-on visual effect above (glow, blur, pulse) and had
    no pre-existing `transform` declared elsewhere to clobber. */
 .app::before,

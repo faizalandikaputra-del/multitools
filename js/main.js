@@ -908,7 +908,7 @@
   var QCE_FPS_PRESETS = [24, 25, 30, 50, 60];
   // Material-style outlined ratio icon (same idea as Material Symbols "crop_16_9" / "crop_portrait" / "crop_square"):
   // one rounded rectangle at the preset's TRUE aspect ratio, longest side 20 in a 24 box (squares 16). No corner
-  // brackets, no extra marks. Colours come from CSS (currentColor), so Glass and Material You each theme it.
+  // brackets, no extra marks. Colours come from CSS (currentColor), so Base and Material You each theme it.
   function _qceResIconSvg(p) {
     var W, H;
     if (p.w === p.h) { W = 16; H = 16; }
@@ -2063,12 +2063,12 @@
         ActivePalette.set(hex, { persist: false, source: "wheel" });   // window.activePaletteColor, every frame
       }
 
-      // ---- Material You face: same geometry + hit-testing as Glass (disc RD, arc A0..A1), different drawing ----
+      // ---- Material You face: same geometry + hit-testing as Base (disc RD, arc A0..A1), different drawing ----
       // Still = "Radial petals": 6 rings of radial capsules round a neutral centre pip. While the colour is being changed the dots
       // morph into the "Cookie bloom": a continuous hue / saturation disc in a 12-lobed scalloped edge (see morph in create()).
       // Brightness = a thick tonal pill track with a tall primary handle, haloed in the card colour.
       var MAT_RINGS = 6, mc = null;
-      function isMaterial() { return true; }   // Glass style removed: the petals face is the only wheel face
+      function isMaterial() { return true; }   // Base style removed: the petals face is the only wheel face
       function matColors() {
         if (mc) { return mc; }
         var cs = window.getComputedStyle(document.documentElement);
@@ -4445,7 +4445,7 @@
   // Lives in the Tools tab as one box ("Keyframe Timing"); UtilityTools.render() appends KeyframeTiming.render().
   // While the box is on screen the selection and the playhead are polled (KT_state), so the fields stay live.
   // Time fields read / write M:SS:FF (minutes : seconds : frames). A bare number is frames, like After Effects.
-  // Look: Glass = dark inset well + accent handles. Material You = tonal surface + primary range + tertiary playhead
+  // Look: Base = dark inset well + accent handles. Material You = tonal surface + primary range + tertiary playhead
   // (css/mt-keyframes.css, section "Material You").
   // ---------------------------------------------------------
   var ICON_PLAYHEAD_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v13M7 12l5 5 5-5M5 21h14"/></svg>';
@@ -4779,7 +4779,7 @@
         themeRgb: ThemeState.rgb,
         bgHex: bgHex,
         bgRgb: bgRgb,
-        // Panel style scheme ("light" | "dark", = <html data-theme>: Glass auto/pinned light-dark, or Material You's
+        // Panel style scheme ("light" | "dark", = <html data-theme>: Base auto/pinned light-dark, or Material You's
         // scheme) + the panel's EFFECTIVE background color, so NeuCurve can switch to its light look by itself.
         scheme: Curve.scheme(),
         panelBgHex: Curve.panelBg(),
@@ -5547,7 +5547,7 @@
     applyCardSurfaces: function (hex) {
       var rgb = this.hexToRgbChannels(hex) || this.hexToRgbChannels(this.defaultColor);
       var root = document.documentElement.style;
-      // Glass tiers (css/glass-theme.css): --surface / --surface-hover are TRANSLUCENT (0.75 / 0.85 alpha,
+      // Base tiers (css/base-theme.css): --surface / --surface-hover are TRANSLUCENT (0.75 / 0.85 alpha,
       // matching --surface-card / --surface-hover there); --surface-sunken and the *-solid twins stay
       // opaque because saber-ring masks and gradient layers paint on top of them.
       root.setProperty("--panel-bg", this.offsetRgb(rgb, 0));
@@ -5810,6 +5810,8 @@
 
       ThemeState.hex = effectiveHex;
       ThemeState.rgb = er + "," + eg + "," + eb;
+      window.__mtAccent = effectiveHex;   // js/mt-banzal.js sends this to the Banzal panel
+      try { window.dispatchEvent(new CustomEvent("mt-accent", { detail: effectiveHex })); } catch (e) { }
       if (window.MTMaterial) { window.MTMaterial.setSeed(effectiveHex); }   // Material You palette follows Theme color
       Curve.sync();
     },
@@ -6032,10 +6034,10 @@
         bgRaf = 0;
         var v = bgPending; bgPending = null;
         if (!v) { return; }
-        // ONE background colour for both styles (Glass + Material You): saved once in "mtx.bgColor" and mirrored into the
+        // ONE background colour for both styles (Base + Material You): saved once in "mtx.bgColor" and mirrored into the
         // Material You palette (js/mt-material.js), so switching style keeps the colour you picked.
         Store.set("bgColor", v);
-        if (document.documentElement.getAttribute("data-ui-theme") === "material" && window.MTMaterial) { window.MTMaterial.setBg(v); return; }   // Glass inline colour is re-applied when you switch back
+        if (document.documentElement.getAttribute("data-ui-theme") === "material" && window.MTMaterial) { window.MTMaterial.setBg(v); return; }   // Base inline colour is re-applied when you switch back
         self.applyColor(v);
         if (window.MTMaterial) { window.MTMaterial.setBg(v); }
       }
@@ -6045,14 +6047,14 @@
       });
       $("bg-reset").addEventListener("click", function () {         // back to the default background colour - for both styles
         Store.remove("bgColor");
-        if (document.documentElement.getAttribute("data-ui-theme") === "material") { return; }   // Material You is cleared in mt-uitheme.js; Glass is re-synced when you switch back
+        if (document.documentElement.getAttribute("data-ui-theme") === "material") { return; }   // Material You is cleared in mt-uitheme.js; Base is re-synced when you switch back
         self.applyColor(null); $("bg-color").value = self.defaultColor;
         if (window.MTMaterial) { window.MTMaterial.setBg(null); }
       });
-      document.addEventListener("mt-glass-mode", function () {      // Light/Dark picked on Glass: a custom background colour pins every surface inline and would hide the change
+      document.addEventListener("mt-base-mode", function () {      // Light/Dark picked on Base: a custom background colour pins every surface inline and would hide the change
         if (Store.get("bgColor")) { Store.remove("bgColor"); self.applyColor(null); }
       });
-      document.addEventListener("mt-uitheme", function (e) {       // back on Glass: re-apply the shared background colour (it may have been changed / reset while Material You was on)
+      document.addEventListener("mt-uitheme", function (e) {       // back on Base: re-apply the shared background colour (it may have been changed / reset while Material You was on)
         if (!e.detail || e.detail.name === "material") { return; }
         self.applyColor(Store.get("bgColor") || null);
       });
@@ -6215,10 +6217,10 @@
         Store.remove("bgOrig"); if ($("bg-original-color")) { $("bg-original-color").checked = true; } document.documentElement.classList.remove("mt-bg-gray");
         if (Node) { Node.clearSlot("bg-image"); Node.clearSlot("bg-motion-video"); }
         Idle.reset();
-        if (window.MTUiTheme) { window.MTUiTheme.reset(); }      // Settings > Style back to Glass
+        if (window.MTUiTheme) { window.MTUiTheme.reset(); }      // Settings > Style back to Base
         if (window.MTAnim) { window.MTAnim.reset(); }            // Settings > Tab animation back to Smooth / 100% / Soft
         if (window.MTNav) { window.MTNav.reset(); }              // Settings > Navigation back to Left
-        if (window.MTPro) { window.MTPro.reset(); }              // Settings > Density / Glass blur / Toast back to default
+        if (window.MTPro) { window.MTPro.reset(); }              // Settings > Density / Toast back to default
         Motion.set(true);
         if ($("anim-enabled")) { $("anim-enabled").checked = true; }
         Store.remove("autoParent"); Store.remove("presetFolder");
@@ -6416,7 +6418,7 @@
       }
 
       // Search works by hiding/showing the rows that are already in the DOM instead of rebuilding the list
-      // on every keystroke: rebuilding hundreds of glass cards per key press made the panel stutter, tear
+      // on every keystroke: rebuilding hundreds of translucent cards per key press made the panel stutter, tear
       // and throw the scroll position around. Rows whose data-search text lacks any typed word get
       // .is-filtered (display: none); folders left with no visible rows and the group headings follow.
       function applyFilter() {
@@ -8081,9 +8083,9 @@
   // Theme sync with the After Effects UI brightness
   // ---------------------------------------------------------
   function syncTheme() {
-    // Glass: Settings > Light / Dark can pin the scheme ("mtx.glassMode" light|dark); "Auto" = follow the AE UI below.
+    // Base: Settings > Light / Dark can pin the scheme ("mtx.baseMode" light|dark); "Auto" = follow the AE UI below.
     if (document.documentElement.getAttribute("data-ui-theme") !== "material") {
-      var gm = null; try { gm = localStorage.getItem("mtx.glassMode"); } catch (e) {}
+      var gm = null; try { gm = localStorage.getItem("mtx.baseMode") || localStorage.getItem("mtx.glassMode"); } catch (e) {}
       if (gm === "light" || gm === "dark") { document.documentElement.setAttribute("data-theme", gm); return; }
     }
     if (!cs || !FOLLOW_HOST_THEME) { return; }

@@ -1,6 +1,6 @@
 /* mt-tooltip.css - custom tooltip (name only) with a smooth pop, shared by the main panel and the Curve tab.
    Companion: js/mt-tooltip.js. v10 (rebuilt): positioned with transform (set by JS), fades with opacity only. No scale pop, no will-change, no backdrop-filter: a tip that pops in under a resting pointer made AE reset the cursor (hand -> arrow).
-   Colors read the panel's CSS variables when they exist and fall back to a neutral dark glass,
+   Colors read the panel's CSS variables when they exist and fall back to a neutral dark translucent,
    so it also looks right inside the Curve iframe (which has its own variables). */
 
 .mt-tip {

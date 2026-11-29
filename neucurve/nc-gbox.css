@@ -1,5 +1,5 @@
 /* NeuCurve - nc-gbox.css (v20)  FLOW GRAPH BOX
-   Graph box in the Curve tab drawn like Flow's #graphPanel-top: glass floor, 10px radius, hairline border,
+   Graph box in the Curve tab drawn like Flow's #graphPanel-top: translucent floor, 10px radius, hairline border,
    the divider pill under it is the native NeuCurve one, skinned in nc-flow.css.
    Tokens copied from Flow _variables.css. Loaded after nc-fix22.css. Off switch: remove the <link> in index.html. */
 :root {

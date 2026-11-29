@@ -8,6 +8,8 @@
     <!-- Multi Tool Settings: opens as its own window (gear button in the panel), same idea as the Curve settings above -->
     <Extension Id="com.ogatt.multitool.settings" Version="1.1.0" />
     <Extension Id="com.ogatt.multitool.curve.graph" Version="1.1.0" />
+    <!-- Banzal: image / GIF / video viewer panel. Opened and closed by the "Banzal viewer" switch in Multi Tool Settings > Appearance -->
+    <Extension Id="com.ogatt.multitool.banzal" Version="1.1.0" />
   </ExtensionList>
   <ExecutionEnvironment>
     <HostList>
@@ -118,6 +120,32 @@
           <Geometry>
             <Size><Width>1120</Width><Height>780</Height></Size>
             <MinSize><Width>420</Width><Height>360</Height></MinSize>
+          </Geometry>
+        </UI>
+      </DispatchInfo>
+    </Extension>
+
+    <!-- Banzal viewer (folder banzal/). Light panel: no Node.js, so it stays cheap next to the preview. Its own host script (banzal/jsx/host.jsx) only has bz* functions. -->
+    <Extension Id="com.ogatt.multitool.banzal">
+      <DispatchInfo>
+        <Resources>
+          <MainPath>./banzal/html/index.html</MainPath>
+          <ScriptPath>./banzal/jsx/host.jsx</ScriptPath>
+          <CEFCommandLine>
+            <Parameter>--allow-file-access</Parameter>
+            <Parameter>--allow-file-access-from-files</Parameter>
+            <Parameter>--autoplay-policy=no-user-gesture-required</Parameter>
+          </CEFCommandLine>
+        </Resources>
+        <Lifecycle>
+          <AutoVisible>true</AutoVisible>
+        </Lifecycle>
+        <UI>
+          <Type>Panel</Type>
+          <Menu>Banzal</Menu>
+          <Geometry>
+            <Size><Width>380</Width><Height>460</Height></Size>
+            <MinSize><Width>240</Width><Height>200</Height></MinSize>
           </Geometry>
         </UI>
       </DispatchInfo>

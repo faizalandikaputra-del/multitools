@@ -2,7 +2,7 @@
 
    NeuCurve's compiled bundle only has a dark look: hundreds of hardcoded near-black backgrounds, white / light-gray
    text, translucent-white overlays and hairlines. nc-theme-sync.js already re-tints the backgrounds to the panel's
-   color, but on a LIGHT style (Settings > Style: Glass light, Material You light, or a light Background color) the
+   color, but on a LIGHT style (Settings > Style: Base light, Material You light, or a light Background color) the
    text, borders, hover overlays, grid lines and thumbnails stayed light-on-light / dark-on-dark.
 
    window.ncLight.set(true|false) switches it. When on:

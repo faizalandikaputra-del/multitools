@@ -2844,3 +2844,34 @@ quick-res-custom-ratio (Custom: input berupa rasio, bukan pixel)
 quick-res-fps-merge (Frame Rate dipindah ke dalam Quick Resolution Presets, paling bawah)
   - Perubahan: kartu Frame Rate yang berdiri sendiri dihapus. Isinya (tombol 24/25/30/50/60 + Custom fps + Apply) sekarang blok terakhir di kartu Quick Resolution Presets, di bawah "Keep for new comps". Logika dan id tidak berubah.
   - Files: js/main.js (?v=98), html/index.html, README.txt.
+
+banzal-viewer-switch (Banzal viewer ikut di dalam Multi Tool, dinyalakan dari Settings)
+  - Perubahan: Banzal (penampil gambar, GIF, video dengan zoom, filter, trim video, garis bantu, backup ke Documents) menjadi ekstensi ke-5 di bundle ini (com.ogatt.multitool.banzal, folder banzal/). Settings > Appearance punya switch baru "Show Banzal viewer". ON membuka panel Banzal (requestOpenExtension). OFF mengirim event com.multitool.banzal.close dan Banzal menutup dirinya sendiri (CEP hanya mengizinkan panel menutup dirinya). Switch ikut keadaan panel: Banzal melapor lewat event com.multitool.banzal.state saat dibuka atau ditutup, jadi menutup panel dengan tangan mematikan switch. Jika switch ON saat Multi Tool dibuka, Banzal dibuka lagi. Reset everything mengembalikan switch ke OFF.
+  - Catatan: CSXS/manifest.xml berubah (ekstensi baru), jadi After Effects harus ditutup dan dibuka lagi sekali setelah update. Banzal tanpa Node.js (flag sendiri: allow-file-access, autoplay-policy) supaya ringan. Fungsi host Banzal hanya berawalan bz (bzBackup), tidak bentrok dengan host.jsx utama. Banzal membutuhkan Chromium CEP 9 ke atas (After Effects 2020 ke atas); di AE 2021 sudah aman.
+  - Files: CSXS/manifest.xml, html/index.html, html/settings.html, js/mt-banzal.js (baru, ?v=1), banzal/ (baru: html, css, js, jsx), README.txt.
+
+banzal-accent-sync (warna aksen Banzal ikut Theme color Multi Tool)
+  - Perubahan: Settings > Theme color sekarang juga mengubah panel Banzal: thumb slider, tab aktif, chip/tombol aktif, border dropdown dan kolom nama preset, highlight tepi kartu, scrollbar, dan tombol kecil saat hover. Warna dikirim lewat event com.multitool.banzal.theme setiap warna berubah, dan Banzal meminta warna terakhir saat dibuka (com.multitool.banzal.themeRequest). Warna terakhir disimpan di Banzal (bz.accent) supaya tidak berkedip putih saat dibuka. Teks di atas aksen otomatis gelap/terang sesuai kecerahan warna. Default (putih) sama seperti sebelumnya.
+  - Catatan: sinkron hanya saat Banzal berjalan di dalam Multi Tool. Banzal berdiri sendiri tetap putih.
+  - Files: banzal/css/style.css, banzal/js/mt-bridge.js, js/main.js (?v=102), js/mt-banzal.js (?v=2), html/index.html, README.txt.
+
+glass-blur-removed (sisa Glass: kontrol Glass blur dihapus)
+  - Perubahan: Glass sudah tidak bisa dipilih (Style hanya Material You). Kontrol tersembunyi "Glass blur" (slider + Default blur) dan kode style-nya di js/mt-pro.js dihapus, karena hanya berlaku di Glass. Kunci mtx.pro.blur yang tersisa di penyimpanan lama tidak dipakai lagi. Density, Toast, dan Settings profile tidak berubah.
+  - Catatan: css/glass-theme.css TIDAK dihapus. Itu lapisan dasar yang dipakai Material You (token --surface, --border, ukuran, dan komponen). Tes tangkapan layar tanpa file itu: kartu tool, label, dan sidebar berubah tampilan (garis tepi dan glow neon, huruf besar). Cabut file itu hanya jika memang ingin tampilan itu.
+  - Files: js/mt-pro.js, js/main.js (komentar), css/mt-pro-settings.css, README.txt.
+
+rename-glass-to-base (nama "Glass" diganti "Base")
+  - Perubahan: css/glass-theme.css menjadi css/base-theme.css, neucurve/nc-glass.css menjadi neucurve/nc-base.css. Semua link, komentar, dan penyebutan "Glass" / "glass-theme" di css, js, html diganti "Base" / "base-theme". Tampilan tidak berubah.
+  - Sengaja tidak diganti: nama internal yang dipakai kode dan data tersimpan (kunci localStorage mtx.glassMode, variabel CSS --glass-*, --sidebar-glass-*, nama fungsi glassMode / setGlassMode, atribut data-ui-theme="glass", kelas .ui-theme-swatch--glass). Mengganti ini bisa menghapus setelan user yang sudah tersimpan dan berisiko merusak styling. Entri README lama di atas tetap memakai nama lama sebagai riwayat.
+  - Files: css/base-theme.css (nama baru), neucurve/nc-base.css (nama baru), html/index.html, neucurve/index.html, komentar di css/*.css, js/*.js, neucurve/*, README.txt.
+
+rename-glass-internal (nama internal "glass" diganti "base", setelan lama dipindah)
+  - Perubahan: kunci setelan mtx.glassMode menjadi mtx.baseMode. Setelan lama dipindah otomatis saat panel dibuka (js/mt-uitheme.js menyalin nilai ke kunci baru lalu menghapus kunci lama), dan main.js, mt-material.js tetap membaca kunci lama sebagai cadangan, jadi pilihan Light/Dark yang tersimpan tidak hilang. Backup/import (mt-backup.js) menerima kedua nama.
+  - Variabel CSS --glass-* menjadi --base-*, --sidebar-glass-* menjadi --sidebar-base-*. Fungsi glassMode / setGlassMode / glassApply / glassSavedBg menjadi baseMode / setBaseMode / baseApply / baseSavedBg. Event mt-glass-mode menjadi mt-base-mode. Nilai data-ui-theme "glass" menjadi "base". Kelas .ui-theme-swatch--glass menjadi --base, .glass-only menjadi .base-only. Banzal ikut (--glass-top / --glass-bot menjadi --base-top / --base-bot).
+  - Sengaja tidak diganti: kata "glass" sebagai deskripsi visual di komentar (mis. "frosted glass", "hourglass" ikon) dan entri README lama (riwayat). Tampilan tidak berubah (diuji: tangkapan layar sebelum dan sesudah sama).
+  - Files: js/mt-uitheme.js, js/main.js, js/mt-material.js, js/mt-backup.js, js/mt-settings-remote.js, css/*.css, neucurve/*, banzal/css/style.css, README.txt.
+
+rename-glass-comments (kata "glass" di komentar kode diganti)
+  - Perubahan: sisa kata "glass" di komentar css, js, html (NeuCurve dan Banzal ikut) diganti "translucent" / "frosted" / "Base". Tidak ada perubahan fungsi atau tampilan (diuji: tangkapan layar sama, tanpa error).
+  - Sengaja tetap: ikon hourglass, entri README lama (riwayat), dan nama kunci lama mtx.glassMode di 4 tempat (cadangan baca + migrasi ke mtx.baseMode, js/mt-uitheme.js, js/main.js, js/mt-material.js, js/mt-backup.js).
+  - Files: komentar di css/*.css, js/*.js, html/*.html, neucurve/*, banzal/css/style.css, README.txt.

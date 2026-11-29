@@ -86,8 +86,8 @@
       vCache.vars = vars;
     } else { vars = vCache.vars; }
     for (i = 0; i < ROOT_ATTRS.length; i++) { var a = root.getAttribute(ROOT_ATTRS[i]); if (a !== null) { attrs[ROOT_ATTRS[i]] = a; } }
-    var sw = {}, g = modal.querySelector("[data-ui-theme-opt=\"glass\"] .ui-theme-swatch"), m = modal.querySelector("[data-ui-theme-opt=\"material\"] .ui-theme-swatch");
-    if (g) { sw.glass = { style: g.getAttribute("style") || "", scheme: g.getAttribute("data-gp-scheme") || "" }; }
+    var sw = {}, g = modal.querySelector("[data-ui-theme-opt=\"base\"] .ui-theme-swatch"), m = modal.querySelector("[data-ui-theme-opt=\"material\"] .ui-theme-swatch");
+    if (g) { sw.base = { style: g.getAttribute("style") || "", scheme: g.getAttribute("data-gp-scheme") || "" }; }
     if (m) { sw.material = { style: m.getAttribute("style") || "", scheme: "" }; }
     var list = document.getElementById("label-assign-list");
     return { k: k, vars: vars, attrs: attrs, sw: sw, list: list ? list.innerHTML : "" };

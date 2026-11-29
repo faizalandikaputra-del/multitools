@@ -3,7 +3,7 @@
  *
  * Builds a Material-3 style tonal palette from ONE seed colour (Settings > Theme color) and writes it to <html> as
  * --md-* custom properties; css/material-theme.css only reads those variables. Active only while
- * <html data-ui-theme="material"> (js/mt-uitheme.js); on Glass every --md-* property is removed again.
+ * <html data-ui-theme="material"> (js/mt-uitheme.js); on Base every --md-* property is removed again.
  *
  *   seed colour  -> primary / secondary / tertiary tonal palettes + tinted neutrals (the Pixel look: the whole UI
  *                   carries a soft tint of the seed hue, accents are the seed hue at tone 40 (light) / 80 (dark))
@@ -105,9 +105,9 @@
   function build(seedHex, bgHex, mode) {
     var p = seedParts(seedHex), dark, v = {}, bg, bgL;
 
-    // Light/Dark is shared with Glass (js/mt-uitheme.js): a pinned choice ("mtx.glassMode") decides the scheme even with a custom
+    // Light/Dark is shared with Base (js/mt-uitheme.js): a pinned choice ("mtx.baseMode") decides the scheme even with a custom
     // background colour - e.g. red + Light stays Light on both styles. With no pinned choice the colour's brightness decides.
-    var pin = lsGet("mtx.glassMode");
+    var pin = lsGet("mtx.baseMode") || lsGet("mtx.glassMode");   // glassMode = old key name
     if (bgHex && parseHex(bgHex)) { bgL = hexToLch(bgHex); dark = (pin === "light" || pin === "dark") ? pin === "dark" : bgL.L < 0.6; } else { dark = mode === "dark"; }
 
     // accents (always from the seed)
@@ -130,8 +130,8 @@
       v["--md-error"] = "#b3261e"; v["--md-error-container"] = "#f9dedc"; v["--md-on-error-container"] = "#410e0b";
     }
 
-    // Theme color: the primary is the EXACT colour picked in Settings (what Glass uses as its accent), on-primary by the same
-    // luminance rule Glass uses (--theme-on-accent); the tonal containers above stay derived from its hue.
+    // Theme color: the primary is the EXACT colour picked in Settings (what Base uses as its accent), on-primary by the same
+    // luminance rule Base uses (--theme-on-accent); the tonal containers above stay derived from its hue.
     v["--md-primary"] = seedExact;
     v["--md-on-primary"] = (0.299 * sp[0] + 0.587 * sp[1] + 0.114 * sp[2]) > 150 ? "#111114" : "#ffffff";
 
@@ -143,7 +143,7 @@
       bg = bgHex.toLowerCase();
       v["--md-bg"] = bg;
       var br = parseHex(bgHex);
-      // same per-channel steps Glass uses for its cards (main.js surfaceOffsets: card +7, hover +15, sunken -6), so a colour looks alike on both styles
+      // same per-channel steps Base uses for its cards (main.js surfaceOffsets: card +7, hover +15, sunken -6), so a colour looks alike on both styles
       var step = function (d) { return "#" + hex2(Math.max(0, Math.min(255, br[0] + d))) + hex2(Math.max(0, Math.min(255, br[1] + d))) + hex2(Math.max(0, Math.min(255, br[2] + d))); };
       v["--md-surface-lowest"] = step(-6);
       v["--md-surface-low"] = step(3);
@@ -197,7 +197,7 @@
     el.removeAttribute("data-md-scheme"); el.removeAttribute("data-md-bg");
   }
 
-  // The Settings > Style preview card draws the live Material You palette even while Glass is active.
+  // The Settings > Style preview card draws the live Material You palette even while Base is active.
   function firePreview() {
     try { root.document.dispatchEvent(new CustomEvent("mt-palette-preview")); } catch (e) { }
   }

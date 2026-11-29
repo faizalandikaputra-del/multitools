@@ -10,7 +10,7 @@
    Ringan: HANYA opacity + transform (compositor), tidak ada blur/box-shadow/filter yang dianimasikan.
    animation-fill-mode "backwards": setelah selesai tidak ada transform permanen, jadi
    hover/press (.tool:hover dst.) tetap jalan normal.
-   Dimuat SETELAH fluid-polish.css dan SEBELUM glass-theme.css (glass-theme tetap harus terakhir).
+   Dimuat SETELAH fluid-polish.css dan SEBELUM base-theme.css (base-theme tetap harus terakhir).
    Mati hanya bila data-reduce-motion="true" (opt-in, lihat style.css); setting OS diabaikan.
    ============================================================================================= */
 

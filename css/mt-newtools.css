@@ -1,5 +1,5 @@
 /* Multi Tool - mt-newtools.css : Stagger Pro, Rename & Label, Cleaner report, Pre-comp Smart.
-   Uses the panel's own variables, so it follows Glass / Material You and the theme accent. */
+   Uses the panel's own variables, so it follows Base / Material You and the theme accent. */
 .mtn-body { display: flex; flex-direction: column; gap: var(--space-3, 0.75rem); }
 .mtn-body[hidden], .mtn-body [hidden] { display: none !important; }
 .mtn-sub { margin-top: var(--space-3, 0.75rem); padding-top: var(--space-3, 0.75rem); border-top: 1px solid var(--border-soft, #2a2a2a); }
@@ -46,7 +46,7 @@
 .mtn-sz { font-family: var(--font-mono, monospace); font-size: 0.6rem; color: var(--text-faint, #666); white-space: nowrap; }
 .mtn-danger { color: var(--danger, #ff6b7a); }
 .mtn-danger:disabled { opacity: 0.45; pointer-events: none; }
-/* cleaner report checkboxes: custom box (native one is hidden), accent fill + drawn tick, follows Glass / Material You */
+/* cleaner report checkboxes: custom box (native one is hidden), accent fill + drawn tick, follows Base / Material You */
 .mtn-grp input[type="checkbox"] {
   -webkit-appearance: none; appearance: none; position: relative; box-sizing: border-box; flex: none;
   width: 1rem; height: 1rem; margin: 0; border-radius: 5px; cursor: pointer;

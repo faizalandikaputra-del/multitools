@@ -7,7 +7,7 @@
      Settings window by js/mt-settings-remote.js, exactly like the Density cards in js/mt-pro.js
    - the icon bar is built from the capsule cards PanelRefinements already made (.ta-group): each card's own header icon
      and label are reused, so a new Tools section shows up here with no extra code
-   - look: css/mt-tools-layout.css (Glass + Material You). Load AFTER js/mt-newtools.js. ES5. */
+   - look: css/mt-tools-layout.css (Base + Material You). Load AFTER js/mt-newtools.js. ES5. */
 (function () {
   "use strict";
   var root = document.documentElement, panel = document.getElementById("panel");

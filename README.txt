@@ -2881,3 +2881,10 @@ remove-large-graph-editor (Large Graph Editor NeuCurve dihapus)
   - Setelah update: tutup dan buka After Effects sekali karena manifest berubah.
   - Uji: bundle diperiksa node --check (sebagai modul), manifest XML valid. Belum diuji di After Effects asli.
   - Files: CSXS/manifest.xml, neucurve/assets/index.js, neucurve/nc-flow.js, neucurve/nc-icons-pro.js, js/mt-settings-open.js, html/index.html, README.txt. Versi tidak diubah.
+
+island-box-newtools-fix (isi kotak Motion Tile Generator, Stagger Pro, Rename, Cleaner, Pre-compose kosong di dynamic island)
+  - Laporan: kotak Motion Tile Generator di island hanya menampilkan header, fitur toolnya tidak muncul.
+  - Penyebab: main.js hanya membuat cangkang card untuk Motion Tile Generator (juga kartu Stagger, Rename, Cleaner, Pre-compose). Isinya diisi js/mt-newtools.js lewat MutationObserver di #panel. Salinan island dibangun di luar layar (renderDetached), jadi tidak pernah diupgrade dan kosong. Efek samping: label card salinan masih nama lama ("Stagger / Sequence Layers"), tidak cocok dengan kunci pin ("Stagger Pro"), sehingga muncul toast "That box is not available.".
+  - Perbaikan: js/mt-newtools.js (?v=8) groupByLabel dan enhance menerima root opsional, dan window.MTNewTools.enhanceIn(root) mengupgrade tab di luar layar. js/mt-island-boxes.js (?v=8) memanggilnya di copyOf sebelum pencarian kunci. Tambahan: ownLabels() melepas label[for] di salinan, karena id ganda (tab dan island) membuat klik label di island mengubah input di tab. Label yang membungkus input cukup tanpa for, label lain memfokuskan input salinan.
+  - Files: js/mt-newtools.js, js/mt-island-boxes.js, html/index.html (?v=), README.txt. Versi tidak diubah. Tidak ada timer atau pemanggil host baru.
+  - Uji (Chromium headless, CEP tiruan): pin Motion Tile Generator, Stagger Pro, Pre-compose = isi tool tampil (155, 593, 350 px), toggle Mirror Edges di island hanya mengubah salinan island, tanpa error konsol, tangkapan layar dicek. Belum diuji di After Effects asli.

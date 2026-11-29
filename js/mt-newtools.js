@@ -37,8 +37,8 @@
     return ok;
   }
   // Finds a capsule card (.ta-group) by its header label.
-  function groupByLabel(label) {
-    var groups = qa(panel, ".ta-group"), i, l;
+  function groupByLabel(label, root) {   // root: optional off-screen tab (island copy, js/mt-island-boxes.js); default = the live panel
+    var groups = qa(root || panel, ".ta-group"), i, l;
     for (i = 0; i < groups.length; i++) {
       l = q(groups[i], ".ta-group-label");
       if (l && l.textContent.replace(/\s+/g, " ").trim() === label) { return groups[i]; }
@@ -389,18 +389,20 @@
   }
 
   /* ---------------- apply to each freshly built tab ---------------- */
-  function enhance() {
+  function enhance(root) {
     var title = document.getElementById("panel-title");
-    var name = title ? title.textContent : "";
+    var name = root ? "Tools" : (title ? title.textContent : "");
     if (name === "Tools") {
       var g;
-      if ((g = groupByLabel("Stagger / Sequence Layers") || groupByLabel("Stagger Pro")) && !g.getAttribute("data-mtn")) { upgradeStagger(g); }
-      if ((g = groupByLabel("Batch Rename Layers")) && !g.getAttribute("data-mtn")) { upgradeRename(g); }
-      if ((g = groupByLabel("Project Cleaner & Sanitizer")) && !g.getAttribute("data-mtn")) { upgradeCleaner(g); }
-      if ((g = groupByLabel("Pre-compose")) && !g.getAttribute("data-mtn")) { upgradePrecomp(g); }
-      if ((g = groupByLabel("Motion Tile Generator")) && !g.getAttribute("data-mtn")) { upgradeMotionTile(g); }
+      if ((g = groupByLabel("Stagger / Sequence Layers", root) || groupByLabel("Stagger Pro", root)) && !g.getAttribute("data-mtn")) { upgradeStagger(g); }
+      if ((g = groupByLabel("Batch Rename Layers", root)) && !g.getAttribute("data-mtn")) { upgradeRename(g); }
+      if ((g = groupByLabel("Project Cleaner & Sanitizer", root)) && !g.getAttribute("data-mtn")) { upgradeCleaner(g); }
+      if ((g = groupByLabel("Pre-compose", root)) && !g.getAttribute("data-mtn")) { upgradePrecomp(g); }
+      if ((g = groupByLabel("Motion Tile Generator", root)) && !g.getAttribute("data-mtn")) { upgradeMotionTile(g); }
     }
   }
+  // The island copy of a Tools box is a fresh, off-screen build: it is only a shell until it is upgraded here too (Motion Tile Generator was empty).
+  window.MTNewTools = { enhanceIn: function (root) { if (root) { try { enhance(root); } catch (e) { if (window.console) { console.warn("mt-newtools:", e); } } } } };
   var scheduled = false;
   function schedule() { if (scheduled) { return; } scheduled = true; setTimeout(function () { scheduled = false; try { enhance(); } catch (e) { if (window.console) { console.warn("mt-newtools:", e); } } }, 0); }
   try { new MutationObserver(schedule).observe(panel, { childList: true }); } catch (e) { }

@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.253",
-    "changelog":  "- Update 1.8.253",
+    "latest_version":  "1.8.254",
+    "changelog":  "- Update 1.8.254",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -272,7 +272,7 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "1753f859b05456cec84b35f57c0e6277d92d4e32244d86cb9a5114b9a74a5fbd"
+                      "sha256":  "dd5f7260e00fe1d5bacf270ebb559f77cbc68f783b443d68bcc4b72910e778e1"
                   },
                   {
                       "path":  "html/settings.html",
@@ -352,7 +352,7 @@
                   },
                   {
                       "path":  "js/mt-island-boxes.js",
-                      "sha256":  "f55df50d271f27551a3643c898f404c1076bab0315fd661012792dd2201a43f4"
+                      "sha256":  "fe312d7079ecfa08ab97ca01be507e418d12dc3c420f103df7fffe8a71089d7d"
                   },
                   {
                       "path":  "js/mt-island-presets.js",
@@ -372,7 +372,7 @@
                   },
                   {
                       "path":  "js/mt-newtools.js",
-                      "sha256":  "d0fac5029b151f8ad52138f56b01cdda4f04528fc61926ecc56de8e178b900c6"
+                      "sha256":  "50dc0682ed1d26ae747ffbdb6fd538eb9510194b79a454c38056f1a771125537"
                   },
                   {
                       "path":  "js/mt-persist.js",
@@ -788,7 +788,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "92e0139c5a27898715c6e2746dde32736b9dfa1d78ec4651d3bae5c3a447bf64"
+                      "sha256":  "aa0b74ec8dadd05e2aea779197c4733c204a0ca016fe6ebe6afc16507d6b434f"
                   }
               ]
 }

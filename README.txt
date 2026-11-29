@@ -2895,3 +2895,12 @@ banzal-accent-host (Banzal: warna aksen dibaca lewat host ExtendScript, jalur ke
   - Kode kirim warna dipindah ke atas pemeriksaan switch Banzal, jadi tetap jalan walau switch tidak ada di halaman.
   - Uji (Chromium headless, dua konteks terpisah, event CEP diblokir, localStorage tidak dibagi, host ExtendScript dipalsukan): Multi Tool asli memakai kolom #theme-color, warna #f5a623 lalu #2ec4b6 sampai ke Banzal dalam sekitar 2 detik, Banzal yang dibuka belakangan langsung memakai warna terakhir, tanpa error konsol. Belum diuji di After Effects asli.
   - Files: js/mt-banzal.js (?v=3), html/index.html, banzal/js/mt-bridge.js, banzal/jsx/host.jsx, README.txt. Versi tidak diubah.
+
+banzal-view-limits (Banzal: Position X/Y dan Scale mengikuti ukuran media, tidak melebihi)
+  - Permintaan: slider Position X, Position Y, dan Scale di tab View menyesuaikan gambar atau video, supaya tidak sampai melebihi.
+  - Position: jangkauan tiap sumbu dihitung dari ukuran media di panel pada zoom saat itu. Media lebih kecil dari panel pada sumbu itu: tetap utuh di dalam panel. Media lebih besar: tepinya berhenti di tepi panel, jadi tidak ada celah kosong. Saat Fit, sumbu yang pas penuh tidak punya ruang gerak (slider 0, baris diredupkan). Batas dibulatkan ke langkah slider (0,5) agar posisi 0 tetap ada di slider.
+  - Scale: dari Fit (atau ukuran piksel asli untuk gambar kecil) sampai yang lebih besar antara 4x piksel asli dan 2x Fill, paling tinggi 64x Fit. Sebelumnya tetap -100 sampai +100 (0,1x sampai 10x Fit) untuk semua media. Tombol 100% pada gambar kecil kini tepat di ukuran asli.
+  - Berlaku untuk slider, drag, scroll mouse, keyboard (panah, +, -), tombol Fit/Fill/100%, dan saat ukuran panel diubah. Mengubah Scale menggeser posisi kembali ke dalam jangkauan baru. Batas slider ikut berubah saat media atau ukuran panel berubah.
+  - View yang sudah dikunci (Apply) tidak diubah oleh batas baru: dipulihkan persis seperti disimpan. Batas dipakai lagi setelah Adjust.
+  - Uji (Chromium headless, panel 380x620): gambar 1600x900, 600x1200, dan 100x60. Drag jauh, scroll zoom, geser slider ke ujung, Fit, dan ubah ukuran panel: tepi media tidak pernah meninggalkan celah kosong, gambar kecil tidak keluar panel, tanpa error konsol. Belum diuji di After Effects asli.
+  - Files: banzal/js/app.js, banzal/css/style.css, README.txt. Versi tidak diubah.

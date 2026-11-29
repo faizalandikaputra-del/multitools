@@ -196,6 +196,42 @@
   /* ---------- rendering ---------- */
   function fitScale() { return dw > 0 && dh > 0 ? Math.min(stageW / dw, stageH / dh) : 1; }
 
+  /* ---------- limits: the three View sliders follow the media, so it never leaves the panel ----------
+     Scale    : from Fit (or real pixel size for a small image) up to 4x real pixels or 2x Fill, whichever is larger (never above 64x Fit).
+     Position : as far as the media has room. Smaller than the panel on one axis: it stays fully inside. Larger: its edge stops at the panel edge,
+                so no empty gap opens. At Fit the fitted axis has no room (slider 0). Bounds are rounded to the slider step so 0 stays on the grid. */
+  const MAX_ZOOM = 64;     // highest zoom, relative to Fit
+  const LIM_STEP = 0.5;    // same as the slider step
+  const qDown = (v) => Math.floor(v / LIM_STEP + 1e-6) * LIM_STEP;
+  function zoomRange() {
+    if (!(dw > 0 && dh > 0)) return { min: DEFS.scale.min, max: DEFS.scale.max };
+    const fit = fitScale();
+    const native = 1 / (window.devicePixelRatio || 1) / fit;           // zoom factor that shows real pixels
+    const fill = Math.max(stageW / dw, stageH / dh) / fit;
+    const lo = Math.min(1, native);
+    const hi = Math.min(MAX_ZOOM, Math.max(1, native * 4, fill * 2));
+    return { min: 0 - qDown(-ZOOM_DIV * Math.log2(lo)), max: qDown(ZOOM_DIV * Math.log2(hi)) };
+  }
+  function panRange(scaleVal) {
+    if (!(dw > 0 && dh > 0)) return { x: 100, y: 100 };
+    const f = fitScale() * Math.pow(2, scaleVal / ZOOM_DIV);
+    return { x: qDown(Math.abs(stageW - dw * f) / 2 / stageW * 100), y: qDown(Math.abs(stageH - dh * f) / 2 / stageH * 100) };
+  }
+  function setRange(key, a, b) {
+    const r = rows[key]; if (!r) return;
+    r.input.min = a; r.input.max = b;
+    r.row.classList.toggle('flat', b <= a);          // nothing to move on this axis
+  }
+  // fix = true also pulls the current values inside the limits; false only updates the slider bounds (locked view stays untouched)
+  function applyLimits(fix) {
+    const z = zoomRange();
+    if (fix) S.scale = clamp(S.scale, z.min, z.max);
+    const p = panRange(S.scale);
+    if (fix) { S.posx = clamp(S.posx, -p.x, p.x); S.posy = clamp(S.posy, -p.y, p.y); }
+    setRange('scale', z.min, z.max); setRange('posx', -p.x, p.x); setRange('posy', -p.y, p.y);
+    ['scale', 'posx', 'posy'].forEach(syncSlider);   // new bounds can clamp the slider thumb, so show the real value again
+  }
+
   function render() {
     if (!el) return;
     const f = fitScale() * Math.pow(2, C.scale / ZOOM_DIV);
@@ -254,6 +290,7 @@
     rows[key].out.textContent = DEFS[key].fmt(v);
     rows[key].row.classList.toggle('changed', v !== DEFS[key].def);
     if (SMOOTH_KEYS.indexOf(key) >= 0) {
+      if (key === 'scale') { applyLimits(true); ['posx', 'posy'].forEach(syncSlider); }   // the move range changes with the zoom
       kick();
     } else if (key === 'opacity') {
       applyOpacity();
@@ -266,16 +303,17 @@
   }
 
   /* ---------- view helpers ---------- */
-  function resetView() { S.scale = 0; S.posx = 0; S.posy = 0; ['scale', 'posx', 'posy'].forEach(syncSlider); kick(); }
+  function resetView() { S.scale = 0; S.posx = 0; S.posy = 0; applyLimits(true); ['scale', 'posx', 'posy'].forEach(syncSlider); kick(); }
   // Fit, Fill and 100% buttons: set the zoom factor relative to "fit" and center the media
   function zoomTo(factor) {
-    S.scale = clamp(ZOOM_DIV * Math.log2(factor), -100, 100);
+    S.scale = ZOOM_DIV * Math.log2(factor);
     S.posx = 0; S.posy = 0;
+    applyLimits(true);
     ['scale', 'posx', 'posy'].forEach(syncSlider);
     kick();
   }
   // A new file keeps the locked view; otherwise it starts centered and fitted.
-  function initView() { if (locked) { kick(); } else { resetView(); } armIdle(); }
+  function initView() { if (locked) { applyLimits(false); kick(); } else { resetView(); } armIdle(); }
 
   /* Apply locks position and zoom and hides the menus. Adjust unlocks them again. */
   function setLocked(on, byUser) {
@@ -296,6 +334,7 @@
     if (byUser && on) b.blur();
     app.classList.remove('show-dock');
     if (on && byUser) updateReveal(true);
+    applyLimits(false);
     save();
   }
 
@@ -948,8 +987,9 @@
   });
   stage.addEventListener('pointermove', (e) => {
     if (!drag) return;
-    S.posx = C.posx = clamp(drag.px + ((e.clientX - drag.x) / stageW) * 100, -100, 100);
-    S.posy = C.posy = clamp(drag.py + ((e.clientY - drag.y) / stageH) * 100, -100, 100);
+    const pr = panRange(S.scale);
+    S.posx = C.posx = clamp(drag.px + ((e.clientX - drag.x) / stageW) * 100, -pr.x, pr.x);
+    S.posy = C.posy = clamp(drag.py + ((e.clientY - drag.y) / stageH) * 100, -pr.y, pr.y);
     syncSlider('posx'); syncSlider('posy');
     kick();
   });
@@ -970,13 +1010,15 @@
     const px = e.clientX - r.left - r.width / 2;
     const py = e.clientY - r.top - r.height / 2;
     const v0 = S.scale;
-    const v1 = clamp(v0 - e.deltaY * 0.04, -100, 100);
+    const zr = zoomRange();
+    const v1 = clamp(v0 - e.deltaY * 0.04, zr.min, zr.max);
     const ratio = Math.pow(2, (v1 - v0) / ZOOM_DIV);
     const tx = px - (px - (S.posx / 100) * stageW) * ratio;
     const ty = py - (py - (S.posy / 100) * stageH) * ratio;
     S.scale = v1;
-    S.posx = clamp((tx / stageW) * 100, -100, 100);
-    S.posy = clamp((ty / stageH) * 100, -100, 100);
+    S.posx = (tx / stageW) * 100;
+    S.posy = (ty / stageH) * 100;
+    applyLimits(true);                                  // pulls the position back inside what the new zoom allows
     ['scale', 'posx', 'posy'].forEach(syncSlider);
     kick();
   }, { passive: false });
@@ -985,15 +1027,15 @@
     if (!el || locked) return;
     const step = e.shiftKey ? 5 : 1;
     let used = true;
-    if (e.key === 'ArrowLeft') S.posx = clamp(S.posx - step, -100, 100);
-    else if (e.key === 'ArrowRight') S.posx = clamp(S.posx + step, -100, 100);
-    else if (e.key === 'ArrowUp') S.posy = clamp(S.posy - step, -100, 100);
-    else if (e.key === 'ArrowDown') S.posy = clamp(S.posy + step, -100, 100);
-    else if (e.key === '+' || e.key === '=') S.scale = clamp(S.scale + 5, -100, 100);
-    else if (e.key === '-') S.scale = clamp(S.scale - 5, -100, 100);
+    if (e.key === 'ArrowLeft') S.posx -= step;
+    else if (e.key === 'ArrowRight') S.posx += step;
+    else if (e.key === 'ArrowUp') S.posy -= step;
+    else if (e.key === 'ArrowDown') S.posy += step;
+    else if (e.key === '+' || e.key === '=') S.scale += 5;
+    else if (e.key === '-') S.scale -= 5;
     else if (e.key === '0') { resetView(); e.preventDefault(); return; }
     else used = false;
-    if (used) { e.preventDefault(); ['scale', 'posx', 'posy'].forEach(syncSlider); kick(); }
+    if (used) { e.preventDefault(); applyLimits(true); ['scale', 'posx', 'posy'].forEach(syncSlider); kick(); }
   });
 
   /* drag and drop files */
@@ -1087,6 +1129,8 @@
   function measure() {
     const r = stage.getBoundingClientRect();
     stageW = Math.max(1, r.width); stageH = Math.max(1, r.height);
+    applyLimits(!locked);                    // a resized panel changes how much room the media has
+    if (!locked && el) { ['scale', 'posx', 'posy'].forEach(syncSlider); }
     render();
   }
   if (window.ResizeObserver) { new ResizeObserver(measure).observe(stage); } else { window.addEventListener('resize', measure); }
@@ -1097,7 +1141,8 @@
   if (saved.color) COLOR_KEYS.forEach((k) => { if (typeof saved.color[k] === 'number') S[k] = clamp(saved.color[k], DEFS[k].min, DEFS[k].max); });
   if (locked && saved.view) {
     ['scale', 'posx', 'posy'].forEach((k) => {
-      if (typeof saved.view[k] === 'number') { S[k] = C[k] = clamp(saved.view[k], DEFS[k].min, DEFS[k].max); }
+      // loose bounds only: the real limits depend on the media and the panel, and a locked view must come back exactly as it was
+      if (typeof saved.view[k] === 'number') { S[k] = C[k] = k === 'scale' ? clamp(saved.view[k], -100, ZOOM_DIV * Math.log2(MAX_ZOOM)) : clamp(saved.view[k], -10000, 10000); }
     });
   }
   syncAll();

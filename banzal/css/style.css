@@ -293,3 +293,6 @@ input[type="range"]:disabled::-webkit-slider-thumb { transform: none; }
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: .01ms !important; }
 }
+
+/* a View slider with no room to move (media fills the panel on that axis): dimmed, still readable */
+.row.flat input[type="range"] { opacity: .35; }

@@ -2915,3 +2915,9 @@ narrow-fit (kotak warna Color Palette tidak gepeng lagi saat panel dikecilkan; t
   - Catatan: melompat dari 3 kolom ke baris baru memberi baris tidak penuh (misalnya 4 + 2 kotak); lebar kotak tetap sama, bukan melebar.
   - Files: css/mt-palette-ui.css (?v=4), css/mt-shape.css (?v=9), css/mt-presets-tidy.css (?v=3), css/mt-fit-narrow.css (baru, ?v=1), js/main.js (?v=107), html/index.html, README.txt. Versi tidak diubah. node --check lolos. Tanpa error halaman di uji render. Belum diuji di After Effects asli.
   - Uji ukuran (wajib untuk UI baru): kecilkan panel dari sekitar 200 px sampai lebar penuh; tidak boleh ada kotak gepeng, scroll horizontal, atau teks tombol terpotong.
+
+palette-chips-small (kotak warna Color Palette diperkecil, hover melebar dan kotak sebelah bergeser)
+  - Permintaan (lewat /caveman /frontend-design, screenshot kotak 44 px membungkus 5 + 1): kotak lebih kecil, dan saat kursor di atas kotak warna, kotak itu melebar dan kotak di sebelahnya bergeser.
+  - Perubahan css/mt-palette-ui.css (?v=5): strip kembali baris flex yang membungkus (flex-wrap). Kotak tinggi 1.9rem (tadinya 2.8rem), flex: 1 1 0 dengan min-width 1.9rem (strip Labels 3.2rem), jadi tidak pernah jadi sliver. Hover/fokus/menu terbuka = flex-grow 3.2 (kotak melebar, tetangga menyempit dan bergeser, kurva pegas 0.42 detik), label HEX muncul. Hanya layout, tanpa panggilan host.
+  - Panel sempit: baris penuh tidak punya ruang tumbuh, jadi media query membuat baris genap (3 per baris di bawah 338 px, 2 per baris di bawah 201 px; strip Labels 2 per baris di bawah 341 px) dan hover memakai scale 1.08. Tanpa kotak sendirian yang melebar. Diuji di lebar 200 / 260 / 300 / 310 / 320 / 340 / 380 / 700: baris 2+2+2, 3+3, atau 6 sejajar; hover 380 px: kotak 30 px menjadi 74 px.
+  - Files: css/mt-palette-ui.css, html/index.html, README.txt. Versi tidak diubah. Belum diuji di After Effects asli.

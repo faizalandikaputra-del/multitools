@@ -58,26 +58,41 @@
 .cp-pals { display: grid; grid-row-gap: 0.8rem; }
 .cp-pal { display: grid; grid-row-gap: 0.32rem; }
 .cp-pal-name { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.02em; color: var(--text-dim); padding-left: 0.15rem; }
-/* Grid, not a flex row: when the panel gets narrow the chips wrap onto a new line instead of shrinking into thin slivers.
-   auto-fit collapses empty tracks, so a wide panel still stretches the chips to fill the strip. */
-.cp-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(2.7rem, 1fr)); grid-column-gap: 4px; grid-row-gap: 4px; height: auto; margin: 0; }
-.cp-strip.cp-strip-lab { grid-template-columns: repeat(auto-fit, minmax(4.2rem, 1fr)); }
+/* Small chips in a wrapping flex row. Each chip has a minimum width, so a narrow panel wraps them onto a new line instead of squeezing them into slivers.
+   The hovered chip grows (flex-grow) and its neighbours slide aside. Media queries keep the wrapped rows even (3 or 2 per row, no lone chip stretched). */
+.cp-strip { display: flex; flex-wrap: wrap; margin: 0 -2px -4px; }
+.cp-root .cp-strip .cp-chip, .cp-chip-ghost, .cp-root .cp-strip .cp-add-chip {
+  flex: 1 1 0; min-width: 1.9rem; width: auto; max-width: none; height: 1.9rem; margin: 0 2px 4px; box-sizing: border-box; border-radius: 9px;
+}
 .cp-root .cp-strip .cp-chip {
-  width: auto; min-width: 0; max-width: none; height: 2.8rem; padding: 0 0 0.32rem; margin: 0; border: 0; border-radius: 11px; box-sizing: border-box;
+  padding: 0 0 0.2rem; border: 0;
   display: flex; align-items: flex-end; justify-content: center; overflow: hidden; cursor: pointer; position: relative;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-  transition: box-shadow 0.2s ease, transform 0.25s var(--cp-spring);
+  transition: flex-grow 0.42s var(--cp-spring), box-shadow 0.2s ease, transform 0.25s var(--cp-spring);
 }
-.cp-root .cp-strip .cp-chip:hover, .cp-root .cp-strip .cp-chip:focus-visible, .cp-root .cp-strip .cp-chip.is-menu-open { transform: scale(1.06) !important; z-index: 1; }
+.cp-strip.cp-strip-lab .cp-chip { min-width: 3.2rem; }
+.cp-root .cp-strip .cp-chip:hover, .cp-root .cp-strip .cp-chip:focus-visible, .cp-root .cp-strip .cp-chip.is-menu-open { flex-grow: 3.2; transform: none !important; }
 .cp-root .cp-strip .cp-chip:active { transform: scale(0.95) !important; }
 .cp-root .cp-strip .cp-chip.is-selected, .cp-root .cp-strip .cp-chip.is-menu-open { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.95), inset 0 0 0 3px rgba(0, 0, 0, 0.35); }
 .cp-chip-hex {
-  max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 0.58rem; font-weight: 700; letter-spacing: 0.05em; pointer-events: none; white-space: nowrap;
-  opacity: 0; transform: translateY(7px); transition: opacity 0.2s ease, transform 0.32s var(--cp-spring);
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 0.56rem; font-weight: 700; letter-spacing: 0.04em; pointer-events: none; white-space: nowrap;
+  opacity: 0; transform: translateY(6px); transition: opacity 0.2s ease, transform 0.32s var(--cp-spring);
 }
 .cp-chip[data-ink="dark"] .cp-chip-hex { color: rgba(0, 0, 0, 0.72); }
 .cp-chip[data-ink="light"] .cp-chip-hex { color: rgba(255, 255, 255, 0.92); }
 .cp-strip .cp-chip:hover .cp-chip-hex, .cp-strip .cp-chip:focus-visible .cp-chip-hex, .cp-strip .cp-chip.is-menu-open .cp-chip-hex { opacity: 1; transform: none; }
+/* wrapped rows are full, so there is no room to grow: the hovered chip scales up instead */
+@media (max-width: 337px) {
+  .cp-strip:not(.cp-strip-lab) .cp-chip, .cp-strip:not(.cp-strip-lab) .cp-chip-ghost, .cp-strip:not(.cp-strip-lab) .cp-add-chip { min-width: calc(33.333% - 4px); }
+  .cp-root .cp-strip .cp-chip:hover, .cp-root .cp-strip .cp-chip:focus-visible, .cp-root .cp-strip .cp-chip.is-menu-open { flex-grow: 1; transform: scale(1.08) !important; z-index: 1; }
+}
+@media (max-width: 200px) {
+  .cp-strip:not(.cp-strip-lab) .cp-chip, .cp-strip:not(.cp-strip-lab) .cp-chip-ghost, .cp-strip:not(.cp-strip-lab) .cp-add-chip { min-width: calc(50% - 4px); }
+}
+@media (max-width: 340px) {
+  .cp-strip.cp-strip-lab .cp-chip { min-width: calc(50% - 4px); }
+  .cp-root .cp-strip.cp-strip-lab .cp-chip:hover, .cp-root .cp-strip.cp-strip-lab .cp-chip:focus-visible { flex-grow: 1; transform: scale(1.06) !important; z-index: 1; }
+}
 
 /* round swatches (Saved / From image) */
 .cp-root .cp-grid .swatch { transition: transform 0.3s var(--cp-spring), box-shadow 0.2s ease; }
@@ -199,9 +214,9 @@
 /* ---------- Saved / From image / Labels use the same strips ---------- */
 .cp-pals[hidden] { display: none; }
 .cp-root .cp-pane[data-cp-pane="sav"] .cp-pals, .cp-root .cp-pane[data-cp-pane="img"] .cp-pals, .cp-root .cp-pane[data-cp-pane="lab"] .cp-pals { grid-row-gap: 5px; }
-.cp-chip-ghost { display: block; min-width: 0; height: 2.8rem; margin: 0; border-radius: 11px; box-sizing: border-box; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); background: rgba(255, 255, 255, 0.025); }
+.cp-chip-ghost { display: block; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); background: rgba(255, 255, 255, 0.025); }
 .cp-root .cp-strip .cp-add-chip {
-  min-width: 0; height: 2.8rem; margin: 0; padding: 0; border: 1.5px dashed rgba(255, 255, 255, 0.28); border-radius: 11px; box-sizing: border-box;
+  padding: 0; border: 1.5px dashed rgba(255, 255, 255, 0.28);
   display: grid; place-items: center; background: transparent; color: var(--text-dim); cursor: pointer; box-shadow: none;
   transition: color 0.2s ease, border-color 0.2s ease, transform 0.3s var(--cp-spring);
 }

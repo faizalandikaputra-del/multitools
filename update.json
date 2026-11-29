@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.246",
-    "changelog":  "- Update 1.8.246",
+    "latest_version":  "1.8.247",
+    "changelog":  "- Update 1.8.247",
     "files":  [
                   {
                       "path":  "banzal/css/style.css",
@@ -136,7 +136,7 @@
                   },
                   {
                       "path":  "css/mt-island-boxes.css",
-                      "sha256":  "04f062db67d9a21bfd29bcf2daf1fc20cb36c115840d974e78f795341be98ad0"
+                      "sha256":  "b4e47ed47359196d15830a262bd2a536f837b198399ba735bd8a4791fc032c8c"
                   },
                   {
                       "path":  "css/mt-island-presets.css",
@@ -236,7 +236,7 @@
                   },
                   {
                       "path":  "css/mt-tools-layout.css",
-                      "sha256":  "7884c72f493c796f2cf923fd172d5c2e6f315afdc8d1bf3e1f3af3d748ba93b9"
+                      "sha256":  "d16b25446103fd245f1ca0d344d51f4093d01d99c62ea5191d72381593fe6341"
                   },
                   {
                       "path":  "css/mt-tooltip.css",
@@ -296,7 +296,7 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "693c1757bd39d143b2740efd63bea45baa37f8a62034b33b24b946a5230a0205"
+                      "sha256":  "d6cd39a02eb7ad92187ac74f6e7ac15d4a6502e2d2d608eaafa4df17db3e578b"
                   },
                   {
                       "path":  "html/settings.html",
@@ -372,11 +372,11 @@
                   },
                   {
                       "path":  "js/mt-island.js",
-                      "sha256":  "1d0202e4371229fd56e3783180b276984aeca2a1985c00f843cbe6c705693ed4"
+                      "sha256":  "2fdcfab4bd969fb6de9cdc9604f8a96356a336b24ae64a6e87db63a8d571f243"
                   },
                   {
                       "path":  "js/mt-island-boxes.js",
-                      "sha256":  "4cf9498bca7a757af95bb0cfe4650ae7e8149b13f2ce2b5e68930006f66d9366"
+                      "sha256":  "f55df50d271f27551a3643c898f404c1076bab0315fd661012792dd2201a43f4"
                   },
                   {
                       "path":  "js/mt-island-presets.js",
@@ -452,7 +452,7 @@
                   },
                   {
                       "path":  "js/mt-tools-layout.js",
-                      "sha256":  "b2566d034be95c7f4f0e759094b042f75c52b4002ebc6dd925072f1a35d56c76"
+                      "sha256":  "1c4e0a9b88191f4b4e163f10e1f1e8447d8f1183cb9fdfcddbf4d5915bdfae15"
                   },
                   {
                       "path":  "js/mt-tools-reset.js",
@@ -812,7 +812,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "248f2f2f3d8abf98dcb5c7b4575cd8b00ce15af5f80ac4ff05c5e84bf815c3ab"
+                      "sha256":  "29435d9de52d5eff23ecc68351229b92f1f905c6bb392cf571e054360426e640"
                   }
               ]
 }

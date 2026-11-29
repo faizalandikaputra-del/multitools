@@ -2881,3 +2881,9 @@ banzal-single-bar (Banzal: menu atas digabung ke bar bawah)
   - Nama file dan ukuran tidak ditampilkan lagi sebagai teks: muncul di tooltip tombol Open ("Open file. Now showing: nama (WxH)").
   - Saat Apply (terkunci) atau fokus media, bar bawah menghilang dan muncul lagi di tepi bawah panel; tepi atas tidak lagi memunculkan apa pun. Gambar tidak bergeser.
   - Files: banzal/html/index.html, banzal/css/style.css, banzal/js/app.js, README.txt. Versi Multi Tool tidak diubah.
+
+banzal-accent-localstorage (Banzal: warna aksen juga dibaca dari localStorage Multi Tool)
+  - Masalah: aksen Banzal tetap putih padahal Multi Tool oranye. Pengiriman lewat event CEP (com.multitool.banzal.theme) tidak sampai di mesin user.
+  - Perubahan: Banzal kini juga membaca warna dari localStorage "mt_theme_state" (kunci themeHex) yang sudah ditulis Multi Tool untuk NeuCurve dan jendela Settings. Multi Tool dan Banzal sama-sama dimuat dari file:// jadi berbagi localStorage (cara yang sama dengan sinkron Curve). Dibaca saat Banzal dibuka, saat event storage, dan tiap 2 detik selama panel terlihat. Jalur event lama tetap ada sebagai cadangan.
+  - Uji (Chromium headless, dua halaman, satu konteks): Theme color #f5a623 langsung terbaca Banzal saat dibuka, lalu #2ec4b6 terbaca dalam 2,6 detik tanpa event CEP. Belum diuji di After Effects asli.
+  - Files: banzal/js/mt-bridge.js, README.txt. Versi tidak diubah.

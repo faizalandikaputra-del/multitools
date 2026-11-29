@@ -10,16 +10,18 @@
 (function (w) {
   "use strict";
   var cep = w.__adobe_cep__;
-  if (!cep || !cep.addEventListener || !cep.dispatchEvent) { return; }
+  if (!cep) { return; }
+  var hasEv = !!(cep.addEventListener && cep.dispatchEvent);
   var host = "", extId = "";
   try { host = JSON.parse(cep.getHostEnvironment()).appName; } catch (e) { }
   try { extId = cep.getExtensionId(); } catch (e2) { }
   function tell(open) {
+    if (!hasEv) { return; }
     try {
       cep.dispatchEvent({ type: "com.multitool.banzal.state", scope: "APPLICATION", appId: host, extensionId: extId, data: JSON.stringify({ open: !!open }) });
     } catch (e) { }
   }
-  try {
+  if (hasEv) try {
     cep.addEventListener("com.multitool.banzal.close", function () {
       tell(false);
       try { cep.closeExtension(); } catch (e) { }
@@ -36,15 +38,30 @@
     try { localStorage.setItem("bz.accent", "#" + m[1]); } catch (e) { }
   }
   try { paint(localStorage.getItem("bz.accent")); } catch (e4) { }
-  try {
+  if (hasEv) try {
     cep.addEventListener("com.multitool.banzal.theme", function (ev) {
       var d = {}; try { d = JSON.parse((ev && ev.data) || "{}"); } catch (e) { }
       paint(d.hex);
     });
   } catch (e5) { }
   function ask() {
+    if (!hasEv) { return; }
     try { cep.dispatchEvent({ type: "com.multitool.banzal.themeRequest", scope: "APPLICATION", appId: host, extensionId: extId, data: "{}" }); } catch (e) { }
   }
+  // Second route, no events needed: Multi Tool keeps its theme in localStorage ("mt_theme_state", key themeHex). Multi Tool and Banzal
+  // load from file:// and share that storage (the same trick the Curve / Settings windows use), so Banzal reads it on load,
+  // on the "storage" event, and every 2 s while visible as a safety net.
+  var lastState = null;
+  function fromStore() {
+    var raw = null;
+    try { raw = localStorage.getItem("mt_theme_state"); } catch (e) { }
+    if (!raw || raw === lastState) { return; }
+    lastState = raw;
+    try { paint(JSON.parse(raw).themeHex); } catch (e) { }
+  }
+  fromStore();
+  w.addEventListener("storage", function (e) { if (!e || e.key === "mt_theme_state" || e.key === null) { fromStore(); } });
+  setInterval(function () { if (!w.document.hidden) { fromStore(); } }, 2000);
   tell(true);
   ask();
   setTimeout(ask, 1500);   // Multi Tool may still be starting

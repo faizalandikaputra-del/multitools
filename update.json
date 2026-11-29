@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.234",
-    "changelog":  "- Update 1.8.234",
+    "latest_version":  "1.8.235",
+    "changelog":  "- Update 1.8.235",
     "files":  [
                   {
                       "path":  "banzal/css/style.css",
@@ -16,7 +16,7 @@
                   },
                   {
                       "path":  "banzal/js/mt-bridge.js",
-                      "sha256":  "6d61e40a69f4546407fb712100eee99d38d22c516332ad64eb9f0334c29d5463"
+                      "sha256":  "fac5eb030d2feb6295a733372561ee8128179af62255946a0c152e15ecbc6508"
                   },
                   {
                       "path":  "banzal/jsx/host.jsx",
@@ -812,7 +812,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "7ab64ef23559f430e90dd938c52507d4e2eb82918422d88fe1d1903c46388212"
+                      "sha256":  "6c1a05c713505d998d793eda1eae80a2d844a666729790b7571bbb79da202f9d"
                   }
               ]
 }

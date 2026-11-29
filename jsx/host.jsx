@@ -1489,6 +1489,17 @@ function PRE_apply(path, fileName) {
   }
 }
 
+// Selected layers for the Animation Presets Apply bar ("To 1 layer: Name"). Read only; the panel calls it on a pick and when the pointer re-enters.
+function PRE_selInfo() {
+  try {
+    var comp = _activeComp();
+    var sel = comp.selectedLayers, n = sel ? sel.length : 0;
+    return _ok("OK", { count: n, name: n ? String(sel[0].name) : "" });
+  } catch (e) {
+    return _err(e);
+  }
+}
+
 // File.remove() deletes for good (no Recycle Bin / Trash) - the panel asks for a second click first.
 function PRE_delete(path, fileName) {
   try {

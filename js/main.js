@@ -49,7 +49,7 @@
     },
     "presets": {
       title: "Animation Presets",
-      hint: "Pick a folder, select a layer, click Apply.",
+      hint: "",
       tools: [],
       custom: "presets"
     },
@@ -6397,6 +6397,9 @@
     is: function (folder, file) { return this.get() === folder + "|" + file; }
   };
 
+  var PZ_SEARCH_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>';
+  var PZ_SPARK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>';
+
   var Presets = {
     key: "presetFolder",
     // Which folder cards are expanded, keyed by folderName. Lives on the module (not inside render())
@@ -6406,6 +6409,10 @@
     // Search text typed in the Presets search box. Kept for the session (like the open folders) so
     // coming back to the tab shows the same filtered list; empty again after an AE restart.
     query: "",
+    // Folder chip that is selected ("__all", "__loose" = Ungrouped, or a folder name) and the preset picked for the Apply bar
+    // (file path inside the preset folder). Both live for the session only, like the search text.
+    chip: "__all",
+    sel: "",
     // Support check (green / red icon per preset): on/off is remembered (Store "presetSupportOn"), the rest
     // lives for the session. results are keyed "<folder>|<file>" and carry the file's size:mtime signature.
     support: { on: Store.get("presetSupportOn") === "1", filter: "all", info: null, results: {}, running: false, token: 0 },
@@ -6423,18 +6430,29 @@
       // Expanded-folder state is shared across tab switches (see Presets.openFolders above).
       var openFolders = Presets.openFolders;
       var wrap = document.createElement("div");
-      wrap.className = "ta";
+      wrap.className = "ta pz" + (motionOff() ? "" : " pz-anim");
+      // Layout (design "Animation Presets: new layout"): folder row + Refresh + More on top, search, one row of folder chips,
+      // ONE flat list for the chosen chip, and a floating bar with Apply that appears once a preset is picked.
       wrap.innerHTML =
-        '<div class="ta-section">' +
-          '<h2 class="ta-title">Preset Folder</h2>' +
-          '<p class="field-note preset-path" id="preset-path"></p>' +
-          '<div class="preset-toolbar">' +
-            '<button class="btn btn-primary" id="preset-select" type="button">Select Folder</button>' +
-            '<button class="btn" id="preset-refresh" type="button">Refresh</button>' +
-            '<button class="btn" id="preset-save" type="button">Save as Preset</button>' +
-            '<button class="btn" id="preset-import" type="button" title="Add .ffx files to a folder in your preset folder">Import</button>' +
-            '<button class="btn" id="preset-support-btn" type="button" aria-pressed="false" title="Check which presets work in your After Effects">Check Support</button>' +
+        '<div class="pz-head pz-b">' +
+          '<button class="pz-folder" id="preset-select" type="button" aria-label="Change preset folder">' + ICON_FOLDER_SVG +
+            '<span class="pz-fname" id="preset-fname"></span><em class="pz-fcount" id="preset-fcount"></em></button>' +
+          '<button class="pz-ib" id="preset-refresh" type="button" title="Refresh presets" aria-label="Refresh presets">' + ICON_REFRESH_SVG + "</button>" +
+          '<div class="pz-mw">' +
+            '<button class="pz-ib pz-ib--dots" id="preset-menu-btn" type="button" aria-haspopup="true" aria-expanded="false" title="More actions" aria-label="More actions">' + ICON_MORE_SVG + "</button>" +
+            '<div class="pz-menu" id="preset-menu" role="menu">' +
+              '<button type="button" role="menuitem" id="preset-m-select">Select folder</button>' +
+              '<button type="button" role="menuitem" id="preset-import" title="Add .ffx files to a folder in your preset folder">Import</button>' +
+              '<button type="button" role="menuitem" id="preset-save">Save as preset</button>' +
+              '<button type="button" role="menuitem" id="preset-support-btn" aria-pressed="false" title="Check which presets work in your After Effects">Check support</button>' +
+            "</div>" +
           "</div>" +
+        "</div>" +
+        '<div class="pz-search pz-b">' + PZ_SEARCH_SVG +
+          '<input type="text" class="pz-search-input" id="preset-search" placeholder="Search presets" aria-label="Search presets" autocomplete="off" spellcheck="false">' +
+          '<button type="button" class="pz-clear" id="preset-search-clear" title="Clear search" aria-label="Clear search" hidden>' + ICON_CLEAR_SVG + "</button>" +
+        "</div>" +
+        '<div class="pz-chips pz-b" id="preset-chips-wrap" hidden><div class="pz-track" id="preset-chips" role="tablist" aria-label="Preset folders"><i class="pz-pill"></i></div></div>' +
           '<div class="psup" id="preset-support" hidden>' +
             '<div class="psup-head"><span class="psup-ver" id="psup-ver"></span><button type="button" class="psup-recheck" id="psup-recheck">Re-check</button></div>' +
             '<div class="psup-filter" role="group" aria-label="Filter presets by support">' +
@@ -6449,25 +6467,27 @@
             "</div>" +
             '<p class="field-note psup-note" id="psup-note" aria-live="polite"></p>' +
           "</div>" +
-        "</div>" +
-        '<div class="ta-section">' +
-          '<h2 class="ta-title">Presets <span id="preset-count"></span></h2>' +
-          '<div class="preset-search">' +
-            '<input type="text" class="text-input preset-search-input" id="preset-search" placeholder="Search presets..." aria-label="Search presets" autocomplete="off" spellcheck="false">' +
-            '<button type="button" class="icon-btn preset-search-clear" id="preset-search-clear" title="Clear search" aria-label="Clear search" hidden>' + ICON_CLEAR_SVG + "</button>" +
-          "</div>" +
-          '<div class="preset-area" id="preset-area"></div>' +
-        "</div>";
+        '<p class="pz-hint" id="preset-hint">Select a layer, pick a preset, then click Apply.</p>' +
+        '<div class="pz-list" id="preset-area" role="listbox" aria-label="Presets"></div>';
 
-      var pathEl = wrap.querySelector("#preset-path");
+      var fnameEl = wrap.querySelector("#preset-fname");
+      var fcountEl = wrap.querySelector("#preset-fcount");
+      var pathEl = wrap.querySelector("#preset-select");          // the folder row: full path in its tooltip
       var listEl = wrap.querySelector("#preset-area");
-      var countEl = wrap.querySelector("#preset-count");
+      var countEl = document.createElement("span");                // (the total used to sit in a title; the chips carry counts now)
       var selectBtn = wrap.querySelector("#preset-select");
+      var mSelectBtn = wrap.querySelector("#preset-m-select");
       var refreshBtn = wrap.querySelector("#preset-refresh");
       var saveBtn = wrap.querySelector("#preset-save");
       var importBtn = wrap.querySelector("#preset-import");
       var searchEl = wrap.querySelector("#preset-search");
       var searchClearBtn = wrap.querySelector("#preset-search-clear");
+      var chipsWrap = wrap.querySelector("#preset-chips-wrap");
+      var chipsTrack = wrap.querySelector("#preset-chips");
+      var pill = wrap.querySelector(".pz-pill");
+      var hintEl = wrap.querySelector("#preset-hint");
+      var menuWrap = wrap.querySelector(".pz-mw");
+      var menuBtn = wrap.querySelector("#preset-menu-btn");
       searchEl.value = Presets.query;
       searchClearBtn.hidden = !Presets.query;
 
@@ -6478,57 +6498,95 @@
       }
 
       // Search works by hiding/showing the rows that are already in the DOM instead of rebuilding the list
-      // on every keystroke: rebuilding hundreds of translucent cards per key press made the panel stutter, tear
-      // and throw the scroll position around. Rows whose data-search text lacks any typed word get
-      // .is-filtered (display: none); folders left with no visible rows and the group headings follow.
+      // on every keystroke (hundreds of rows made the panel stutter). A row is shown when it matches every typed
+      // word, the support filter AND the selected folder chip. The chip counts follow the search / support filter.
+      function chipMatch(row) {
+        var k = Presets.chip;
+        if (k === "__all") { return true; }
+        var g = row.getAttribute("data-folder") || "";
+        return k === "__loose" ? g === "" : g === k;
+      }
+
       function applyFilter() {
         var tokens = searchTokens();
         var supFilter = Presets.support.on ? Presets.support.filter : "all";
         var searching = tokens.length > 0;
         var filtering = searching || supFilter !== "all";
         listEl.classList.toggle("is-searching", filtering);
+        listEl.classList.toggle("is-all", Presets.chip === "__all");
 
-        var items = listEl.querySelectorAll(".preset-item");
-        var shown = 0, i;
+        var items = listEl.querySelectorAll(".pz-row");
+        var shown = 0, okAll = 0, counts = {}, i, t;
         for (i = 0; i < items.length; i++) {
           var hay = items[i].getAttribute("data-search") || "";
           var ok = true;
-          for (var t = 0; t < tokens.length; t++) { if (hay.indexOf(tokens[t]) === -1) { ok = false; break; } }
+          for (t = 0; t < tokens.length; t++) { if (hay.indexOf(tokens[t]) === -1) { ok = false; break; } }
           if (ok && supFilter !== "all" && items[i].getAttribute("data-support") !== supFilter) { ok = false; }
-          items[i].classList.toggle("is-filtered", !ok);
-          if (ok) { shown++; }
+          var g = items[i].getAttribute("data-folder") || "", gk = g === "" ? "__loose" : g;
+          if (ok) { okAll++; counts[gk] = (counts[gk] || 0) + 1; }
+          var vis = ok && chipMatch(items[i]);
+          items[i].classList.toggle("is-filtered", !vis);
+          if (vis) { shown++; }
         }
 
-        var visibleFolders = 0;
-        var folders = listEl.querySelectorAll(".preset-folder");
-        for (i = 0; i < folders.length; i++) {
-          var rows = folders[i].querySelectorAll(".preset-item");
-          var vis = folders[i].querySelectorAll(".preset-item:not(.is-filtered)").length;
-          folders[i].classList.toggle("is-filtered", filtering && vis === 0);
-          folders[i].classList.remove("is-search-collapsed");
-          if (!filtering || vis) { visibleFolders++; }
-          var cnt = folders[i].querySelector(".preset-folder-count");
-          if (cnt) { cnt.textContent = "(" + (filtering ? vis + "/" + rows.length : rows.length) + ")"; }
+        var chips = chipsTrack.querySelectorAll(".pz-chip");
+        for (i = 0; i < chips.length; i++) {
+          var k = chips[i].getAttribute("data-chip");
+          var n = filtering ? (k === "__all" ? okAll : (counts[k] || 0)) : parseInt(chips[i].getAttribute("data-total"), 10);
+          chips[i].querySelector("b").textContent = String(n);
+          chips[i].classList.toggle("is-empty", filtering && n === 0);
         }
-
-        var looseVisible = listEl.querySelectorAll(".preset-list--loose .preset-item:not(.is-filtered)").length;
-        var catHead = listEl.querySelector('.preset-group-heading[data-group="cat"]');
-        var looseHead = listEl.querySelector('.preset-group-heading[data-group="loose"]');
-        var looseList = listEl.querySelector(".preset-list--loose");
-        var looseNote = listEl.querySelector(".preset-group-empty");
-        if (catHead) { catHead.classList.toggle("is-filtered", filtering && visibleFolders === 0); }
-        if (looseHead) { looseHead.classList.toggle("is-filtered", filtering && looseVisible === 0); }
-        if (looseList) { looseList.classList.toggle("is-filtered", filtering && looseVisible === 0); }
-        if (looseNote) { looseNote.classList.toggle("is-filtered", filtering); }
+        placePill();
 
         var noMatch = listEl.querySelector(".preset-no-match");
         if (noMatch) {
-          noMatch.hidden = !(filtering && shown === 0);
-          if (filtering && shown === 0) {
-            noMatch.textContent = searching ? "No presets match \u201c" + Presets.query.trim() + "\u201d." : "No presets in this group.";
+          var none = items.length > 0 && shown === 0;
+          noMatch.hidden = !none;
+          if (none) {
+            noMatch.textContent = searching ? "No presets match \u201c" + Presets.query.trim() + "\u201d." : (filtering ? "No presets in this group." : "This folder has no presets yet.");
           }
         }
-        if (items.length) { countEl.textContent = filtering ? "(" + shown + " of " + items.length + ")" : "(" + items.length + ")"; }
+      }
+
+      // The accent pill under the chips: moves with transform only, width and height are set to the chip's own size.
+      var pillReady = false;
+      function placePill() {
+        var on = chipsTrack.querySelector(".pz-chip.is-on");
+        if (!on || chipsWrap.hidden || !on.offsetWidth) { pill.style.opacity = "0"; return; }
+        pill.style.width = on.offsetWidth + "px";
+        pill.style.height = on.offsetHeight + "px";
+        pill.style.transform = "translateX(" + on.offsetLeft + "px)";
+        pill.style.opacity = "1";
+        if (!pillReady) { pillReady = true; requestAnimationFrame(function () { requestAnimationFrame(function () { pill.classList.add("is-ready"); }); }); }
+      }
+
+      function syncChips(scrollIn) {
+        var chips = chipsTrack.querySelectorAll(".pz-chip"), i, on = null;
+        for (i = 0; i < chips.length; i++) {
+          var isOn = chips[i].getAttribute("data-chip") === Presets.chip;
+          chips[i].classList.toggle("is-on", isOn);
+          chips[i].setAttribute("aria-selected", isOn ? "true" : "false");
+          if (isOn) { on = chips[i]; }
+        }
+        placePill();
+        if (scrollIn && on && chipsWrap.clientWidth) {
+          var l = on.offsetLeft, r = l + on.offsetWidth, sl = chipsWrap.scrollLeft, w = chipsWrap.clientWidth;
+          if (l < sl) { chipsWrap.scrollLeft = Math.max(0, l - 8); }
+          else if (r > sl + w - 24) { chipsWrap.scrollLeft = r - w + 24; }
+        }
+      }
+
+      // Rows of the chosen folder rise in one after the other (first 8 only; transform + opacity).
+      var stTimer = 0;
+      function staggerRows() {
+        if (motionOff()) { return; }
+        clearTimeout(stTimer);
+        Array.prototype.forEach.call(listEl.querySelectorAll(".pz-row.is-in"), function (r) { r.classList.remove("is-in"); r.style.animationDelay = ""; });
+        var vis = listEl.querySelectorAll(".pz-row:not(.is-filtered)"), n = Math.min(vis.length, 8), i, got = [];
+        if (!n) { return; }
+        void listEl.offsetWidth;
+        for (i = 0; i < n; i++) { vis[i].style.animationDelay = (i * 60) + "ms"; vis[i].classList.add("is-in"); got.push(vis[i]); }
+        stTimer = setTimeout(function () { got.forEach(function (r) { r.classList.remove("is-in"); r.style.animationDelay = ""; }); }, n * 60 + 600);
       }
 
       // After the list shrinks the browser clamps the scroll offset, which can leave the search box and the
@@ -6560,14 +6618,22 @@
         });
       }
 
+      function setFolderCount() {
+        var n = lastPresets ? lastPresets.categorized.length : 0;
+        fcountEl.textContent = (self.folder() && n) ? n + (n === 1 ? " folder" : " folders") : "";
+      }
+
       function syncToolbar() {
         var f = self.folder();
-        pathEl.textContent = f || "No folder selected yet.";
-        pathEl.title = f;
+        var base = f ? String(f).replace(/[\\\/]+$/, "").split(/[\\\/]/).pop() : "";
+        fnameEl.textContent = f ? (base || f) : "Select a preset folder";
+        pathEl.title = f ? f + " (click to change)" : "Choose the folder that contains your .ffx presets";
+        pathEl.classList.toggle("is-empty", !f);
         refreshBtn.disabled = !f;
         saveBtn.disabled = !f;
         importBtn.disabled = !f;
         supportBtn.disabled = !f;
+        setFolderCount();
       }
 
       var lastPresets = null;   // { uncategorized, categorized } cached so toggling a favorite can re-render instantly, without re-hitting the host
@@ -6575,6 +6641,10 @@
       function showMessage(text) {
         countEl.textContent = "";
         lastPresets = null;
+        chipsWrap.hidden = true;
+        Presets.sel = "";
+        paintBar();
+        setFolderCount();
         listEl.classList.remove("is-loading");
         listEl.innerHTML = '<div class="empty">' + escapeHtml(text) + "</div>";
       }
@@ -6591,48 +6661,36 @@
           .map(function (x) { return x.p; });
       }
 
-      function presetItemHtml(p, folderName) {
+      // ----- Preset rows (one flat list) -----
+      function rowHtml(p, groupName) {
         var folder = self.folder();
         var fav = presetFavStore.isFav(folder, p.file);
         var last = presetLastStore.is(folder, p.file);
         var sup = supportResult(p.file);
-        return '<div class="preset-item' + (fav ? " is-favorite" : "") + (last ? " is-last-used" : "") + '" draggable="true" data-file="' + escapeHtml(p.file) + '" data-support="' + (sup ? sup.state : "") + '" data-search="' + escapeHtml((p.name + " " + p.file + " " + (folderName || "")).toLowerCase()) + '">' +
-          (fav ? '<span class="preset-item-fav-badge" title="Favorite">' + ICON_STAR_SVG + "</span>" : "") +
-          supportIconHtml(sup) +
-          '<span class="preset-name" title="' + escapeHtml(p.file) + '">' + escapeHtml(p.name) + "</span>" +
-          (last ? '<span class="preset-last-badge">Last used</span>' : "") +
+        var isSel = Presets.sel === p.file;
+        return '<div class="pz-row' + (fav ? " is-favorite" : "") + (last ? " is-last-used" : "") + (isSel ? " is-selected" : "") + '" role="option" tabindex="0" aria-selected="' + isSel + '" draggable="true" data-file="' + escapeHtml(p.file) + '" data-folder="' + escapeHtml(groupName || "") + '" data-support="' + (sup ? sup.state : "") + '" data-search="' + escapeHtml((p.name + " " + p.file + " " + (groupName || "")).toLowerCase()) + '">' +
+          '<span class="pz-ic">' + PZ_SPARK_SVG + "</span>" +
+          '<span class="pz-nm" title="' + escapeHtml(p.file) + '">' + escapeHtml(p.name) + "</span>" +
+          '<span class="pz-meta">' + supportIconHtml(sup) +
+            (fav ? '<span class="pz-fav" title="Favorite">' + ICON_STAR_SVG + "</span>" : "") +
+            (last ? '<span class="pz-last">Last used</span>' : "") +
+            '<span class="pz-tg">' + escapeHtml(groupName || "") + "</span></span>" +
           '<div class="preset-actions">' +
             '<div class="preset-tray" role="group" aria-label="Actions for ' + escapeHtml(p.name) + '">' +
               '<button class="icon-btn preset-fav-btn' + (fav ? " is-on" : "") + '" type="button" data-action="fav" aria-pressed="' + fav + '" title="' + (fav ? "Remove from favorites" : "Favorite (moves to top)") + '" aria-label="' + (fav ? "Unfavorite " : "Favorite ") + escapeHtml(p.name) + '">' + ICON_STAR_SVG + "</button>" +
               '<button class="icon-btn" type="button" data-action="reveal" title="' + REVEAL_LABEL + '" aria-label="' + REVEAL_LABEL + ': ' + escapeHtml(p.name) + '">' + ICON_FOLDER_SVG + "</button>" +
               '<button class="icon-btn preset-del" type="button" data-action="delete" title="Delete preset" aria-label="Delete ' + escapeHtml(p.name) + '">' + ICON_DELETE_SVG + "</button>" +
-              '<button class="preset-apply" type="button" data-action="apply" aria-label="Apply ' + escapeHtml(p.name) + '">Apply</button>' +
             "</div>" +
             '<button class="icon-btn preset-more" type="button" data-action="more" aria-expanded="false" aria-haspopup="true" title="Actions" aria-label="Actions for ' + escapeHtml(p.name) + '">' + ICON_MORE_SVG + "</button>" +
           "</div>" +
         "</div>";
       }
 
-      function folderCardHtml(group) {
-        var folder = self.folder();
-        // Defaults to collapsed the first time a folder name is seen this tab-open; sticky after that.
-        var isOpen = openFolders.hasOwnProperty(group.folderName) ? openFolders[group.folderName] : false;
-        var hasLast = group.files.some(function (p) { return presetLastStore.is(folder, p.file); });
-        return '<div class="preset-folder' + (isOpen ? " is-open" : "") + '" data-folder-name="' + escapeHtml(group.folderName) + '">' +
-          '<div class="saber-wrap saber-wrap--folder is-active">' +
-            '<button type="button" class="preset-folder-header" data-action="toggle-folder" aria-expanded="' + isOpen + '">' +
-              '<span class="preset-folder-icon">' + ICON_FOLDER_SVG + "</span>" +
-              '<span class="preset-folder-name" title="' + escapeHtml(group.folderName) + '">' + escapeHtml(group.folderName) + "</span>" +
-              (hasLast ? '<span class="preset-folder-lastdot" title="Contains the last used preset"></span>' : "") +
-              '<span class="preset-folder-count">(' + group.files.length + ")</span>" +
-              '<span class="preset-folder-chevron">' + ICON_CHEVRON_SVG + "</span>" +
-            "</button>" +
-          "</div>" +
-          '<div class="preset-folder-body">' +
-            '<div class="preset-list">' + orderedPresets(group.files, folder).map(function (p) { return presetItemHtml(p, group.folderName); }).join("") + "</div>" +
-          "</div>" +
-        "</div>";
+      function chipHtml(key, label, n) {
+        return '<button type="button" class="pz-chip" role="tab" data-chip="' + escapeHtml(key) + '" data-total="' + n + '" aria-selected="false"><span class="pz-cn">' + escapeHtml(label) + "</span><b>" + n + "</b></button>";
       }
+
+      var firstPaint = true;   // the first list of this tab-open gets the row entrance; later rebuilds (favorite, import) do not
 
       function showList(presets) {
         var categorized = (presets && presets.categorized) || [];
@@ -6646,24 +6704,40 @@
         Presets.cache = { folder: self.folder(), sig: JSON.stringify({ c: categorized, u: uncategorized }), presets: { categorized: categorized, uncategorized: uncategorized } };
         countEl.textContent = "(" + total + ")";
         var folder = self.folder();
-        var html = "";
-        if (categorized.length) {
-          html += '<div class="preset-group-heading" data-group="cat">Categorized Presets</div>' + categorized.map(folderCardHtml).join("");
-        }
-        html += '<div class="preset-group-heading" data-group="loose">Ungrouped Presets</div>';
-        html += uncategorized.length
-          ? '<div class="preset-list preset-list--loose">' + orderedPresets(uncategorized, folder).map(function (p) { return presetItemHtml(p, ""); }).join("") + "</div>"
-          : '<p class="field-note preset-group-empty">No loose presets directly in the preset folder.</p>';
+
+        // One list: folders first (scan order), then the loose presets; favorites float to the top of the whole list.
+        var flat = [], i;
+        categorized.forEach(function (g) { g.files.forEach(function (p) { flat.push({ p: p, g: g.folderName }); }); });
+        uncategorized.forEach(function (p) { flat.push({ p: p, g: "" }); });
+        flat = flat.map(function (x, idx) { x.i = idx; return x; }).sort(function (a, b) {
+          var fa = presetFavStore.isFav(folder, a.p.file) ? 1 : 0, fb = presetFavStore.isFav(folder, b.p.file) ? 1 : 0;
+          return fa !== fb ? (fb - fa) : (a.i - b.i);
+        });
+        var html = flat.map(function (x) { return rowHtml(x.p, x.g); }).join("");
         html += '<div class="empty preset-no-match" hidden></div>';
         var wasLoading = listEl.classList.contains("is-loading");
         listEl.classList.remove("is-loading");
         listEl.innerHTML = html;
-        applyFilter();   // re-applies the current search (if any) to the freshly built rows
+
+        // Chips: All, each folder, Ungrouped (only when there are folders as well). Hidden when there are no folders.
+        var chipsHtml = chipHtml("__all", "All", total);
+        categorized.forEach(function (g) { chipsHtml += chipHtml(g.folderName, g.folderName, g.files.length); });
+        if (categorized.length && uncategorized.length) { chipsHtml += chipHtml("__loose", "Ungrouped", uncategorized.length); }
+        Array.prototype.forEach.call(chipsTrack.querySelectorAll(".pz-chip"), function (c) { c.parentNode.removeChild(c); });
+        chipsTrack.insertAdjacentHTML("beforeend", chipsHtml);
+        var keys = Array.prototype.map.call(chipsTrack.querySelectorAll(".pz-chip"), function (c) { return c.getAttribute("data-chip"); });
+        if (keys.indexOf(Presets.chip) === -1) { Presets.chip = "__all"; }
+        chipsWrap.hidden = !categorized.length;
+        if (!categorized.length) { Presets.chip = "__all"; }
+
+        if (Presets.sel && !findRow(Presets.sel)) { Presets.sel = ""; }
+        setFolderCount();
+        syncChips(true);
+        applyFilter();   // re-applies the current search / support filter / chip to the freshly built rows
+        paintBar();
         if (Presets.support.on) { scheduleSupport(); } else { supBar.hidden = true; supportBtn.setAttribute("aria-pressed", "false"); }
         applyScrollRestore();   // only does anything while a tab-switch scroll restore is still pending
-        // First scan of the session: the rows arrive after the tab entrance already ran, so give them
-        // the same card entrance the other tabs get (after the saved scroll offset has been applied).
-        if (wasLoading && !motionOff()) { staggerWithin(listEl, false); }
+        if (firstPaint || wasLoading) { firstPaint = false; staggerRows(); }
       }
 
       // Cold open (nothing cached yet): placeholder rows instead of an empty box while the folder is scanned.
@@ -6674,30 +6748,99 @@
         listEl.innerHTML = rows;
       }
 
-      // Moves the "Last used" pill/tint (and the folder-header dot) to `row` without re-rendering the list.
-      function markLastUsedInDom(row) {
-        Array.prototype.forEach.call(listEl.querySelectorAll(".preset-item.is-last-used"), function (el) {
-          el.classList.remove("is-last-used");
-          var old = el.querySelector(".preset-last-badge");
-          if (old) { old.parentNode.removeChild(old); }
+      function findRow(file) {
+        var rows = listEl.querySelectorAll(".pz-row"), i;
+        for (i = 0; i < rows.length; i++) { if (rows[i].getAttribute("data-file") === file) { return rows[i]; } }
+        return null;
+      }
+
+      // ----- Selection + the floating Apply bar -----
+      // Picking a row shows the bar (name, target layers, Apply). Apply runs PRE_apply for that row, like the old per-row button.
+      // The "To N layers" line is read from After Effects ONCE per pick and once when the pointer enters the panel (no timer).
+      var CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+      var barDock = document.createElement("div");
+      barDock.className = "pz-bardock";
+      barDock.innerHTML = '<div class="pz-bar" id="preset-bar" aria-hidden="true">' +
+        '<div class="pz-bi"><b id="preset-bar-name"></b><span id="preset-bar-sub"></span></div>' +
+        '<button type="button" class="pz-apply" id="preset-apply" tabindex="-1" aria-label="Apply preset"><i class="pz-ring"></i><span class="pz-l1">Apply</span><span class="pz-l2">' + CHECK_SVG + " Applied</span></button>" +
+        "</div>";
+      var barEl = barDock.firstChild;
+      var barName = barDock.querySelector("#preset-bar-name");
+      var barSub = barDock.querySelector("#preset-bar-sub");
+      var applyBtn = barDock.querySelector("#preset-apply");
+      var layerInfo = { count: -1, name: "", t: 0, busy: false };
+      var doneTimer = 0;
+
+      function layerText() {
+        if (layerInfo.count === 0) { return "Select a layer in After Effects"; }
+        if (layerInfo.count === 1) { return "To 1 layer: " + layerInfo.name; }
+        if (layerInfo.count > 1) { return "To " + layerInfo.count + " layers"; }
+        return "To the selected layers";
+      }
+
+      function paintBar() {
+        var has = !!Presets.sel;
+        var row = has ? findRow(Presets.sel) : null;
+        if (has) {
+          var nm = row ? row.querySelector(".pz-nm") : null;
+          barName.textContent = nm ? nm.textContent : String(Presets.sel).replace(/^.*[\\\/]/, "").replace(/\.ffx$/i, "");
+          barSub.textContent = layerText();
+        }
+        barEl.classList.toggle("is-open", has);
+        barEl.setAttribute("aria-hidden", has ? "false" : "true");
+        applyBtn.tabIndex = has ? 0 : -1;
+        wrap.classList.toggle("has-sel", has);
+        hintEl.hidden = has;
+        if (fabDock) { fabDock.classList.toggle("is-lifted", has); }
+      }
+
+      function refreshLayerInfo(force) {
+        if (!Presets.sel || layerInfo.busy) { return; }
+        if (!force && Date.now() - layerInfo.t < 400) { return; }
+        layerInfo.busy = true;
+        Bridge.call("PRE_selInfo", []).then(function (res) {
+          layerInfo.busy = false;
+          layerInfo.t = Date.now();
+          if (res && res.ok && res.data) { layerInfo.count = res.data.count; layerInfo.name = res.data.name || ""; }
+          else { layerInfo.count = -1; }
+          paintBar();
         });
-        Array.prototype.forEach.call(listEl.querySelectorAll(".preset-folder-lastdot"), function (el) {
-          el.parentNode.removeChild(el);
+      }
+
+      function setSel(file) {
+        Presets.sel = file || "";
+        var rows = listEl.querySelectorAll(".pz-row"), i;
+        for (i = 0; i < rows.length; i++) {
+          var on = !!file && rows[i].getAttribute("data-file") === file;
+          rows[i].classList.toggle("is-selected", on);
+          rows[i].setAttribute("aria-selected", on ? "true" : "false");
+        }
+        if (file) { layerInfo.count = -1; paintBar(); refreshLayerInfo(true); } else { paintBar(); }
+      }
+
+      function flashApplied() {
+        applyBtn.classList.remove("is-ring", "is-done");
+        void applyBtn.offsetWidth;
+        applyBtn.classList.add("is-ring", "is-done");
+        clearTimeout(doneTimer);
+        doneTimer = setTimeout(function () { applyBtn.classList.remove("is-ring", "is-done"); }, 1700);
+      }
+
+      // Moves the "Last used" pill/tint to `row` without re-rendering the list.
+      function markLastUsedInDom(row) {
+        Array.prototype.forEach.call(listEl.querySelectorAll(".pz-row.is-last-used"), function (el) {
+          el.classList.remove("is-last-used");
+          var old = el.querySelector(".pz-last");
+          if (old) { old.parentNode.removeChild(old); }
         });
         if (!row) { return; }
         row.classList.add("is-last-used");
+        var meta = row.querySelector(".pz-meta");
+        if (!meta) { return; }
         var badge = document.createElement("span");
-        badge.className = "preset-last-badge";
+        badge.className = "pz-last";
         badge.textContent = "Last used";
-        row.insertBefore(badge, row.querySelector(".preset-actions"));
-        var card = row.closest(".preset-folder");
-        var head = card ? card.querySelector(".preset-folder-header") : null;
-        if (head) {
-          var dot = document.createElement("span");
-          dot.className = "preset-folder-lastdot";
-          dot.title = "Contains the last used preset";
-          head.insertBefore(dot, head.querySelector(".preset-folder-count"));
-        }
+        meta.insertBefore(badge, meta.querySelector(".pz-tg"));
       }
 
       function toggleFavorite(file) {
@@ -6770,7 +6913,7 @@
       // The row actions live behind one "more" button; only one row's tray is open at a time.
       function closeActions() {
         disarmAll();
-        Array.prototype.forEach.call(listEl.querySelectorAll(".preset-item.is-actions-open"), function (r) {
+        Array.prototype.forEach.call(listEl.querySelectorAll(".pz-row.is-actions-open"), function (r) {
           r.classList.remove("is-actions-open");
           var t = r.querySelector(".preset-more");
           if (t) { t.setAttribute("aria-expanded", "false"); }
@@ -6778,17 +6921,31 @@
       }
       function onDocDown(e) {
         if (!live()) { document.removeEventListener("pointerdown", onDocDown, true); return; }
-        if (!listEl.querySelector(".preset-item.is-actions-open")) { return; }
+        if (!listEl.querySelector(".pz-row.is-actions-open")) { return; }
         if (e.target.closest && e.target.closest(".preset-actions")) { return; }
         closeActions();
       }
       document.addEventListener("pointerdown", onDocDown, true);
       listEl.addEventListener("keydown", function (e) {
-        if (e.key !== "Escape" || !listEl.querySelector(".preset-item.is-actions-open")) { return; }
-        var openRow = listEl.querySelector(".preset-item.is-actions-open"), toggle = openRow.querySelector(".preset-more");
-        e.stopPropagation();
-        closeActions();
-        if (toggle) { toggle.focus(); }
+        if (e.key === "Escape") {
+          var openRow = listEl.querySelector(".pz-row.is-actions-open");
+          if (openRow) {
+            var toggle = openRow.querySelector(".preset-more");
+            e.stopPropagation();
+            closeActions();
+            if (toggle) { toggle.focus(); }
+          } else if (Presets.sel) {
+            e.stopPropagation();
+            setSel("");
+          }
+          return;
+        }
+        // Enter / Space on a focused row picks it (same as a click).
+        if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("pz-row")) {
+          e.preventDefault();
+          var f = e.target.getAttribute("data-file");
+          setSel(Presets.sel === f ? "" : f);
+        }
       });
 
       selectBtn.addEventListener("click", function () {
@@ -6834,6 +6991,10 @@
         var m = $("main"), host = wrap.parentNode;
         if (!m || !host) { return; }
         host.appendChild(fabDock);
+        host.appendChild(barDock);
+        paintBar();
+        syncChips(true);   // now attached: place the pill and bring the chosen chip into view
+        if (Presets.sel) { refreshLayerInfo(true); }   // tab opened with a preset still picked: read the layers once
         m.addEventListener("scroll", onFabScroll, { passive: true });
         updateFab();
       }, 0);
@@ -6887,30 +7048,19 @@
 
       listEl.addEventListener("click", function (e) {
         var btn = e.target.closest ? e.target.closest("[data-action]") : null;
-        if (!btn || btn.classList.contains("is-loading")) { return; }
-
-        if (btn.getAttribute("data-action") === "toggle-folder") {
-          var card = btn.closest(".preset-folder");
-          if (!card) { return; }
-          if (listEl.classList.contains("is-searching")) {
-            // While searching every folder with hits is shown open; the header just folds it for now
-            // and the remembered open/closed state (openFolders) is left alone.
-            card.classList.toggle("is-search-collapsed");
-            return;
+        if (!btn) {
+          // A click on the row itself picks it (click again = drop the pick); the action tray is not part of that.
+          var plain = e.target.closest ? e.target.closest(".pz-row") : null;
+          if (plain && !(e.target.closest && e.target.closest(".preset-actions"))) {
+            closeActions();
+            var pf = plain.getAttribute("data-file");
+            setSel(Presets.sel === pf ? "" : pf);
           }
-          var name = card.getAttribute("data-folder-name");
-          var nowOpen = !card.classList.contains("is-open");
-          // The enclosing collapsible card (.ta-group-body) may still have a pinned pixel max-height
-          // from its open animation; release it so an expanding folder is never clipped.
-          var grpBody = card.closest(".ta-group-body");
-          if (grpBody) { grpBody.style.maxHeight = "none"; }
-          card.classList.toggle("is-open", nowOpen);
-          btn.setAttribute("aria-expanded", String(nowOpen));
-          openFolders[name] = nowOpen;
           return;
         }
+        if (btn.classList.contains("is-loading")) { return; }
 
-        var row = btn.closest(".preset-item");
+        var row = btn.closest(".pz-row");
         var file = row ? row.getAttribute("data-file") : "";
         var folder = self.folder();
         if (!file || !folder) { return; }
@@ -6927,21 +7077,7 @@
           };
           if (!Node || !Node.revealPreset(folder, file, revealViaAE)) { revealViaAE(); }
         } else if (btn.getAttribute("data-action") === "fav") {
-          toggleFavorite(file);   // re-renders the list; favorites sort to the top of their folder / group
-        } else if (btn.getAttribute("data-action") === "apply") {
-          disarmAll();
-          busyResult(btn, Bridge.call("PRE_apply", [folder, file]), function (res) {
-            if (res.ok) {
-              presetLastStore.set(folder, file);
-              markWorks(folder, file);   // applied without an error: a red support mark was wrong
-              markLastUsedInDom(row);   // DOM-only update so the Apply button's success flash isn't wiped by a re-render
-            }
-            var tooNew = !res.ok && /newer version of After Effects/i.test(String(res.message || ""));
-            if (tooNew) { markTooNew(folder, file); }   // the green check only knows about effects, not the file's version: learn it from AE's answer
-            toast(tooNew ? "This preset was saved in a newer After Effects than yours, so it can't be applied here. It is now marked as not supported."
-              : (res.message || (res.ok ? "Applied." : "Something went wrong.")), !res.ok);
-            setTimeout(closeActions, 600);   // let the Apply button's pass/fail flash finish first
-          });
+          toggleFavorite(file);   // re-renders the list; favorites sort to the top
         } else if (btn.getAttribute("data-action") === "delete") {
           if (!btn.classList.contains("is-confirm")) { arm(btn); return; }
           disarmAll();
@@ -6952,11 +7088,71 @@
         }
       });
 
+      // ----- Apply (floating bar) -----
+      applyBtn.addEventListener("click", function () {
+        var folder = self.folder(), file = Presets.sel;
+        if (!folder || !file || applyBtn.classList.contains("is-busy")) { return; }
+        disarmAll();
+        closeActions();
+        applyBtn.classList.add("is-busy");
+        Bridge.call("PRE_apply", [folder, file]).then(function (res) {
+          applyBtn.classList.remove("is-busy");
+          if (res.ok) {
+            presetLastStore.set(folder, file);
+            markWorks(folder, file);   // applied without an error: a red support mark was wrong
+            markLastUsedInDom(findRow(file));   // DOM-only update so the Apply feedback isn't wiped by a re-render
+            flashApplied();
+          }
+          var tooNew = !res.ok && /newer version of After Effects/i.test(String(res.message || ""));
+          if (tooNew) { markTooNew(folder, file); }   // the green check only knows about effects, not the file's version: learn it from AE's answer
+          toast(tooNew ? "This preset was saved in a newer After Effects than yours, so it can't be applied here. It is now marked as not supported."
+            : (res.message || (res.ok ? "Applied." : "Something went wrong.")), !res.ok);
+          refreshLayerInfo(true);
+        });
+      });
+      // One host read when the pointer comes back to the panel (the layer selection may have changed meanwhile). No timer.
+      wrap.addEventListener("pointerenter", function () { refreshLayerInfo(false); });
+
+      // ----- Folder chips -----
+      chipsTrack.addEventListener("click", function (e) {
+        var c = e.target.closest ? e.target.closest(".pz-chip") : null;
+        if (!c) { return; }
+        var k = c.getAttribute("data-chip");
+        if (k === Presets.chip) { return; }
+        Presets.chip = k;
+        closeActions();
+        syncChips(true);
+        applyFilter();
+        staggerRows();
+      });
+      if (window.ResizeObserver) {
+        var chipRO = new ResizeObserver(function () { if (!live()) { chipRO.disconnect(); return; } placePill(); });
+        chipRO.observe(chipsWrap);
+      }
+
+      // ----- More menu (click to open; closes on pick, outside click, Esc) -----
+      function closeMenu() { menuWrap.classList.remove("is-open"); menuBtn.setAttribute("aria-expanded", "false"); }
+      menuBtn.addEventListener("click", function () {
+        var open = !menuWrap.classList.contains("is-open");
+        menuWrap.classList.toggle("is-open", open);
+        menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      wrap.querySelector("#preset-menu").addEventListener("click", function (e) {
+        if (e.target.closest && e.target.closest("button")) { setTimeout(closeMenu, 0); }
+      });
+      menuWrap.addEventListener("keydown", function (e) { if (e.key === "Escape" && menuWrap.classList.contains("is-open")) { e.stopPropagation(); closeMenu(); menuBtn.focus(); } });
+      function onMenuDown(e) {
+        if (!live()) { document.removeEventListener("pointerdown", onMenuDown, true); return; }
+        if (menuWrap.classList.contains("is-open") && !(e.target.closest && e.target.closest(".pz-mw"))) { closeMenu(); }
+      }
+      document.addEventListener("pointerdown", onMenuDown, true);
+      mSelectBtn.addEventListener("click", function () { selectBtn.click(); });
+
       // Long-press to favorite: mirrors listEl's own action-button click handler above,
       // but for a press-and-hold anywhere else on the card.
       listEl.addEventListener("pointerdown", function (e) {
         if (e.button !== undefined && e.button !== 0) { return; }   // left click / touch / pen only
-        var itemEl = e.target.closest ? e.target.closest(".preset-item") : null;
+        var itemEl = e.target.closest ? e.target.closest(".pz-row") : null;
         if (!itemEl || (e.target.closest && (e.target.closest("[data-action]") || e.target.closest(".preset-tray")))) { return; }
         lpClear();
         lpEl = itemEl; lpStartX = e.clientX; lpStartY = e.clientY; lpFired = false;
@@ -6987,10 +7183,10 @@
 
       // Drag a preset row onto the dynamic island = pin it there (island "Pin" view, js/mt-island-presets.js). Copy, the row stays in the list.
       listEl.addEventListener("dragstart", function (e) {
-        var itemEl = e.target && e.target.closest ? e.target.closest(".preset-item") : null;
+        var itemEl = e.target && e.target.closest ? e.target.closest(".pz-row") : null;
         if (!itemEl) { return; }
         lpClear(); closeActions();
-        var nm = itemEl.querySelector(".preset-name"), name = nm ? nm.textContent : itemEl.getAttribute("data-file");
+        var nm = itemEl.querySelector(".pz-nm"), name = nm ? nm.textContent : itemEl.getAttribute("data-file");
         try {
           e.dataTransfer.setData("text/mt-preset", JSON.stringify({ folder: self.folder(), file: itemEl.getAttribute("data-file"), name: name }));
           e.dataTransfer.setData("text/plain", name);
@@ -7109,15 +7305,15 @@
         supportBtn.setAttribute("aria-pressed", on ? "true" : "false");
         supportBtn.classList.toggle("is-active", on);
         listEl.classList.toggle("has-support", on);
-        var rows = listEl.querySelectorAll(".preset-item"), i, counts = { ok: 0, bad: 0, na: 0 };
+        var rows = listEl.querySelectorAll(".pz-row"), i, counts = { ok: 0, bad: 0, na: 0 };
         for (i = 0; i < rows.length; i++) {
           var r = supportResult(rows[i].getAttribute("data-file")), old = rows[i].querySelector(".preset-support");
           if (old) { old.parentNode.removeChild(old); }
           rows[i].setAttribute("data-support", r ? r.state : "");
           if (r) {
             counts[r.state]++;
-            var name = rows[i].querySelector(".preset-name");
-            if (name) { name.insertAdjacentHTML("beforebegin", supportIconHtml(r)); }
+            var meta = rows[i].querySelector(".pz-meta");
+            if (meta) { meta.insertAdjacentHTML("afterbegin", supportIconHtml(r)); }
           }
         }
         if (on) {
@@ -7339,24 +7535,31 @@
         return out;
       }
 
-      // What is under the pointer: a tray tile, a folder card in the list, or the Ungrouped part of the list.
+      // What is under the pointer: a tray tile, a folder chip, or a row (its own folder, or Ungrouped for loose rows).
       function targetFromEl(el) {
         if (!el || !el.closest) { return null; }
         var tile = el.closest(".pdrop-tile");
         if (tile && tray.contains(tile)) {
           return { kind: tile.getAttribute("data-target"), name: tile.getAttribute("data-name") || "", el: tile };
         }
+        var chip = el.closest(".pz-chip");
+        if (chip && chipsTrack.contains(chip)) {
+          var ck = chip.getAttribute("data-chip");
+          if (ck === "__all") { return null; }
+          return ck === "__loose" ? { kind: "root", name: "", el: chip } : { kind: "folder", name: ck, el: chip };
+        }
         if (!listEl.contains(el)) { return null; }
-        var card = el.closest(".preset-folder");
-        if (card) { return { kind: "folder", name: card.getAttribute("data-folder-name"), el: card }; }
-        var loose = el.closest(".preset-list--loose") || el.closest('.preset-group-heading[data-group="loose"]') || el.closest(".preset-group-empty");
-        if (loose) { return { kind: "root", name: "", el: loose }; }
+        var row = el.closest(".pz-row");
+        if (row) {
+          var g = row.getAttribute("data-folder") || "";
+          return g ? { kind: "folder", name: g, el: row } : { kind: "root", name: "", el: row };
+        }
         return null;
       }
 
       // After the copy: open the folders that received files, scroll to the first new row and flash the new rows.
       function revealAdded(files) {
-        var rows = listEl.querySelectorAll(".preset-item"), hits = [], i;
+        var rows = listEl.querySelectorAll(".pz-row"), hits = [], i;
         for (i = 0; i < rows.length; i++) {
           if (files.indexOf(rows[i].getAttribute("data-file")) !== -1) { hits.push(rows[i]); }
         }
@@ -7377,7 +7580,7 @@
         hideTray();
         Bridge.call("PRE_import", [folder, JSON.stringify(paths), sub || ""]).then(function (res) {
           if (res.ok && res.data && res.data.presets) {
-            ((res.data.folders) || []).forEach(function (n) { openFolders[n] = true; });
+            Presets.chip = "__all";          // the new rows may sit in any folder: show everything
             if (Presets.query) {          // a filter would hide the new rows
               Presets.query = ""; searchEl.value = ""; searchClearBtn.hidden = true;
             }

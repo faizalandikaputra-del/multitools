@@ -2930,3 +2930,10 @@ palette-chips-square (kotak warna Color Palette: ukuran normal persegi, saat kur
   - Uji (Chromium headless, halaman uji dengan CSS asli, 14 kotak): lebar panel 200, 260, 330, 380. Ukuran normal 30 px persegi. Hover tiap kotak satu per satu: lebar jadi 58 px, posisi semua kotak (left, top) tidak berubah, tepi kanan terjauh tidak melewati panel. Tangkapan layar dicek (kotak terakhir di baris, hex tampil).
   - Belum diuji di After Effects asli, dan belum diuji dengan strip Labels di halaman asli (hanya di halaman uji).
   - Files: css/mt-palette-ui.css, js/mt-palette-hover.js, html/index.html (?v=), README.txt. Versi tidak diubah.
+
+palette-chips-shift-fix (kotak sebelah tidak bergeser saat kotak warna melebar: kotak menumpuk)
+  - Laporan (lewat /caveman /frontend-design): kotak di sebelahnya harus bergeser memberi ruang untuk kotak yang melebar.
+  - Penyebab (terukur): di palette-chips-square js/mt-palette-hover.js memasang .cp-shift, tetapi MutationObserver (perubahan class) memanggil settle() yang langsung menghapus semua .cp-shift. Hasilnya kotak melebar menumpuk di atas tetangga (kotak 3: 115 sampai 173 px, kotak 4 tetap di 150 px). Uji lama tidak menangkapnya karena hanya memeriksa posisi layout, bukan posisi visual.
+  - Perbaikan js/mt-palette-hover.js (?v=2): settle() memilih kotak menu-terbuka, atau kotak :hover, atau kotak :focus, dan hanya menghapus bila tidak ada. Kelas hanya diubah bila statusnya berbeda (add/remove pada token yang sama tetap membuat catatan mutasi dan membuat observer berputar tanpa henti; ini sempat membekukan halaman uji).
+  - Uji (Chromium headless, halaman uji, 14 kotak, hover tiap kotak, lebar 200/260/330/380): tetangga di baris yang sama bergeser tepat selebar tambahan (kotak 3 melebar 115/58, kotak 4 pindah 150 ke 177, jarak 4 px tetap), 0 tumpang tindih, posisi layout tidak berubah, tepi kanan terjauh tidak melewati panel, .cp-shift 0 setelah kursor keluar.
+  - Belum diuji di After Effects asli. Versi tidak diubah.

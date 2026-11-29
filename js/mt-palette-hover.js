@@ -10,21 +10,24 @@
     }
     return null;
   }
+  /* Touch the class only when it changes: add/remove on an unchanged token still queues a mutation record, which would loop the observer. */
+  function mark(el, on) {
+    if (el.classList.contains("cp-shift") !== on) el.classList[on ? "add" : "remove"]("cp-shift");
+  }
   function clear(strip) {
     var k = strip.querySelectorAll(".cp-shift"), i;
-    for (i = 0; i < k.length; i++) k[i].classList.remove("cp-shift");
+    for (i = 0; i < k.length; i++) mark(k[i], false);
   }
   function apply(strip, chip) {
     var all = strip.querySelectorAll(SEL), top = chip.offsetTop, after = false, i;
     for (i = 0; i < all.length; i++) {
-      if (all[i] === chip) { after = true; all[i].classList.remove("cp-shift"); continue; }
-      if (after && all[i].offsetTop === top) all[i].classList.add("cp-shift");
-      else all[i].classList.remove("cp-shift");
+      if (all[i] === chip) { after = true; mark(all[i], false); continue; }
+      mark(all[i], after && all[i].offsetTop === top);
     }
   }
   function settle(strip) {
-    var open = strip.querySelector(".cp-chip.is-menu-open");
-    if (open) apply(strip, open); else clear(strip);
+    var on = strip.querySelector(".cp-chip.is-menu-open") || strip.querySelector(".cp-chip:hover") || strip.querySelector(".cp-chip:focus");
+    if (on) apply(strip, on); else clear(strip);
   }
   function enter(e) {
     var c = up(e.target, "cp-chip"), s = c && up(c, "cp-strip");

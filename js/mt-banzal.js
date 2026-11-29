@@ -52,6 +52,12 @@
     cep.addEventListener("com.multitool.banzal.state", function (ev) {
       var d = {}; try { d = JSON.parse((ev && ev.data) || "{}"); } catch (e) { }
       setOn(!!d.open); show(!!d.open);
+      if (!d.open) { window.__mtBanzalIn = false; }   // panel closed: the pointer cannot be over it any more
+    });
+    // cursorFix-J: pointer over the Banzal panel = no background calls to After Effects (read by window.__mtSettingsOpen in js/mt-settings-open.js)
+    cep.addEventListener("com.multitool.banzal.pointer", function (ev) {
+      var d = {}; try { d = JSON.parse((ev && ev.data) || "{}"); } catch (e) { }
+      window.__mtBanzalIn = d["in"] === true;
     });
   }
   // Theme color -> Banzal. Sent on every change (window event "mt-accent" from Settings.applyTheme in main.js) and when Banzal asks.

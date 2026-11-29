@@ -2987,3 +2987,15 @@ cursorFix-I (kursor berkedip saat panel Banzal terbuka: polling warna aksen ke A
   - Uji (node, DOM dan CEP tiruan): host tanpa warna = 4 panggilan lalu berhenti; warna datang lewat event = 1 panggilan saja; tidak ada interval yang memanggil evalScript. Belum diuji di After Effects asli.
   - Belum disentuh (bukan terbukti penyebab): polling playhead NeuCurve (neucurve/assets/index.js, tiap 1 detik, hanya jalan saat sinkron playhead aktif) hanya digate oleh jendela Pengaturan, belum oleh pointer di panel.
   - Files: banzal/js/mt-bridge.js, banzal/html/index.html (?v=2), README.txt. Versi tidak diubah.
+
+cursorFix-J (kursor masih berkedip selama switch "Show Banzal viewer" ON: polling Multi Tool tidak istirahat saat pointer di panel Banzal)
+  - Gejala (clue user): switch Banzal ON = kursor berkedip, OFF = aman. Terjadi juga setelah cursorFix-I (polling bzGetAccent dihapus).
+  - Penyebab (dari kode, belum diuji di After Effects): semua polling Multi Tool ke After Effects (QCE_autoRes, refresh Quick Comp Edit, Keyframe Timing, registerKeyEventsInterest tiap 5 detik,
+    playhead NeuCurve, FX) hanya istirahat bila pointer di dalam panel Multi Tool (__mtMoving) atau jendela Pengaturan terbuka (__mtSettingsOpen). Pointer di panel Banzal dianggap "di luar",
+    jadi semua polling tetap jalan dan tiap panggilan membuat After Effects mereset kursor di atas Banzal. Pola sama dengan settings-idle-calls.
+  - Perbaikan: gate __mtSettingsOpen (js/mt-settings-open.js, ?v=2) kini juga aktif selama pointer di panel Banzal. Dua rute: (1) detak localStorage "mtbus.banzalActive" tiap 1 detik selama pointer di Banzal
+    (awalan mtbus. tidak di-mirror ke disk), (2) event CEP com.multitool.banzal.pointer {in} dikirim sekali saat pointer masuk dan sekali saat keluar (js/mt-banzal.js ?v=4 memasang window.__mtBanzalIn;
+    dihapus saat Banzal ditutup). Detak mati sendiri setelah 3,5 detik bila Banzal crash. Panggilan dari aksi nyata (tombol, perubahan pengaturan) tidak memakai gate, jadi tetap jalan.
+  - Efek samping: titik/field Quick Comp Edit, Keyframe Timing, dan penanda lain tidak ter-update selama pointer di Banzal; ter-update lagi setelah pointer keluar (sama seperti saat pointer di panel Multi Tool).
+  - Uji (node, CEP dan localStorage tiruan): pointer masuk = gate aktif dan satu event; gerak berulang tidak mengirim event lagi; pointer keluar = gate mati dan detak dihapus; flag event juga mengaktifkan gate. Belum diuji di After Effects asli.
+  - Files: banzal/js/mt-bridge.js (banzal/html/index.html ?v=3), js/mt-settings-open.js, js/mt-banzal.js, html/index.html, html/settings.html, neucurve/index.html, neucurve/settings.html, README.txt. Versi tidak diubah.

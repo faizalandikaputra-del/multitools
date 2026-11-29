@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.250",
-    "changelog":  "- Update 1.8.250",
+    "latest_version":  "1.8.251",
+    "changelog":  "- Update 1.8.251",
     "files":  [
                   {
                       "path":  "banzal/css/style.css",
@@ -8,7 +8,7 @@
                   },
                   {
                       "path":  "banzal/html/index.html",
-                      "sha256":  "34a24c6ff81a37e447f8db9d4e0f8ac03e1c6321a082239870c16d3a528b7999"
+                      "sha256":  "7129f34f8a10baf365832e86cebb1c254e7d4f26215f0c1635dbc3392be0e8c6"
                   },
                   {
                       "path":  "banzal/js/app.js",
@@ -16,7 +16,7 @@
                   },
                   {
                       "path":  "banzal/js/mt-bridge.js",
-                      "sha256":  "ab9f6152031f9a0996ba1377dc8770643b73586ab6e755ef4b4ac3ead826c020"
+                      "sha256":  "0b368e9635aed823bb921d2dc6f0b158628bec004e6206a619e9664d34d7cb01"
                   },
                   {
                       "path":  "banzal/jsx/host.jsx",
@@ -296,11 +296,11 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "a0187d47b2700b85110f1bf9a7ad6e9d64a9ddc7861be278af71266910b24c1c"
+                      "sha256":  "3169973ccbdcb9cbf772a5cb15c2a15029bf403d040733c2dc6cdc8e1bef66a8"
                   },
                   {
                       "path":  "html/settings.html",
-                      "sha256":  "41edc305a662dc13012d738795db6054f90b35d4ee23858d9edef897582b1fe1"
+                      "sha256":  "baf9851968329bd051adacd4ef546b061c7cadc1f4c8a2fb1bf2c4f98bd9c365"
                   },
                   {
                       "path":  "js/ae2021-compat.js",
@@ -332,7 +332,7 @@
                   },
                   {
                       "path":  "js/mt-banzal.js",
-                      "sha256":  "38d810bddc9f3654f227a15a7be4a0c4d13c26edbfc778d3fc1fdb6019561362"
+                      "sha256":  "86d4bc668b35c0a6941a3d46cd33cfc02eba5910d61dc591df285dc1165e9eda"
                   },
                   {
                       "path":  "js/mt-bg-preview.js",
@@ -420,7 +420,7 @@
                   },
                   {
                       "path":  "js/mt-settings-open.js",
-                      "sha256":  "7d3c390e5622873bff2f37cbb567241847be3bf1813c63e102665e17c005137a"
+                      "sha256":  "9c97cd30e63b3c6afdd98e498bbf66211ae3c39e8f3ea96df03487894d25adeb"
                   },
                   {
                       "path":  "js/mt-settings-polish.js",
@@ -508,7 +508,7 @@
                   },
                   {
                       "path":  "neucurve/index.html",
-                      "sha256":  "2b539903830f588ef82d70e2020aadb0e73b366d5892dd308dd97b80101c97a5"
+                      "sha256":  "bd95c7a3eff656ab53dd8c34bf4eaf297a2381a45e6ed3daf83d2764f2f6d81e"
                   },
                   {
                       "path":  "neucurve/nc-apply-glow.css",
@@ -808,11 +808,11 @@
                   },
                   {
                       "path":  "neucurve/settings.html",
-                      "sha256":  "ff000c97f5233cc5d2a933f6a7d86f0e96f00f50ea6f5ab2d5599851ec665a05"
+                      "sha256":  "06992ef6a89e4ac88c2a5604f9db15efb3c1f27b5d12e977958650c1b1c5a1d3"
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "faf5199948413ff8eac866af12bf321631e121625313bb4649c5fcab54c8e8bc"
+                      "sha256":  "52245602731a3f914e9cea2c06436eabcefc4f84fe3c35ff2be96bdd00f549b8"
                   }
               ]
 }

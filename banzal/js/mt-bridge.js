@@ -84,8 +84,39 @@
   }
   fromHost();
   [1500, 4000, 9000].forEach(function (ms) { setTimeout(function () { if (!w.document.hidden) { fromHost(); } }, ms); });
+  // cursorFix-J: while the pointer is over THIS panel, Multi Tool must not talk to After Effects. Its polls (QCE_autoRes, Quick Comp Edit refresh,
+  // Keyframe Timing, key interest, NeuCurve playhead ...) are gated by "pointer inside the Multi Tool panel", which is false while the pointer is over
+  // Banzal, so they kept running and every host call made After Effects reset the cursor over Banzal (hand <-> arrow blink).
+  // Two routes, same idea as the Settings window gate (js/mt-settings-open.js): (1) heartbeat in localStorage "mtbus.banzalActive" every 1 s while the
+  // pointer is inside; (2) CEP event "com.multitool.banzal.pointer" {in:true|false} once on enter and once on leave (not repeated, since events reset the cursor too).
+  var KEY2 = "mtbus.banzalActive", me = String(Date.now()) + Math.random().toString(36).slice(2, 6), inside = false, beatT = 0;
+  function beat() {
+    try { localStorage.setItem(KEY2, String(Date.now())); localStorage.setItem(KEY2 + ".by", me); } catch (e) { }
+  }
+  function clearBeat() {
+    try { if (localStorage.getItem(KEY2 + ".by") === me) { localStorage.removeItem(KEY2); localStorage.removeItem(KEY2 + ".by"); } } catch (e) { }
+  }
+  function sendPtr(v) {
+    if (!hasEv) { return; }
+    try { cep.dispatchEvent({ type: "com.multitool.banzal.pointer", scope: "APPLICATION", appId: host, extensionId: extId, data: JSON.stringify({ "in": !!v }) }); } catch (e) { }
+  }
+  function setIn(v) {
+    if (v === inside) { return; }
+    inside = v;
+    if (v) { beat(); beatT = setInterval(function () { if (w.document.hidden) { setIn(false); } else { beat(); } }, 1000); }
+    else { clearInterval(beatT); beatT = 0; clearBeat(); }
+    sendPtr(v);
+  }
+  ["mousemove", "mousedown", "wheel", "keydown", "mouseenter"].forEach(function (t) {
+    w.document.addEventListener(t, function () { setIn(true); }, true);
+  });
+  w.document.addEventListener("mouseleave", function (e) { if (!e.buttons) { setIn(false); } });
+  w.document.addEventListener("mouseout", function (e) { if (!e.relatedTarget && !e.buttons) { setIn(false); } }, true);
+  w.addEventListener("mouseup", function (e) { if (e.clientX < 0 || e.clientY < 0 || e.clientX > w.innerWidth || e.clientY > w.innerHeight) { setIn(false); } }, true);
+  w.document.addEventListener("visibilitychange", function () { if (w.document.hidden) { setIn(false); } });
+  w.addEventListener("pagehide", function () { setIn(false); });
   tell(true);
   ask();
   setTimeout(ask, 1500);   // Multi Tool may still be starting
-  w.addEventListener("unload", function () { tell(false); });
+  w.addEventListener("unload", function () { setIn(false); tell(false); });
 })(window);

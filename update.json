@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.252",
-    "changelog":  "- Update 1.8.252",
+    "latest_version":  "1.8.253",
+    "changelog":  "- Update 1.8.253",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -276,7 +276,7 @@
                   },
                   {
                       "path":  "html/settings.html",
-                      "sha256":  "baf9851968329bd051adacd4ef546b061c7cadc1f4c8a2fb1bf2c4f98bd9c365"
+                      "sha256":  "91ce79e8a27930c277edfb047aaee945c3590d0f452c3ed1c67f91c8fa1369c0"
                   },
                   {
                       "path":  "js/ae2021-compat.js",
@@ -788,7 +788,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "983aa7137b0243203d218ed6ca226f391a7e1511976dc592504af1dcd6ca7842"
+                      "sha256":  "92e0139c5a27898715c6e2746dde32736b9dfa1d78ec4651d3bae5c3a447bf64"
                   }
               ]
 }

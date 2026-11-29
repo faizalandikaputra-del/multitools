@@ -354,12 +354,9 @@ CSS "Background editor" di css/style.css. Variabel --bg-zoom/--bg-pos-x/--bg-pos
 #bg-layer dan #bg-motion-layer (bukan :root) supaya drag tetap ringan. Berlaku untuk gambar dan GIF/video.
 Tanpa background yang dipilih, tombolnya hanya memunculkan pesan.
 
-
 [fixed9] Slider fix (Adjust background): fill-trail synced on JS value changes (hook in js/panel-refinements.js + explicit calls in Settings.applyOpacity/syncBgControls), assets cache-busted with ?v=8 in html/index.html.
 
-
 [fixed10] REMOVED: falling stars / shooting stars (js/falling-stars.js, js/global-bg.js, css/falling-stars.css + their canvases). ADDED: ambient circles now move to random positions (js/ambient-orbs.js) and blink slowly (css/ambient-orbs.css). Tune speed in MOVE_MIN_S / MOVE_MAX_S (js) and the orbBlink durations + opacity range in css. The Curve tab (neucurve/nc-particles.js) still has its own small falling-circle particles; delete the nc-particles.js script line in neucurve/index.html to remove them too.
-
 
 FIX: NEUCURVE BACKGROUND GRADIENT + LARGE GRAPH EDITOR THEME (fixed15)
 ----------------------------------------------------------------------
@@ -379,7 +376,6 @@ FIX: NEUCURVE BACKGROUND GRADIENT + LARGE GRAPH EDITOR THEME (fixed15)
      in standalone windows exactly as it does in the iframe, reads it on load, follows it live, and asks the panel
      for a fresh copy on open. Iframe behavior is unchanged.
    - html/index.html: main.js cache-bust bumped to ?v=10.
-
 
 LIVE AUTO APPLY (fixed16)
 -------------------------
@@ -401,7 +397,6 @@ NeuCurve Settings > Auto Apply (existing toggle) now behaves like a live link to
 Files: neucurve/nc-live.js + nc-live.css (new), assets/index.js (small patches: __ncLive hooks, ZL(), NC_liveRun
 bridge), jsx/host.jsx (end of file).
 
-
 TEXTFLEX (fixed: "textTotal is not defined")
 -----------------------------------------
 After Effects only defines textIndex / textTotal inside an Expression Selector's Amount, so an expression written
@@ -410,7 +405,6 @@ directly on an animator property (Position, Opacity, ...) errors out. TextFlex t
 In-Out, Markers, Overshoot/Ease), and each checked property just holds the value typed in the panel. Text > More
 Options > Anchor Point Alignment is set to [0,0] and Grouping follows Based On. Re-applying replaces the old animator.
 Files: jsx/host.jsx (TF_apply, _tfAmountExpr), js/main.js (TextFlex tab - UI unchanged).
-
 
 CURVE TAB: GRADIENT ONLY BEHIND THE GRAPH + COMPACT LIVE BADGE
 --------------------------------------------------------------
@@ -496,8 +490,6 @@ the sliders. Files: neucurve/nc-bg.js (buildPreview/layoutPreview), neucurve/nc-
 v12 - Rain is calmer: fall speed reduced ~37% (neucurve/nc-particles.js CONFIG.rain.speed 300-520 -> 190-330 px/s).
 Tweak that one line to taste.
 
-
-
 CURVE TAB: "FLOW" LOOK (neucurve/nc-flow.css + nc-flow.js)
 -----------------------------------------------------------
 The Curve (NeuCurve) tab now follows the Flow reference layout:
@@ -533,7 +525,6 @@ lightens the Graph Background image under the curve) + a radial-gradient halo be
 neucurve/nc-flow.css (end): glow under the selected preset tile, under the active model tab, the accent divider bar,
 the star and a light one on APPLY. Tune LAYERS/HALO_* in nc-glow.js; remove the "GLOW" block in nc-flow.css to drop the rest.
 
-
 v13 - SMOOTHER CURVE GLOW, NEUCURVE COLORS INDEPENDENT, SCALE UI
 -----------------------------------------------------------------
 1) Curve glow smoother (neucurve/nc-glow.js): the glow is now 22 thin stacked strokes whose opacities are computed
@@ -561,7 +552,6 @@ width 32px, #141414) that extends the model rail downward. The Flow layout remov
 area, so the strip ended up on top of the buttons. Fix: neucurve/nc-flow.css hides .sidebar-extension-bg
 (next to the "landscape" rule near the end of the layout section).
 
-
 CURVE TAB - EASE BUTTONS, INVERT, LANDSCAPE LAYOUT
 ---------------------------------------------------
 - Row under the value pill is now:  [Ease Out] [Ease] [Ease In]  APPLY  gear.  They apply NeuCurve's built-in
@@ -575,7 +565,6 @@ CURVE TAB - EASE BUTTONS, INVERT, LANDSCAPE LAYOUT
 - nc-flow.js remeasure(): re-fires the bundle's resize listener when the graph box changes size, otherwise the graph
   stayed at its old height and was cut off at the bottom.
 
-
 CURVE TAB - THINNER GLOW + PREVIEW BALL RANGE
 ---------------------------------------------
 - Glow is much lighter now. Curve: neucurve/nc-glow.js  GLOW_PEAK .50->.26, GLOW_SIGMA 11->4.5, GLOW_RADIUS 36->15,
@@ -586,12 +575,10 @@ CURVE TAB - THINNER GLOW + PREVIEW BALL RANGE
   touches the start of the line and at t=1 its right edge touches the end (assets/index.js, component with
   "preview-track-wrapper": calc(5px + (100% - 10px) * value); 5px = half of the 10px ball in nc-flow.css).
 
-
 CURVE TAB - EASE BUTTON ICONS
 -----------------------------
 Ease Out / Ease / Ease In buttons use the keyframe-shaped icons copied from the Flow reference (nc-flow.js: kf() helper +
 ICON.easeOut / ease / easeIn, 25x25 filled SVG paths; sized in nc-flow.css, "Ease Out / Ease / Ease In: keyframe icons").
-
 
 CURVE TAB: GRAPH MORPH ANIMATION (neucurve/nc-morph.js + nc-morph.css)
 -----------------------------------------------------------------------
@@ -621,7 +608,6 @@ The Settings popup (neucurve/assets/index.js, component with the "Settings | Gui
 (the header now only shows "Settings") and the "Visit Website" button above the version number is gone. The version
 label (v2.10.0) stays.
 
-
 v15 - CURVE TAB: LANDSCAPE MODE TABS (WHEEL + MORPH), RIGHT SIDE CUT OFF, FLICKER GUARDS
 -----------------------------------------------------------------------------------------
 1) Landscape: mouse wheel over the mode tabs did nothing and switching modes did not animate. Root cause: the compiled
@@ -638,7 +624,6 @@ v15 - CURVE TAB: LANDSCAPE MODE TABS (WHEEL + MORPH), RIGHT SIDE CUT OFF, FLICKE
    g.nc-glow (nc-glow / nc-morph rewrite those constantly); (c) remeasure() stops firing resize if the graph box keeps
    changing size (more than 6 times in 1 s), which would otherwise show as blinking. Cache-bust ?v=15 added to
    nc-flow / nc-morph in neucurve/index.html.
-
 
 [v17] NEUCURVE: RIGHT COLUMN, ICONS, GRADIENT MENU, HOVER POLISH
 -----------------------------------------------------------------
@@ -756,9 +741,7 @@ the pointer lights up in the theme colour, a press pulses the field, holding rep
 Shift = x10 (click, ArrowUp/ArrowDown, wheel), and the mouse wheel steps a FOCUSED field only. min / max / step are
 respected and "input" / "change" events fire as before. Opt out per field with data-native="true".
 
-
 v13 - Curve tab Particles: denser and smoother (neucurve/nc-particles.js). CONFIG.density 1/7000 -> 1/2600, max 70 -> 160, min 8 -> 22; fades use smoothstep easing, sideways sway is time-based (no jitter when speed varies), softer sprite edge, high-quality image smoothing, re-entry pause 1.8s -> 0.6s, frame dt clamp 50ms -> 34ms. Too busy? lower CONFIG.density (e.g. 1/3500) or CONFIG.max. Rain is unchanged.
-
 
 AUTO UPDATE ("Update Now")  -  v1.1.0
 -------------------------------------
@@ -805,7 +788,6 @@ own UI colour via --nc-ui-rgb). Any new page added to the extension must load th
 
 v1.1.3 note - Settings now always opens from the top: Settings.open() in js/main.js focused the "Done" button (bottom of the dialog) with a plain
 focus(), which scrolled the dialog down to it. It now uses focus({ preventScroll: true }) and resets the dialog's scrollTop to 0.
-
 
 INTERFACE STYLE: GLASS / MATERIAL YOU  (Settings > Style)
 ---------------------------------------------------------
@@ -898,7 +880,6 @@ In a light style with no background image/GIF/video, the idle clock, date and th
 use dark text on a frosted white chip (css/style.css) instead of the old fixed white, which disappeared on the light panel color.
 With a background media set, the clock keeps its white look. Dark style is unchanged.
 
-
 FIX: NEUCURVE GRAPH SQUASHED IN LANDSCAPE WHEN THE PRESET PANEL IS DRAGGED LEFT
 -------------------------------------------------------------------------------
 Dragging the vertical divider to the left makes the graph column narrow. A saved Graph Size (Settings > Graph Size, also the
@@ -950,7 +931,6 @@ connected to a single resolved address, so a dead one meant a timeout, and a lat
   package is still validated before anything is copied.)
 - The error text now says what was tried, e.g. "api: node: 140.82.x.x ETIMEDOUT, ... / os: ps-noreply | web: ...".
 - PowerShell request timeout 30 s -> 25 s (so it reports its own result before the 45 s overall limit).
-
 
 AUTO UPDATE v2 (RE-Faster style)  -  supersedes "AUTO UPDATE" above
 -------------------------------------------------------------------
@@ -1023,7 +1003,6 @@ tiles stopped springing back on release. mt-smooth.css now restores the elastic 
 (colour / shadow / opacity keep the hover-polish timing). Verified by reading the computed transition in Chromium with the
 real stylesheet order.
 
-
 TAB ANIMATION MENU (Settings > Tab animation)
 ---------------------------------------------
 Pick how cards enter when you switch tabs: Smooth (default, unchanged), Glide (follows the sidebar: down = cards rise from
@@ -1035,7 +1014,6 @@ With the default choice nothing is set on <html>, so the panel behaves exactly a
 staggerCards() keeps .mt-stagger as long as MTAnim.cleanupMs() says (slow speeds / Cascade need more than 900 ms), and the
 settings-reset handler calls MTAnim.reset(). Not scaled by Speed: the sidebar highlight (mt-smooth.js sets its own duration)
 and the 110 ms leave fade (showTab() waits for exactly that long).
-
 
 CURVE SETTINGS WINDOW = FLOW STYLE
 --------------------------------------------
@@ -1063,7 +1041,6 @@ so the panel width decides how many boxes fit in a row, every box stays square a
 The old "Grid Columns" slider (3-8) no longer changes anything. Smallest box size: --nc-tile-min in nc-fix22.css.
 To go back to fixed columns, delete the nc-fix22.css line from neucurve/index.html.
 
-
 CURVE TAB VIEW: GRAPH ONLY / PRESETS ONLY (nc-view.css + nc-view.js)
 ----------------------------------------------------------------------
 Curve Settings > Behavior > "Curve Tab View" has two toggles that exclude each other (turning one on turns the other off):
@@ -1078,7 +1055,6 @@ Files: neucurve/nc-view.css, neucurve/nc-view.js (linked at the end of neucurve/
 neucurve/nc-settings.js (two toggles + the exclusion), neucurve/nc-settings-extra.css (hint text under a toggle label).
 To remove the feature: delete the nc-view.css / nc-view.js lines from neucurve/index.html.
 
-
 CURVE TAB: TOOL ROWS FIT THE GRAPH COLUMN IN LANDSCAPE (nc-fix23.css)
 ----------------------------------------------------------------------
 In the side-by-side layout the rows under the graph used to overflow the narrow graph column (save-preset icon over the divider,
@@ -1086,13 +1062,11 @@ value pill squeezed to "0", Apply 0px wide, gear outside). Both rows now wrap: i
 keep a minimum width and move to their own line when the column is narrow. Wide columns keep single-line rows. Portrait untouched.
 To go back, delete the nc-fix23.css line from neucurve/index.html.
 
-
 SETTINGS DROPDOWNS NO LONGER CUT OFF (nc-settings.js place(), nc-settings.css .is-up)
 ----------------------------------------------------------------------
 The Background Effect list always opened upward, so near the top of the scroll area its first items were clipped and could not
 be scrolled to. Every Settings dropdown (Layout Mode, Background Effect) now opens downward when it fits, otherwise upward,
 and if neither side has room the list gets its own scrollbar.
-
 
 HANDLE NUMBERS, DROPDOWN CLIP, AUTO WINDOW SIZE (nc-handle.css/js, nc-settings.*, manifest.xml)
 ----------------------------------------------------------------------
@@ -1107,12 +1081,10 @@ HANDLE NUMBERS, DROPDOWN CLIP, AUTO WINDOW SIZE (nc-handle.css/js, nc-settings.*
   manifest.xml: settings window is now 585 x 420-1400 (was fixed 585 x 625) and the window box in nc-settings-extra.css follows
   the window height. Restart After Effects once so CEP reloads the manifest.
 
-
 GRAPH SIZE MENU REMOVED FROM CURVE SETTINGS
 ----------------------------------------------------------------------
 Behavior no longer has the "Graph Size" group (4 sliders + "Reset to Auto"). The graph can still be resized by dragging the small grip
 at the graph's bottom-right corner in the Curve tab (nc-gsize.js is untouched, same neucurve_gWp/gHp/gWl/gHl keys).
-
 
 SETTINGS WINDOW (separate window, like NeuCurve Settings)
 ---------------------------------------------------------
@@ -1188,7 +1160,6 @@ Idle screen: time in After Effects, timer, notes, daily list (js/mt-idle-focus.j
 - Idle timer sound (Settings > Idle screen > Sound): "Anime girl voice" and its speech code were deleted. Options are now "Chime (built-in)" and
   "Custom sound file". Choosing Custom with no file opens the file chooser at once; until a file exists the chime plays. A saved old "voice" value becomes "chime".
 
-
 IDLE SCREEN: SLIDE / TAP TO LEAVE, EDITABLE NOTES + TASKS, UNFINISHED HISTORY
 Mouse movement no longer leaves the idle screen. A bar at the bottom does: Settings > Idle screen > "Leave idle screen by"
 = Slide (drag the round handle to the end of the bar and release) or Tap (click the bar). Esc leaves in both modes.
@@ -1222,7 +1193,6 @@ IDLE SCREEN: TAP MODE LOOK
 Settings > Idle screen > Leave idle screen by > Tap now shows a round beacon button (pulsing rings, "Tap to open" under it,
 no bar) instead of the slide-style pill. Slide mode is unchanged. Styles: css/mt-idle-focus.css ([data-mode="tap"] block);
 the extra tap icon sits next to the chevron inside #iu-handle in html/index.html and is shown only in tap mode.
-
 
 CURVE DRAG SMOOTHNESS, MOVE CURSOR, SETTINGS CONTROLS, MINIMAL TAP SCREEN
 --------------------------------------------------------------------------
@@ -1846,7 +1816,6 @@ fix64 (tooltip: tip sat beside its tile + native browser tooltip leaked through)
   Tested in headless Chromium at UI scale 110% / 120%, rect convention new, old and old-with-wrong-probe (old code was
   13 px off in the last case, new code exact). Not run inside AE.
 
-
 feature (new settings + Favorite pin; Multi Tool and NeuCurve):
   Multi Tool > Settings
     Density        Compact / Normal / Roomy. Scales the spacing tokens (--space-*, --gap-fluid-*) and the tile size.
@@ -1913,9 +1882,7 @@ What: Color Palette tab > Custom Colors: a "Reset" button next to "Save to Custo
 same path as typing the hex: the active palette colour (SOL tile dot), the selected Fill effects and the stored colour all follow. Saved custom swatches are not touched.
 Files: js/main.js (ColorWheel.create: .cw-actions row, .cw-reset handler), css/panel-refinements.css (v10), html/index.html (cache version).
 
-
 fixCopy (wording pass): shortened long help texts and messages in html/index.html, html/settings.html, neucurve/settings.html, js/main.js, js/mt-updater.js, js/mt-bg-preview.js, js/mt-idle-focus.js, jsx/host.jsx, neucurve/nc-extras.js, nc-flow.js. Cause: wordy or inconsistent UI copy, some Indonesian error messages in an English UI. Fix: text only, no logic changed. Indonesian errors in host.jsx and neucurve/assets/index.js now English. "Colour" became "Color". Removed "Enjoy the new features!" from the update toast.
-
 
 NEUCURVE SETTINGS THAT DID NOTHING IN AFTER EFFECTS (fix: nc-settings-live)
 What: Settings > Handle Effects > Handle Glow and Settings > Curve Line > Glow had no visible effect in After Effects. Settings > Handle Effects >
@@ -1935,7 +1902,6 @@ Tested in headless Chromium (not inside After Effects): glow on / off / max, no 
 Not verified here: the look inside AE's CEF. If the glow looks too strong or too weak, tune userLayers() (line) and syncUserHalos() (handle) in
 neucurve/nc-glow.js.
 
-
 NEUCURVE HANDLE EFFECTS + GRAPH SETTINGS NEVER REACHED THE PANEL (fix: nc-pro-sync)
 What: after the glow fix, Settings > Handle Effects and Settings > Graph (grid, curve line) still changed nothing in the Curve tab or in the
 Large Graph Editor window.
@@ -1946,7 +1912,6 @@ Fix: nc-pro.js (v3) onSync() writes {key, val} into this window's localStorage (
 nc-pro.js?v=3.
 Tested in headless Chromium with a stub CSInterface: events from "another window" now apply handle glow, line glow, guide lines, grid and hover
 in index.html and in index.html?ext=graph. Before the fix none of them did. Not verified inside After Effects.
-
 
 NEUCURVE HOTKEYS DID NOTHING IN AFTER EFFECTS (fix: nc-hotkey-focus)
 What: shortcuts set in NeuCurve Settings > Hotkeys did not press the buttons in the panel.
@@ -2845,16 +2810,6 @@ quick-res-fps-merge (Frame Rate dipindah ke dalam Quick Resolution Presets, pali
   - Perubahan: kartu Frame Rate yang berdiri sendiri dihapus. Isinya (tombol 24/25/30/50/60 + Custom fps + Apply) sekarang blok terakhir di kartu Quick Resolution Presets, di bawah "Keep for new comps". Logika dan id tidak berubah.
   - Files: js/main.js (?v=98), html/index.html, README.txt.
 
-banzal-viewer-switch (Banzal viewer ikut di dalam Multi Tool, dinyalakan dari Settings)
-  - Perubahan: Banzal (penampil gambar, GIF, video dengan zoom, filter, trim video, garis bantu, backup ke Documents) menjadi ekstensi ke-5 di bundle ini (com.ogatt.multitool.banzal, folder banzal/). Settings > Appearance punya switch baru "Show Banzal viewer". ON membuka panel Banzal (requestOpenExtension). OFF mengirim event com.multitool.banzal.close dan Banzal menutup dirinya sendiri (CEP hanya mengizinkan panel menutup dirinya). Switch ikut keadaan panel: Banzal melapor lewat event com.multitool.banzal.state saat dibuka atau ditutup, jadi menutup panel dengan tangan mematikan switch. Jika switch ON saat Multi Tool dibuka, Banzal dibuka lagi. Reset everything mengembalikan switch ke OFF.
-  - Catatan: CSXS/manifest.xml berubah (ekstensi baru), jadi After Effects harus ditutup dan dibuka lagi sekali setelah update. Banzal tanpa Node.js (flag sendiri: allow-file-access, autoplay-policy) supaya ringan. Fungsi host Banzal hanya berawalan bz (bzBackup), tidak bentrok dengan host.jsx utama. Banzal membutuhkan Chromium CEP 9 ke atas (After Effects 2020 ke atas); di AE 2021 sudah aman.
-  - Files: CSXS/manifest.xml, html/index.html, html/settings.html, js/mt-banzal.js (baru, ?v=1), banzal/ (baru: html, css, js, jsx), README.txt.
-
-banzal-accent-sync (warna aksen Banzal ikut Theme color Multi Tool)
-  - Perubahan: Settings > Theme color sekarang juga mengubah panel Banzal: thumb slider, tab aktif, chip/tombol aktif, border dropdown dan kolom nama preset, highlight tepi kartu, scrollbar, dan tombol kecil saat hover. Warna dikirim lewat event com.multitool.banzal.theme setiap warna berubah, dan Banzal meminta warna terakhir saat dibuka (com.multitool.banzal.themeRequest). Warna terakhir disimpan di Banzal (bz.accent) supaya tidak berkedip putih saat dibuka. Teks di atas aksen otomatis gelap/terang sesuai kecerahan warna. Default (putih) sama seperti sebelumnya.
-  - Catatan: sinkron hanya saat Banzal berjalan di dalam Multi Tool. Banzal berdiri sendiri tetap putih.
-  - Files: banzal/css/style.css, banzal/js/mt-bridge.js, js/main.js (?v=102), js/mt-banzal.js (?v=2), html/index.html, README.txt.
-
 glass-blur-removed (sisa Glass: kontrol Glass blur dihapus)
   - Perubahan: Glass sudah tidak bisa dipilih (Style hanya Material You). Kontrol tersembunyi "Glass blur" (slider + Default blur) dan kode style-nya di js/mt-pro.js dihapus, karena hanya berlaku di Glass. Kunci mtx.pro.blur yang tersisa di penyimpanan lama tidak dipakai lagi. Density, Toast, dan Settings profile tidak berubah.
   - Catatan: css/glass-theme.css TIDAK dihapus. Itu lapisan dasar yang dipakai Material You (token --surface, --border, ukuran, dan komponen). Tes tangkapan layar tanpa file itu: kartu tool, label, dan sidebar berubah tampilan (garis tepi dan glow neon, huruf besar). Cabut file itu hanya jika memang ingin tampilan itu.
@@ -2867,73 +2822,14 @@ rename-glass-to-base (nama "Glass" diganti "Base")
 
 rename-glass-internal (nama internal "glass" diganti "base", setelan lama dipindah)
   - Perubahan: kunci setelan mtx.glassMode menjadi mtx.baseMode. Setelan lama dipindah otomatis saat panel dibuka (js/mt-uitheme.js menyalin nilai ke kunci baru lalu menghapus kunci lama), dan main.js, mt-material.js tetap membaca kunci lama sebagai cadangan, jadi pilihan Light/Dark yang tersimpan tidak hilang. Backup/import (mt-backup.js) menerima kedua nama.
-  - Variabel CSS --glass-* menjadi --base-*, --sidebar-glass-* menjadi --sidebar-base-*. Fungsi glassMode / setGlassMode / glassApply / glassSavedBg menjadi baseMode / setBaseMode / baseApply / baseSavedBg. Event mt-glass-mode menjadi mt-base-mode. Nilai data-ui-theme "glass" menjadi "base". Kelas .ui-theme-swatch--glass menjadi --base, .glass-only menjadi .base-only. Banzal ikut (--glass-top / --glass-bot menjadi --base-top / --base-bot).
+  - Variabel CSS --glass-* menjadi --base-*, --sidebar-glass-* menjadi --sidebar-base-*. Fungsi glassMode / setGlassMode / glassApply / glassSavedBg menjadi baseMode / setBaseMode / baseApply / baseSavedBg. Event mt-glass-mode menjadi mt-base-mode. Nilai data-ui-theme "glass" menjadi "base". Kelas .ui-theme-swatch--glass menjadi --base, .glass-only menjadi .base-only.
   - Sengaja tidak diganti: kata "glass" sebagai deskripsi visual di komentar (mis. "frosted glass", "hourglass" ikon) dan entri README lama (riwayat). Tampilan tidak berubah (diuji: tangkapan layar sebelum dan sesudah sama).
-  - Files: js/mt-uitheme.js, js/main.js, js/mt-material.js, js/mt-backup.js, js/mt-settings-remote.js, css/*.css, neucurve/*, banzal/css/style.css, README.txt.
+  - Files: js/mt-uitheme.js, js/main.js, js/mt-material.js, js/mt-backup.js, js/mt-settings-remote.js, css/*.css, neucurve/*, README.txt.
 
 rename-glass-comments (kata "glass" di komentar kode diganti)
-  - Perubahan: sisa kata "glass" di komentar css, js, html (NeuCurve dan Banzal ikut) diganti "translucent" / "frosted" / "Base". Tidak ada perubahan fungsi atau tampilan (diuji: tangkapan layar sama, tanpa error).
+  - Perubahan: sisa kata "glass" di komentar css, js, html (NeuCurve ikut) diganti "translucent" / "frosted" / "Base". Tidak ada perubahan fungsi atau tampilan (diuji: tangkapan layar sama, tanpa error).
   - Sengaja tetap: ikon hourglass, entri README lama (riwayat), dan nama kunci lama mtx.glassMode di 4 tempat (cadangan baca + migrasi ke mtx.baseMode, js/mt-uitheme.js, js/main.js, js/mt-material.js, js/mt-backup.js).
-  - Files: komentar di css/*.css, js/*.js, html/*.html, neucurve/*, banzal/css/style.css, README.txt.
-
-banzal-single-bar (Banzal: menu atas digabung ke bar bawah)
-  - Perubahan: bar atas Banzal dihapus (nama file, ukuran, dan tiga tombol). Tiga tombol (Open file, Background, Apply/Adjust) pindah ke bar bawah, di kiri. Teks "(c) 2026 Banzal. All rights reserved." dihapus. Panah lipat tetap di kanan. Klik area kosong di bar tetap melipat/membuka kontrol; klik tombol tidak.
-  - Nama file dan ukuran tidak ditampilkan lagi sebagai teks: muncul di tooltip tombol Open ("Open file. Now showing: nama (WxH)").
-  - Saat Apply (terkunci) atau fokus media, bar bawah menghilang dan muncul lagi di tepi bawah panel; tepi atas tidak lagi memunculkan apa pun. Gambar tidak bergeser.
-  - Files: banzal/html/index.html, banzal/css/style.css, banzal/js/app.js, README.txt. Versi Multi Tool tidak diubah.
-
-banzal-accent-localstorage (Banzal: warna aksen juga dibaca dari localStorage Multi Tool)
-  - Masalah: aksen Banzal tetap putih padahal Multi Tool oranye. Pengiriman lewat event CEP (com.multitool.banzal.theme) tidak sampai di mesin user.
-  - Perubahan: Banzal kini juga membaca warna dari localStorage "mt_theme_state" (kunci themeHex) yang sudah ditulis Multi Tool untuk NeuCurve dan jendela Settings. Multi Tool dan Banzal sama-sama dimuat dari file:// jadi berbagi localStorage (cara yang sama dengan sinkron Curve). Dibaca saat Banzal dibuka, saat event storage, dan tiap 2 detik selama panel terlihat. Jalur event lama tetap ada sebagai cadangan.
-  - Uji (Chromium headless, dua halaman, satu konteks): Theme color #f5a623 langsung terbaca Banzal saat dibuka, lalu #2ec4b6 terbaca dalam 2,6 detik tanpa event CEP. Belum diuji di After Effects asli.
-  - Files: banzal/js/mt-bridge.js, README.txt. Versi tidak diubah.
-
-banzal-accent-host (Banzal: warna aksen dibaca lewat host ExtendScript, jalur ketiga)
-  - Masalah: aksen Banzal masih putih padahal Multi Tool sudah berwarna. Dua jalur sebelumnya (event CEP dan localStorage "mt_theme_state") bergantung pada hal yang belum tentu berlaku di mesin user: event antar panel dan localStorage bersama antar ekstensi CEP. Penyebab pasti belum terbukti.
-  - Perubahan: Multi Tool menyimpan Theme color di host ExtendScript (js/mt-banzal.js): salinan langsung di $.global.__mtAccent, salinan tetap di app.settings (section "MultiTool", key "accent"), ditunda 120 ms supaya color picker tidak membanjiri host. Dikirim saat panel dibuka dan tiap Theme color berubah. Semua panel After Effects memakai host yang sama, jadi jalur ini tidak bergantung pada event atau localStorage. Tanpa akses file, jadi preferensi "Allow Scripts to Write Files and Access Network" tidak diperlukan.
-  - Banzal membaca lewat fungsi baru bzGetAccent() di banzal/jsx/host.jsx: sekali saat dibuka dan tiap 1,5 detik selama panel terlihat (satu panggilan kecil). Warna baru langsung dipakai (--accent, --accent-rgb, --accent-ink). Jalur event dan localStorage tetap ada sebagai cadangan.
-  - Kode kirim warna dipindah ke atas pemeriksaan switch Banzal, jadi tetap jalan walau switch tidak ada di halaman.
-  - Uji (Chromium headless, dua konteks terpisah, event CEP diblokir, localStorage tidak dibagi, host ExtendScript dipalsukan): Multi Tool asli memakai kolom #theme-color, warna #f5a623 lalu #2ec4b6 sampai ke Banzal dalam sekitar 2 detik, Banzal yang dibuka belakangan langsung memakai warna terakhir, tanpa error konsol. Belum diuji di After Effects asli.
-  - Files: js/mt-banzal.js (?v=3), html/index.html, banzal/js/mt-bridge.js, banzal/jsx/host.jsx, README.txt. Versi tidak diubah.
-
-banzal-view-limits (Banzal: Position X/Y dan Scale mengikuti ukuran media, tidak melebihi)
-  - Permintaan: slider Position X, Position Y, dan Scale di tab View menyesuaikan gambar atau video, supaya tidak sampai melebihi.
-  - Position: jangkauan tiap sumbu dihitung dari ukuran media di panel pada zoom saat itu. Media lebih kecil dari panel pada sumbu itu: tetap utuh di dalam panel. Media lebih besar: tepinya berhenti di tepi panel, jadi tidak ada celah kosong. Saat Fit, sumbu yang pas penuh tidak punya ruang gerak (slider 0, baris diredupkan). Batas dibulatkan ke langkah slider (0,5) agar posisi 0 tetap ada di slider.
-  - Scale: dari Fit (atau ukuran piksel asli untuk gambar kecil) sampai yang lebih besar antara 4x piksel asli dan 2x Fill, paling tinggi 64x Fit. Sebelumnya tetap -100 sampai +100 (0,1x sampai 10x Fit) untuk semua media. Tombol 100% pada gambar kecil kini tepat di ukuran asli.
-  - Berlaku untuk slider, drag, scroll mouse, keyboard (panah, +, -), tombol Fit/Fill/100%, dan saat ukuran panel diubah. Mengubah Scale menggeser posisi kembali ke dalam jangkauan baru. Batas slider ikut berubah saat media atau ukuran panel berubah.
-  - View yang sudah dikunci (Apply) tidak diubah oleh batas baru: dipulihkan persis seperti disimpan. Batas dipakai lagi setelah Adjust.
-  - Uji (Chromium headless, panel 380x620): gambar 1600x900, 600x1200, dan 100x60. Drag jauh, scroll zoom, geser slider ke ujung, Fit, dan ubah ukuran panel: tepi media tidak pernah meninggalkan celah kosong, gambar kecil tidak keluar panel, tanpa error konsol. Belum diuji di After Effects asli.
-  - Files: banzal/js/app.js, banzal/css/style.css, README.txt. Versi tidak diubah.
-
-banzal-scale-fill (Banzal: Scale minimum = Fill, tombol Fit dihapus)
-  - Permintaan: Scale masih melebihi gambar dan latar di belakang gambar terlihat. Dipilih user: zoom minimum = Fill, gambar selalu menutup panel, latar tidak pernah terlihat, Fit tidak ada lagi.
-  - Perubahan: batas bawah Scale kini zoom Fill (dibulatkan ke atas ke langkah slider supaya tidak pernah kurang sedikit pun). Batas atas tetap yang lebih besar antara 4x piksel asli dan 2x Fill, paling tinggi 64x Fit. Posisi X/Y mengikuti: karena media selalu sebesar panel atau lebih, tepi media berhenti di tepi panel di semua zoom.
-  - Zoom awal, reset (double-click gambar, double-click label Scale, tombol 0) dan tombol Fill semuanya ke Fill. Angka Scale dihitung dari Fill (Fill = 0%, bukan lagi dari Fit). Tombol Fit di tab View dihapus. Tombol 100% pada gambar yang lebih kecil dari panel berhenti di Fill.
-  - Saat ukuran panel diubah dan zoom sedang di Fill, zoom ikut mengikuti Fill yang baru. View yang dikunci (Apply) dipulihkan persis seperti disimpan.
-  - Uji (Chromium headless, panel 380x620, gambar 1600x900, 600x1200, 100x60, 500x500): dari zoom awal, drag jauh, scroll zoom, slider ke ujung, tombol Fill dan 100%, double-click label, ubah ukuran panel: tidak ada celah di tepi mana pun (selisih tepi media dan panel selalu nol atau menutup), Fill terbaca 0%, tanpa error konsol. Belum diuji di After Effects asli.
-  - Files: banzal/js/app.js, banzal/html/index.html, README.txt. Versi tidak diubah.
-
-banzal-resize-keep-size (Banzal: ukuran gambar tetap sama saat panel diubah ukurannya)
-  - Laporan: saat ukuran panel Banzal diubah, gambar tidak mengikuti dan malah mengecil (celah latar muncul di tepi saat panel diperbesar).
-  - Penyebab: nilai zoom yang dihaluskan (animasi) tertinggal di angka lama saat panel berubah, dan zoom dihitung dari Fit sehingga berubah arti bila rasio panel berubah.
-  - Perbaikan (banzal/js/app.js, measure): zoom dipertahankan relatif terhadap Fill (Fill tetap Fill, +100% tetap +100%), posisi tetap bagian yang sama dari panel, dan nilai yang dihaluskan langsung disamakan dengan nilai baru, jadi tidak ada jeda di belakang tepi panel.
-  - Uji (Chromium headless, gambar 1600x900): panel 260x300 ke 380x620, 600x300, 200x200, dan kembali: tidak ada celah di tepi, hasil sama langsung setelah resize dan setelah selesai. Sebelumnya celah 88,7 px muncul di atas dan bawah pada 380x620. Zoom +100% tetap +100% setelah resize (sebelumnya menjadi +183%). View terkunci dan batas Position/Scale tidak berubah. Belum diuji di After Effects asli.
-  - Files: banzal/js/app.js, README.txt. Versi tidak diubah.
-
-banzal-resize-locked (Banzal: latar tidak terlihat saat panel diubah ukurannya setelah Apply)
-  - Laporan: saat ukuran panel Banzal diubah, latar (checkerboard) terlihat di belakang gambar.
-  - Penyebab (terbukti dengan uji): view yang terkunci (Apply) dilewati saat resize, jadi zoom dan posisi tetap angka lama dan celah latar muncul. Tanpa Apply tidak ada celah. Contoh: gambar 1600x900, terkunci, panel 380x620 ke 380x300 membuka celah sekitar 163 px di atas dan bawah.
-  - Perbaikan (banzal/js/app.js, measure dan initView): view terkunci kini ikut aturan yang sama dengan view bebas. Zoom dijaga relatif terhadap Fill, posisi ditarik masuk ke batas, dan nilai yang dihaluskan langsung disamakan. Nilai terkunci yang bergeser disimpan lagi. Saat file dipulihkan dalam keadaan terkunci, view ditarik masuk ke batas supaya panel yang ukurannya berbeda juga tanpa celah.
-  - Uji (Chromium headless): gambar 1600x900 dan 600x1200, terkunci dan tidak, panel 380x620 ke 380x300, 600x300, 200x700, 300x900 dan kembali, serta gambar yang digeser lalu dikunci lalu diubah ukurannya: tidak ada celah di tepi mana pun, hasil terkunci sama dengan tidak terkunci, tanpa error konsol.
-  - Files: banzal/js/app.js, README.txt. Versi tidak diubah.
-
-banzal-video-bar (Banzal: bar kontrol video lebih rapi)
-  - Permintaan: bar video setelah import video terlihat berantakan (tulisan Loop, Mute, 1x berdempetan, jam hilang, slider seek besar di baris kedua).
-  - Perubahan (banzal/html/index.html, css/style.css, js/app.js): tombol Loop dan Mute kini ikon (loop, speaker, speaker dicoret). Status ditunjukkan warna ikon, bukan kotak: Loop menyala = warna aksen, mati = abu. Mute memakai ikon speaker dicoret saat bisu. Kecepatan tetap teks kecil (1x, 1.5x). Tooltip dan label aksesibilitas menyebut status (Loop: on, Unmute, Mute).
-  - Tata letak: panel sempit (di bawah 340 px) dua baris rapi: baris atas play, jam, loop, mute, kecepatan; baris bawah slider seek selebar penuh. Panel lebar satu baris: play, seek, jam, tombol. Jam kini tampil juga di panel sempit.
-  - Seek: garis tipis 3 px dengan bagian terisi (warna aksen Multi Tool) dan thumb kecil 10 px. GIF tetap hanya tombol play.
-  - Uji (Chromium headless, webm 4 detik, lebar 215, 250, 380): tidak ada tumpang tindih atau scroll horizontal, tangkapan layar dicek, klik loop, mute, kecepatan, play berfungsi dan status ikut berubah, tanpa error konsol.
-  - Files: banzal/html/index.html, banzal/css/style.css, banzal/js/app.js, README.txt. Versi tidak diubah.
+  - Files: komentar di css/*.css, js/*.js, html/*.html, neucurve/*, README.txt.
 
 island-compact-pin (Tools dan Quick Comp Edit: kotak ikon layout Compact bisa ditarik ke dynamic island)
   - Permintaan: kotak-kotak ikon di tab Tools dan Quick Comp Edit (Settings > Tab layout > Compact) bisa ditarik ke dynamic island, supaya fiturnya ikut pindah ke sana.
@@ -2977,38 +2873,6 @@ island-box-drop-fix (kotak tidak bisa dijatuhkan ke dynamic island: dropEffect c
   - Files: js/mt-island.js (?v=24), html/index.html, README.txt. Versi tidak diubah.
   - Uji: node --check saja. Tanpa uji tarik nyata (Chromium tidak tersedia di sesi ini) dan tanpa After Effects asli.
 
-cursorFix-I (kursor berkedip saat panel Banzal terbuka: polling warna aksen ke After Effects dihentikan)
-  - Gejala: kursor mouse berkedip (tangan <-> panah) selama panel Banzal terlihat. Dugaan user: ada perintah yang dikirim terus-menerus.
-  - Penyebab (terbukti dari kode): banzal/js/mt-bridge.js memanggil evalScript("bzGetAccent()") ke After Effects tiap 1,5 detik selama panel terlihat, tanpa gate apa pun
-    (tidak peduli pointer di dalam atau di luar panel). Tiap evalScript membuat After Effects mereset kursor. Rute ini ditambahkan saat Banzal digabung ke Multi Tool.
-  - Perbaikan: rute host kini hanya cadangan saat startup: satu pembacaan saat panel dimuat, lalu paling banyak tiga percobaan ulang (1,5 / 4 / 9 detik), dan hanya selama belum ada
-    rute lain yang mengantar warna. Setelah warna asli diterima (event CEP, storage bersama, atau host) tidak ada panggilan host lagi. Perubahan warna berikutnya tetap masuk lewat
-    event com.multitool.banzal.theme dan event storage. Satu-satunya timer berulang yang tersisa hanya membaca localStorage tiap 2 detik (tanpa panggilan ke After Effects).
-  - Uji (node, DOM dan CEP tiruan): host tanpa warna = 4 panggilan lalu berhenti; warna datang lewat event = 1 panggilan saja; tidak ada interval yang memanggil evalScript. Belum diuji di After Effects asli.
-  - Belum disentuh (bukan terbukti penyebab): polling playhead NeuCurve (neucurve/assets/index.js, tiap 1 detik, hanya jalan saat sinkron playhead aktif) hanya digate oleh jendela Pengaturan, belum oleh pointer di panel.
-  - Files: banzal/js/mt-bridge.js, banzal/html/index.html (?v=2), README.txt. Versi tidak diubah.
-
-cursorFix-J (kursor masih berkedip selama switch "Show Banzal viewer" ON: polling Multi Tool tidak istirahat saat pointer di panel Banzal)
-  - Gejala (clue user): switch Banzal ON = kursor berkedip, OFF = aman. Terjadi juga setelah cursorFix-I (polling bzGetAccent dihapus).
-  - Penyebab (dari kode, belum diuji di After Effects): semua polling Multi Tool ke After Effects (QCE_autoRes, refresh Quick Comp Edit, Keyframe Timing, registerKeyEventsInterest tiap 5 detik,
-    playhead NeuCurve, FX) hanya istirahat bila pointer di dalam panel Multi Tool (__mtMoving) atau jendela Pengaturan terbuka (__mtSettingsOpen). Pointer di panel Banzal dianggap "di luar",
-    jadi semua polling tetap jalan dan tiap panggilan membuat After Effects mereset kursor di atas Banzal. Pola sama dengan settings-idle-calls.
-  - Perbaikan: gate __mtSettingsOpen (js/mt-settings-open.js, ?v=2) kini juga aktif selama pointer di panel Banzal. Dua rute: (1) detak localStorage "mtbus.banzalActive" tiap 1 detik selama pointer di Banzal
-    (awalan mtbus. tidak di-mirror ke disk), (2) event CEP com.multitool.banzal.pointer {in} dikirim sekali saat pointer masuk dan sekali saat keluar (js/mt-banzal.js ?v=4 memasang window.__mtBanzalIn;
-    dihapus saat Banzal ditutup). Detak mati sendiri setelah 3,5 detik bila Banzal crash. Panggilan dari aksi nyata (tombol, perubahan pengaturan) tidak memakai gate, jadi tetap jalan.
-  - Efek samping: titik/field Quick Comp Edit, Keyframe Timing, dan penanda lain tidak ter-update selama pointer di Banzal; ter-update lagi setelah pointer keluar (sama seperti saat pointer di panel Multi Tool).
-  - Uji (node, CEP dan localStorage tiruan): pointer masuk = gate aktif dan satu event; gerak berulang tidak mengirim event lagi; pointer keluar = gate mati dan detak dihapus; flag event juga mengaktifkan gate. Belum diuji di After Effects asli.
-  - Files: banzal/js/mt-bridge.js (banzal/html/index.html ?v=3), js/mt-settings-open.js, js/mt-banzal.js, html/index.html, html/settings.html, neucurve/index.html, neucurve/settings.html, README.txt. Versi tidak diubah.
-
-split-banzal (Banzal dipisah dari Multi Tool jadi paket sendiri)
-  - Permintaan: Banzal dan Multi Tool dipisah, dua zip. Banzal sekarang paket mandiri Banzal-1.13.0.zip (extension com.banzal.viewer.panel, folder Banzal/, dengan install.bat, uninstall.bat, update.bat).
-  - Dihapus dari Multi Tool: folder banzal/, extension com.ogatt.multitool.banzal di CSXS/manifest.xml, switch "Show Banzal viewer" di Settings > Appearance (html/index.html), semua kode buka/tutup panel Banzal.
-  - Dipertahankan (opsional, tidak berbuat apa-apa bila Banzal tidak terpasang) di js/mt-banzal.js (?v=5): (1) warna aksen Theme color dikirim ke Banzal (event com.multitool.banzal.theme dan host, cursorFix-I/accent-sync),
-    (2) bila pointer di panel Banzal, polling Multi Tool ke After Effects istirahat lewat window.__mtBanzalIn dan js/mt-settings-open.js (cursorFix-J). Tanpa tautan ini kursor kembali berkedip di atas Banzal.
-  - Key mtx.banzalOn tidak dipakai lagi. Pemasangan lama: folder banzal/ dan panel Banzal lama bisa tertinggal di folder extension; hapus manual atau pasang ulang Multi Tool. Pasang Banzal lewat install.bat di zip Banzal.
-  - Banzal naik ke 1.13.0 (berisi semua perubahan sejak 1.12.0: bar video rapi, resize tanpa celah, sinkron aksen, tanpa polling host). Versi Multi Tool tidak diubah.
-  - Uji: node --check dan parse XML manifest lolos; semua src/href di index.html dan settings.html ada. Belum diuji di After Effects asli. File .bat belum dijalankan di Windows.
-
 remove-large-graph-editor (Large Graph Editor NeuCurve dihapus)
   - Permintaan: hapus Large Graph Editor di NeuCurve.
   - Dihapus: extension com.ogatt.multitool.curve.graph (CSXS/manifest.xml, menu "NeuCurve Graph Editor"), tombol "Open Large Graph Editor" di bar tab Curve (neucurve/assets/index.js: elemen tombol, pendengar klik, fungsi pembuka, closeExtension),
@@ -3016,11 +2880,4 @@ remove-large-graph-editor (Large Graph Editor NeuCurve dihapus)
   - Tersisa sebagai kode mati (tanpa pintu masuk lagi): cabang ?ext=graph di neucurve/nc-bg.js, nc-gsize.js, nc-theme-sync.js, nc-view.js, nc-live.js, nc-warm.js, aturan CSS .fl-expand, dan komentar. Tidak berpengaruh; bisa dibersihkan kemudian.
   - Setelah update: tutup dan buka After Effects sekali karena manifest berubah.
   - Uji: bundle diperiksa node --check (sebagai modul), manifest XML valid. Belum diuji di After Effects asli.
-  - Files: CSXS/manifest.xml, neucurve/assets/index.js, neucurve/nc-flow.js, neucurve/nc-icons-pro.js, js/mt-banzal.js (?v=5), js/mt-settings-open.js, html/index.html, README.txt. Versi tidak diubah.
-
-banzal-link-pointer-only (Multi Tool tidak lagi mengirim warna aksen ke Banzal)
-  - Permintaan: base color Banzal putih. Banzal sekarang paket mandiri dengan aksen putih tetap, tidak mengikuti Theme color Multi Tool.
-  - js/mt-banzal.js (?v=6) kini hanya mendengarkan: com.multitool.banzal.pointer (pointer di panel Banzal -> window.__mtBanzalIn, polling Multi Tool istirahat, cursorFix-J) dan com.multitool.banzal.state (panel ditutup -> flag dihapus).
-    Dihapus: pengiriman warna lewat event CEP, evalScript pushHost (menyimpan aksen di host), jawaban themeRequest.
-  - CATATAN PENTING: jangan menambah perintah pemanggil yang berulang (timer + evalScript, CEP event, registerKeyEventsInterest, requestOpenExtension). Tiap panggilan host atau event CEP membuat After Effects mereset kursor, jadi kursor berkedip.
-  - Files: js/mt-banzal.js, js/main.js (komentar), html/index.html (?v=), README.txt. Versi tidak diubah.
+  - Files: CSXS/manifest.xml, neucurve/assets/index.js, neucurve/nc-flow.js, neucurve/nc-icons-pro.js, js/mt-settings-open.js, html/index.html, README.txt. Versi tidak diubah.

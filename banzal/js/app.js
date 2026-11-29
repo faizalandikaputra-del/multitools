@@ -318,7 +318,7 @@
     kick();
   }
   // A new file keeps the locked view; otherwise it starts centered and fitted.
-  function initView() { if (locked) { applyLimits(false); kick(); } else { resetView(); } armIdle(); }
+  function initView() { if (locked) { applyLimits(true); SMOOTH_KEYS.forEach((k) => { C[k] = S[k]; }); render(); } else { resetView(); } armIdle(); }
 
   /* Apply locks position and zoom and hides the menus. Adjust unlocks them again. */
   function setLocked(on, byUser) {
@@ -1134,13 +1134,16 @@
     const r = stage.getBoundingClientRect();
     // Resize keeps the media looking the same: the zoom is kept relative to Fill (so "Fill" stays Fill and +100% stays +100%) and the
     // position stays the same share of the panel. The smoothed values jump straight to the new ones, so nothing lags behind the panel edge.
-    const keep = !!el && !locked;
+    // A locked (Apply) view follows the same rule: a resized panel must never show the background behind the media.
+    const keep = !!el;
     const off = keep ? S.scale - DEFS.scale.def : 0;
+    const was = keep ? [S.scale, S.posx, S.posy] : null;
     stageW = Math.max(1, r.width); stageH = Math.max(1, r.height);
     if (keep) { S.scale = zoomRange().min + off; }
-    applyLimits(!locked);                    // a resized panel changes how much room the media has
+    applyLimits(true);                       // a resized panel changes how much room the media has
     if (keep) { SMOOTH_KEYS.forEach((k) => { C[k] = S[k]; }); }
     render();
+    if (keep && locked && (was[0] !== S.scale || was[1] !== S.posx || was[2] !== S.posy)) save();   // the locked view moved with the panel, so keep the new values
   }
   if (window.ResizeObserver) { new ResizeObserver(measure).observe(stage); } else { window.addEventListener('resize', measure); }
 

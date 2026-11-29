@@ -2919,3 +2919,10 @@ banzal-resize-keep-size (Banzal: ukuran gambar tetap sama saat panel diubah ukur
   - Perbaikan (banzal/js/app.js, measure): zoom dipertahankan relatif terhadap Fill (Fill tetap Fill, +100% tetap +100%), posisi tetap bagian yang sama dari panel, dan nilai yang dihaluskan langsung disamakan dengan nilai baru, jadi tidak ada jeda di belakang tepi panel.
   - Uji (Chromium headless, gambar 1600x900): panel 260x300 ke 380x620, 600x300, 200x200, dan kembali: tidak ada celah di tepi, hasil sama langsung setelah resize dan setelah selesai. Sebelumnya celah 88,7 px muncul di atas dan bawah pada 380x620. Zoom +100% tetap +100% setelah resize (sebelumnya menjadi +183%). View terkunci dan batas Position/Scale tidak berubah. Belum diuji di After Effects asli.
   - Files: banzal/js/app.js, README.txt. Versi tidak diubah.
+
+banzal-resize-locked (Banzal: latar tidak terlihat saat panel diubah ukurannya setelah Apply)
+  - Laporan: saat ukuran panel Banzal diubah, latar (checkerboard) terlihat di belakang gambar.
+  - Penyebab (terbukti dengan uji): view yang terkunci (Apply) dilewati saat resize, jadi zoom dan posisi tetap angka lama dan celah latar muncul. Tanpa Apply tidak ada celah. Contoh: gambar 1600x900, terkunci, panel 380x620 ke 380x300 membuka celah sekitar 163 px di atas dan bawah.
+  - Perbaikan (banzal/js/app.js, measure dan initView): view terkunci kini ikut aturan yang sama dengan view bebas. Zoom dijaga relatif terhadap Fill, posisi ditarik masuk ke batas, dan nilai yang dihaluskan langsung disamakan. Nilai terkunci yang bergeser disimpan lagi. Saat file dipulihkan dalam keadaan terkunci, view ditarik masuk ke batas supaya panel yang ukurannya berbeda juga tanpa celah.
+  - Uji (Chromium headless): gambar 1600x900 dan 600x1200, terkunci dan tidak, panel 380x620 ke 380x300, 600x300, 200x700, 300x900 dan kembali, serta gambar yang digeser lalu dikunci lalu diubah ukurannya: tidak ada celah di tepi mana pun, hasil terkunci sama dengan tidak terkunci, tanpa error konsol.
+  - Files: banzal/js/app.js, README.txt. Versi tidak diubah.

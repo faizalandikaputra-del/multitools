@@ -2976,3 +2976,14 @@ island-box-drop-fix (kotak tidak bisa dijatuhkan ke dynamic island: dropEffect c
   - Perbaikan: js/mt-island.js dragover memakai dropEffect "copy" untuk semua jenis drag. Cara drag tidak berubah. Tombol pin tetap tidak ada (drag adalah satu-satunya cara).
   - Files: js/mt-island.js (?v=24), html/index.html, README.txt. Versi tidak diubah.
   - Uji: node --check saja. Tanpa uji tarik nyata (Chromium tidak tersedia di sesi ini) dan tanpa After Effects asli.
+
+cursorFix-I (kursor berkedip saat panel Banzal terbuka: polling warna aksen ke After Effects dihentikan)
+  - Gejala: kursor mouse berkedip (tangan <-> panah) selama panel Banzal terlihat. Dugaan user: ada perintah yang dikirim terus-menerus.
+  - Penyebab (terbukti dari kode): banzal/js/mt-bridge.js memanggil evalScript("bzGetAccent()") ke After Effects tiap 1,5 detik selama panel terlihat, tanpa gate apa pun
+    (tidak peduli pointer di dalam atau di luar panel). Tiap evalScript membuat After Effects mereset kursor. Rute ini ditambahkan saat Banzal digabung ke Multi Tool.
+  - Perbaikan: rute host kini hanya cadangan saat startup: satu pembacaan saat panel dimuat, lalu paling banyak tiga percobaan ulang (1,5 / 4 / 9 detik), dan hanya selama belum ada
+    rute lain yang mengantar warna. Setelah warna asli diterima (event CEP, storage bersama, atau host) tidak ada panggilan host lagi. Perubahan warna berikutnya tetap masuk lewat
+    event com.multitool.banzal.theme dan event storage. Satu-satunya timer berulang yang tersisa hanya membaca localStorage tiap 2 detik (tanpa panggilan ke After Effects).
+  - Uji (node, DOM dan CEP tiruan): host tanpa warna = 4 panggilan lalu berhenti; warna datang lewat event = 1 panggilan saja; tidak ada interval yang memanggil evalScript. Belum diuji di After Effects asli.
+  - Belum disentuh (bukan terbukti penyebab): polling playhead NeuCurve (neucurve/assets/index.js, tiap 1 detik, hanya jalan saat sinkron playhead aktif) hanya digate oleh jendela Pengaturan, belum oleh pointer di panel.
+  - Files: banzal/js/mt-bridge.js, banzal/html/index.html (?v=2), README.txt. Versi tidak diubah.

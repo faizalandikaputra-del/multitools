@@ -28,9 +28,11 @@
       try { cep.closeExtension(); } catch (e) { }
     });
   } catch (e3) { }
-  function paint(hex) {
+  var live = false;   // true once a real color arrived from Multi Tool (event, shared storage or host); the cached bz.accent does not count
+  function paint(hex, fromLive) {
     var m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
     if (!m) { return; }
+    if (fromLive) { live = true; }
     var n = parseInt(m[1], 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
     var st = w.document.documentElement.style;
     st.setProperty("--accent", "#" + m[1]);
@@ -42,7 +44,7 @@
   if (hasEv) try {
     cep.addEventListener("com.multitool.banzal.theme", function (ev) {
       var d = {}; try { d = JSON.parse((ev && ev.data) || "{}"); } catch (e) { }
-      paint(d.hex);
+      paint(d.hex, true);
     });
   } catch (e5) { }
   function ask() {
@@ -58,27 +60,30 @@
     try { raw = localStorage.getItem("mt_theme_state"); } catch (e) { }
     if (!raw || raw === lastState) { return; }
     lastState = raw;
-    try { paint(JSON.parse(raw).themeHex); } catch (e) { }
+    try { paint(JSON.parse(raw).themeHex, true); } catch (e) { }
   }
   fromStore();
   w.addEventListener("storage", function (e) { if (!e || e.key === "mt_theme_state" || e.key === null) { fromStore(); } });
   setInterval(function () { if (!w.document.hidden) { fromStore(); } }, 2000);
   // Third route (the one that does not depend on CEP events or shared localStorage): Multi Tool stores its Theme color in the
   // ExtendScript host ($.global.__mtAccent + app.settings), and every After Effects panel talks to that same host.
-  // Read it through bzGetAccent() (jsx/host.jsx) on load and every 1.5 s while the panel is visible. One tiny call, no file access.
+  // Read it through bzGetAccent() (jsx/host.jsx). cursorFix-I: this used to run every 1.5 s for as long as the panel was visible.
+  // Every evalScript makes After Effects reset the mouse cursor (hand <-> arrow), so the cursor blinked whenever Banzal was open.
+  // Now it is a short startup fallback only: one read on load, then up to three retries (1.5 s, 4 s, 9 s), and only while no other
+  // route has delivered the color yet. Later theme changes arrive through the CEP event and the "storage" event, so nothing polls the host.
   var lastHost = "";
   function fromHost() {
-    if (!cep.evalScript) { return; }
+    if (live || !cep.evalScript) { return; }
     try {
       cep.evalScript("bzGetAccent()", function (res) {
         if (!/^#[0-9a-f]{6}$/i.test(res || "") || res === lastHost) { return; }
         lastHost = res;
-        paint(res);
+        paint(res, true);
       });
     } catch (e) { }
   }
   fromHost();
-  setInterval(function () { if (!w.document.hidden) { fromHost(); } }, 1500);
+  [1500, 4000, 9000].forEach(function (ms) { setTimeout(function () { if (!w.document.hidden) { fromHost(); } }, ms); });
   tell(true);
   ask();
   setTimeout(ask, 1500);   // Multi Tool may still be starting

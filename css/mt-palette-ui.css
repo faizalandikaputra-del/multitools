@@ -58,20 +58,22 @@
 .cp-pals { display: grid; grid-row-gap: 0.8rem; }
 .cp-pal { display: grid; grid-row-gap: 0.32rem; }
 .cp-pal-name { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.02em; color: var(--text-dim); padding-left: 0.15rem; }
-/* Small chips in a wrapping flex row. Each chip has a minimum width, so a narrow panel wraps them onto a new line instead of squeezing them into slivers.
-   The hovered chip grows (flex-grow) and its neighbours slide aside. Media queries keep the wrapped rows even (3 or 2 per row, no lone chip stretched). */
-.cp-strip { display: flex; flex-wrap: wrap; margin: 0 -2px -4px; }
+/* Chips rest as small squares (--cp-w). The hovered chip widens to --cp-wh, and the chips after it in the same row slide aside.
+   Layout never changes while hovering: the hovered chip cancels its extra width with a negative margin, and the chips behind it
+   move with transform (.cp-shift, set by js/mt-palette-hover.js). The strip keeps the extra room free at its right edge, so a row never re-wraps. */
+.cp-strip { --cp-w: 1.9rem; --cp-wh: 3.6rem; --cp-ex: calc(var(--cp-wh) - var(--cp-w)); display: flex; flex-wrap: wrap; margin: 0 -2px -4px; padding-right: var(--cp-ex); }
+.cp-strip.cp-strip-lab { --cp-wh: 5.4rem; }
 .cp-root .cp-strip .cp-chip, .cp-chip-ghost, .cp-root .cp-strip .cp-add-chip {
-  flex: 1 1 0; min-width: 1.9rem; width: auto; max-width: none; height: 1.9rem; margin: 0 2px 4px; box-sizing: border-box; border-radius: 9px;
+  flex: 0 0 auto; width: var(--cp-w); min-width: 0; max-width: none; height: var(--cp-w); margin: 0 2px 4px; box-sizing: border-box; border-radius: 9px;
 }
 .cp-root .cp-strip .cp-chip {
   padding: 0 0 0.2rem; border: 0;
   display: flex; align-items: flex-end; justify-content: center; overflow: hidden; cursor: pointer; position: relative;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-  transition: flex-grow 0.42s var(--cp-spring), box-shadow 0.2s ease, transform 0.25s var(--cp-spring);
+  transition: width 0.34s var(--cp-spring), margin-right 0.34s var(--cp-spring), box-shadow 0.2s ease, transform 0.34s var(--cp-spring);
 }
-.cp-strip.cp-strip-lab .cp-chip { min-width: 3.2rem; }
-.cp-root .cp-strip .cp-chip:hover, .cp-root .cp-strip .cp-chip:focus-visible, .cp-root .cp-strip .cp-chip.is-menu-open { flex-grow: 3.2; transform: none !important; }
+.cp-root .cp-strip .cp-chip:hover, .cp-root .cp-strip .cp-chip:focus-visible, .cp-root .cp-strip .cp-chip.is-menu-open { width: var(--cp-wh); margin-right: calc(2px - var(--cp-ex)); transform: none !important; }
+.cp-root .cp-strip .cp-shift { transform: translateX(var(--cp-ex)); }
 .cp-root .cp-strip .cp-chip:active { transform: scale(0.95) !important; }
 .cp-root .cp-strip .cp-chip.is-selected, .cp-root .cp-strip .cp-chip.is-menu-open { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.95), inset 0 0 0 3px rgba(0, 0, 0, 0.35); }
 .cp-chip-hex {
@@ -81,18 +83,8 @@
 .cp-chip[data-ink="dark"] .cp-chip-hex { color: rgba(0, 0, 0, 0.72); }
 .cp-chip[data-ink="light"] .cp-chip-hex { color: rgba(255, 255, 255, 0.92); }
 .cp-strip .cp-chip:hover .cp-chip-hex, .cp-strip .cp-chip:focus-visible .cp-chip-hex, .cp-strip .cp-chip.is-menu-open .cp-chip-hex { opacity: 1; transform: none; }
-/* wrapped rows are full, so there is no room to grow: the hovered chip scales up instead */
-@media (max-width: 337px) {
-  .cp-strip:not(.cp-strip-lab) .cp-chip, .cp-strip:not(.cp-strip-lab) .cp-chip-ghost, .cp-strip:not(.cp-strip-lab) .cp-add-chip { min-width: calc(33.333% - 4px); }
-  .cp-root .cp-strip .cp-chip:hover, .cp-root .cp-strip .cp-chip:focus-visible, .cp-root .cp-strip .cp-chip.is-menu-open { flex-grow: 1; transform: scale(1.08) !important; z-index: 1; }
-}
-@media (max-width: 200px) {
-  .cp-strip:not(.cp-strip-lab) .cp-chip, .cp-strip:not(.cp-strip-lab) .cp-chip-ghost, .cp-strip:not(.cp-strip-lab) .cp-add-chip { min-width: calc(50% - 4px); }
-}
-@media (max-width: 340px) {
-  .cp-strip.cp-strip-lab .cp-chip { min-width: calc(50% - 4px); }
-  .cp-root .cp-strip.cp-strip-lab .cp-chip:hover, .cp-root .cp-strip.cp-strip-lab .cp-chip:focus-visible { flex-grow: 1; transform: scale(1.06) !important; z-index: 1; }
-}
+/* very narrow panel: keep the widened chip inside the row */
+@media (max-width: 160px) { .cp-strip { --cp-wh: 2.6rem; } .cp-strip.cp-strip-lab { --cp-wh: 3.4rem; } }
 
 /* round swatches (Saved / From image) */
 .cp-root .cp-grid .swatch { transition: transform 0.3s var(--cp-spring), box-shadow 0.2s ease; }

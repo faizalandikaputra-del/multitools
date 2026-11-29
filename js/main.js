@@ -559,6 +559,7 @@
     renderDetached: function (tabId) {
       var cfg = TABS[tabId], b = null;
       if (cfg && cfg.custom === "utilityTools") { b = UtilityTools.render(); }
+      else if (cfg && cfg.custom === "quickCompEdit") { b = QuickCompEdit.render(); }
       if (b && window.PanelRefinements && window.PanelRefinements.groupifyTaSections) { window.PanelRefinements.groupifyTaSections(b, { tabId: tabId }); }
       return b;
     }
@@ -908,7 +909,7 @@
   var QCE_FPS_PRESETS = [24, 25, 30, 50, 60];
   // Material-style outlined ratio icon (same idea as Material Symbols "crop_16_9" / "crop_portrait" / "crop_square"):
   // one rounded rectangle at the preset's TRUE aspect ratio, longest side 20 in a 24 box (squares 16). No corner
-  // brackets, no extra marks. Colours come from CSS (currentColor), so Glass and Material You each theme it.
+  // brackets, no extra marks. Colours come from CSS (currentColor), so Base and Material You each theme it.
   function _qceResIconSvg(p) {
     var W, H;
     if (p.w === p.h) { W = 16; H = 16; }
@@ -933,7 +934,7 @@
   // Switch: "Keep for new comps" chip under the tiles (default on). Comps that already have layers
   // (pre-comps, "New Comp from Selection", duplicates) are never resized.
   var ResPin = {
-    KEY: "qceResPin", KEEP: "qceResKeep", POLL_MS: 900, busy: false,
+    KEY: "qceResPin", KEEP: "qceResKeep", POLL_MS: 2500, busy: false,
     get: function () {
       var m = /^(\d+)x(\d+)$/.exec(Store.get(this.KEY) || "");
       return m ? { w: parseInt(m[1], 10), h: parseInt(m[2], 10) } : null;
@@ -943,15 +944,24 @@
     setOn: function (on) { if (on) { Store.remove(this.KEEP); } else { Store.set(this.KEEP, "0"); } },
     // Always calls the host, even with nothing pinned or the switch off (size 0 = "only note new comps"), so a comp made
     // while the switch was off is not resized later when it is switched on again.
-    tick: function () {
+    tick: function (force) {
       var self = this, pin = this.get(), apply = !!(pin && this.isOn());
       if (self.busy || !cs) { return; }
-      // fixCursor-F: every evalScript makes After Effects reset the mouse cursor (hand -> arrow, stays until the pointer changes element).
-      // No host call while the pointer is inside the panel; new comps are made in AE's own UI (pointer outside), and one tick runs on leave.
-      if (window.__mtMoving) { return; }
-      if (window.__mtSettingsOpen && window.__mtSettingsOpen()) { return; }   // Settings window open: pointer is outside the panel but a host call would still make the cursor blink there
+      // cursorFix-K: nothing to do while the feature is unused (no tile picked yet, or "Keep for new comps" is off). Before, this poll called
+      // After Effects every 0.9 s for EVERY user, so the cursor blinked over every other panel the moment the panel was docked.
+      // The first call after the feature turns on only records the comps that already exist (host QCE_autoRes seeding), so comps made
+      // while it was off are still never resized later. force = a real user action (tile click, switch), which skips the gates below.
+      if (!apply) { return; }
+      if (!force) {
+        if (document.hidden) { return; }   // panel is behind another tab / minimised: no host call
+        // fixCursor-F: every evalScript makes After Effects reset the mouse cursor (hand -> arrow, stays until the pointer changes element).
+        // No host call while the pointer is inside the panel; new comps are made in AE's own UI (pointer outside), and one tick runs on leave.
+        if (window.__mtMoving) { return; }
+        if (window.__mtSettingsOpen && window.__mtSettingsOpen()) { return; }   // Settings window open: pointer is outside the panel but a host call would still make the cursor blink there
+      }
       self.busy = true;
-      Bridge.call("QCE_autoRes", apply ? [pin.w, pin.h] : [0, 0]).then(function (res) {
+      // force (switch / tile click) = note-only call (0, 0): records the comps that exist now, resizes nothing
+      Bridge.call("QCE_autoRes", force ? [0, 0] : [pin.w, pin.h]).then(function (res) {
         self.busy = false;
         var list = res && res.ok && res.data && res.data.changed;
         if (!list || !list.length) { return; }
@@ -1135,6 +1145,7 @@
       keepEl.addEventListener("change", function () {
         ResPin.setOn(keepEl.checked);
         updateKeepLabel();
+        ResPin.tick(true);   // cursorFix-K: record the comps that exist right now (the poll rests while the switch is off)
       });
 
       function isBusy() { return actionsEl.classList.contains("is-loading"); }
@@ -1297,13 +1308,15 @@
       // "selection changed" event - so this stays lightweight and self-cancels once the tab's
       // markup is no longer in the document (i.e. the user switched to another tab).
       var pollHandle = setInterval(function () {
-        if (!document.body.contains(wrap)) { clearInterval(pollHandle); return; }
+        // alive = the tab is on screen OR at least one of its cards lives in the dynamic island (a card dragged there keeps working)
+        if (!document.body.contains(wrap) && ![noteEl, startEl, resNoteEl, customWEl, fpsCustomEl, keepEl, matchBtn].some(function (n) { return n && document.body.contains(n); })) { clearInterval(pollHandle); return; }
         if (isBusy()) { return; }
+        if (document.hidden) { return; }     // cursorFix-K: panel not visible (other tab in the same frame): no host call
         if (window.__mtMoving) { return; }   // fixCursor-H: no host call while the pointer is in the panel (it resets the cursor)
         if (window.__mtSettingsOpen && window.__mtSettingsOpen()) { return; }   // same while a Settings window is open
         if (document.activeElement === startEl || document.activeElement === durEl) { return; } // don't clobber typing
         refresh();
-      }, 700);
+      }, 2000);   // cursorFix-K: was 700 ms; with the pointer over another AE panel every call blinks the cursor there
 
       wrap.querySelector("#qce-set-duration").addEventListener("click", function () {
         if (isBusy()) { return; }
@@ -1344,7 +1357,7 @@
             flashButtonResult(btn, !!(res && res.ok));
             toast((res && res.message) || (res && res.ok ? "Done." : "Something went wrong."), !(res && res.ok));
             if (res && res.ok && res.data) { updateResTiles(res.data.width, res.data.height); }
-            if (res && res.ok) { ResPin.set(w, h); updateKeepLabel(); }
+            if (res && res.ok) { ResPin.set(w, h); updateKeepLabel(); ResPin.tick(true); }
             refresh();
             // Settle passes: AE can recentre 3D layers by itself a moment after the resize. Each pass checks every layer
             // against its target and corrects only what is off (see _qceSettlePass in host.jsx).
@@ -1487,7 +1500,7 @@
   // ---------------------------------------------------------
   var EasyLayerLabels = {
     key: "easyLayerLabels",
-    defaults: { adj: 13, sol: 14 }, // ADJ -> Fuchsia, SOL -> Cyan (per the spec example)
+    defaults: { adj: 13, sol: 14, automask: 11 }, // ADJ -> Fuchsia, SOL -> Cyan (per the spec example); Auto Mask -> Orange
 
     load: function () {
       try {
@@ -1500,11 +1513,15 @@
     // Returns the assigned label index for a tool id, or "" if none is set.
     get: function (toolId) {
       var map = this.load();
+      if (toolId === "automask") {                                  // Auto Mask: never picked = Orange, picked "None" is stored as 0
+        if (!map.hasOwnProperty(toolId)) { return this.defaults.automask; }
+        return map[toolId] > 0 ? map[toolId] : "";
+      }
       return map.hasOwnProperty(toolId) ? map[toolId] : "";
     },
     set: function (toolId, labelIndex) {
       var map = this.load();
-      if (labelIndex === "" || labelIndex === null || labelIndex === undefined) { delete map[toolId]; }
+      if (labelIndex === "" || labelIndex === null || labelIndex === undefined) { if (toolId === "automask") { map[toolId] = 0; } else { delete map[toolId]; } }
       else { map[toolId] = parseInt(labelIndex, 10); }
       this.save(map);
     }
@@ -2059,12 +2076,12 @@
         ActivePalette.set(hex, { persist: false, source: "wheel" });   // window.activePaletteColor, every frame
       }
 
-      // ---- Material You face: same geometry + hit-testing as Glass (disc RD, arc A0..A1), different drawing ----
+      // ---- Material You face: same geometry + hit-testing as Base (disc RD, arc A0..A1), different drawing ----
       // Still = "Radial petals": 6 rings of radial capsules round a neutral centre pip. While the colour is being changed the dots
       // morph into the "Cookie bloom": a continuous hue / saturation disc in a 12-lobed scalloped edge (see morph in create()).
       // Brightness = a thick tonal pill track with a tall primary handle, haloed in the card colour.
       var MAT_RINGS = 6, mc = null;
-      function isMaterial() { return true; }   // Glass style removed: the petals face is the only wheel face
+      function isMaterial() { return true; }   // Base style removed: the petals face is the only wheel face
       function matColors() {
         if (mc) { return mc; }
         var cs = window.getComputedStyle(document.documentElement);
@@ -3608,6 +3625,26 @@
         '</div>' +
 
         '<div class="ta-section">' +
+          '<h2 class="ta-title ta-title-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9.5" cy="12" r="3.5"/><path d="M14 9.5h4M14 14.5h4"/></svg><span>Auto Mask</span></h2>' +
+          '<div class="chips">' +
+            '<label class="chip"><input type="radio" name="am-mode" value="add" checked><span>Add</span></label>' +
+            '<label class="chip"><input type="radio" name="am-mode" value="subtract"><span>Subtract</span></label>' +
+            '<label class="chip"><input type="radio" name="am-mode" value="intersect"><span>Intersect</span></label>' +
+          '</div>' +
+          '<label class="chip chip-solo"><input type="checkbox" id="am-dup" checked><span>Duplicate the image layer</span></label>' +
+          '<div class="chips">' +
+            '<label class="chip"><input type="checkbox" id="am-hide" checked><span>Hide shape layer</span></label>' +
+            '<label class="chip"><input type="checkbox" id="am-del"><span>Delete shape layer</span></label>' +
+          '</div>' +
+          '<label class="chip chip-solo"><input type="checkbox" id="am-inv"><span>Invert mask</span></label>' +
+          '<div class="param">' +
+            '<label for="am-feather">Feather (px)</label>' +
+            '<input class="num" type="number" id="am-feather" min="0" max="500" step="1" value="0">' +
+          '</div>' +
+          '<button class="btn-apply" data-tool-action="auto-mask" title="Select the shape layer (or just some of its paths) and the image layer. Without an image layer, the first image under the shape is used.">Mask Image With Shape</button>' +
+        '</div>' +
+
+        '<div class="ta-section">' +
           '<h2 class="ta-title ta-title-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v4l-3 3-3-3zM12 10v10M4 20h16"/></svg><span>Trim to Playhead</span></h2>' +
           '<div class="chips">' +
             '<label class="chip"><input type="radio" name="trim-edge" value="in" checked><span>In Point</span></label>' +
@@ -3724,6 +3761,11 @@
         for (ri = 0; ri < rndChips.length; ri++) { rndChips[ri].addEventListener("change", function (e) { if (e.target.checked) { rndSync(e.target.value); } }); }
       })();
 
+      (function () {                                   // Auto Mask: Delete shape layer replaces Hide, so Hide is greyed out while Delete is on
+        var amDel = wrap.querySelector("#am-del"), amHide = wrap.querySelector("#am-hide");
+        if (amDel && amHide) { amDel.addEventListener("change", function () { amHide.disabled = amDel.checked; }); }
+      })();
+
       (function () {
         var seqBox = wrap.querySelector("#br-seq"), seqFields = wrap.querySelector("#br-seq-fields");
         if (seqBox && seqFields) { seqBox.addEventListener("change", function () { seqFields.hidden = !seqBox.checked; }); }
@@ -3756,6 +3798,18 @@
             call = Bridge.call("TOOLS_precomposeTogether", [wrap.querySelector("#precomp-move-attrs").checked]);
           } else if (action === "duplicate-precomp-deep") {
             call = Bridge.call("TOOLS_duplicatePrecompDeep", [wrap.querySelector("#dupdeep-folder").checked]);
+          } else if (action === "auto-mask") {
+            var amFeather = parseFloat(wrap.querySelector("#am-feather").value);
+            if (!isFinite(amFeather) || amFeather < 0) { amFeather = 0; }
+            call = Bridge.call("TOOLS_autoMask", [JSON.stringify({
+              mode: wrap.querySelector('input[name="am-mode"]:checked').value,
+              dup: wrap.querySelector("#am-dup").checked,
+              hide: wrap.querySelector("#am-hide").checked,
+              del: wrap.querySelector("#am-del").checked,
+              inverted: wrap.querySelector("#am-inv").checked,
+              label: EasyLayerLabels.get("automask"),
+              feather: amFeather
+            })]);
           } else if (action === "trim") {
             var edge = wrap.querySelector('input[name="trim-edge"]:checked').value;
             call = Bridge.call("TOOLS_trimToPlayhead", [edge]);
@@ -4404,7 +4458,7 @@
   // Lives in the Tools tab as one box ("Keyframe Timing"); UtilityTools.render() appends KeyframeTiming.render().
   // While the box is on screen the selection and the playhead are polled (KT_state), so the fields stay live.
   // Time fields read / write M:SS:FF (minutes : seconds : frames). A bare number is frames, like After Effects.
-  // Look: Glass = dark inset well + accent handles. Material You = tonal surface + primary range + tertiary playhead
+  // Look: Base = dark inset well + accent handles. Material You = tonal surface + primary range + tertiary playhead
   // (css/mt-keyframes.css, section "Material You").
   // ---------------------------------------------------------
   var ICON_PLAYHEAD_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v13M7 12l5 5 5-5M5 21h14"/></svg>';
@@ -4568,7 +4622,7 @@
           paint();
         });
       }
-      var timer = 0, away = 0;
+      var timer = 0, away = 0, slowN = 0;
       function stop() { if (timer) { clearInterval(timer); timer = 0; } }
       timer = setInterval(function () {
         // Stops once the box has been gone for a few ticks (tab left). A box in the dynamic island stays connected and keeps updating.
@@ -4577,6 +4631,9 @@
         // fixCursor-H: no host call while the pointer is in the panel (each one resets the cursor); a drag in the box keeps full speed.
         if (window.__mtMoving && !document.documentElement.classList.contains("mt-scrubbing")) { return; }
         if (window.__mtSettingsOpen && window.__mtSettingsOpen()) { return; }   // Settings window open: rest
+        if (document.hidden) { return; }   // cursorFix-K: panel not visible: rest
+        // cursorFix-K: a drag in the box keeps the full 500 ms; with the pointer away only every 3rd tick (1.5 s) calls After Effects
+        if (!document.documentElement.classList.contains("mt-scrubbing") && (++slowN % 3) !== 0) { return; }
         tick(false);
       }, self.POLL_MS);
       self.tick = tick;
@@ -4738,7 +4795,7 @@
         themeRgb: ThemeState.rgb,
         bgHex: bgHex,
         bgRgb: bgRgb,
-        // Panel style scheme ("light" | "dark", = <html data-theme>: Glass auto/pinned light-dark, or Material You's
+        // Panel style scheme ("light" | "dark", = <html data-theme>: Base auto/pinned light-dark, or Material You's
         // scheme) + the panel's EFFECTIVE background color, so NeuCurve can switch to its light look by itself.
         scheme: Curve.scheme(),
         panelBgHex: Curve.panelBg(),
@@ -5506,7 +5563,7 @@
     applyCardSurfaces: function (hex) {
       var rgb = this.hexToRgbChannels(hex) || this.hexToRgbChannels(this.defaultColor);
       var root = document.documentElement.style;
-      // Glass tiers (css/glass-theme.css): --surface / --surface-hover are TRANSLUCENT (0.75 / 0.85 alpha,
+      // Base tiers (css/base-theme.css): --surface / --surface-hover are TRANSLUCENT (0.75 / 0.85 alpha,
       // matching --surface-card / --surface-hover there); --surface-sunken and the *-solid twins stay
       // opaque because saber-ring masks and gradient layers paint on top of them.
       root.setProperty("--panel-bg", this.offsetRgb(rgb, 0));
@@ -5769,6 +5826,8 @@
 
       ThemeState.hex = effectiveHex;
       ThemeState.rgb = er + "," + eg + "," + eb;
+      window.__mtAccent = effectiveHex;   // current Theme color (Banzal no longer reads it)
+      try { window.dispatchEvent(new CustomEvent("mt-accent", { detail: effectiveHex })); } catch (e) { }
       if (window.MTMaterial) { window.MTMaterial.setSeed(effectiveHex); }   // Material You palette follows Theme color
       Curve.sync();
     },
@@ -5781,7 +5840,7 @@
       var optionsHtml = '<option value="">None</option>' +
         LAYER_LABELS.map(function (l) { return '<option value="' + l.index + '" data-hex="' + l.hex + '">' + l.name + "</option>"; }).join("");
 
-      list.innerHTML = TABS["easy-layer"].tools.map(function (tool) {
+      list.innerHTML = TABS["easy-layer"].tools.concat([{ id: "automask", name: "Auto Mask (masked layer)" }]).map(function (tool) {
         var current = EasyLayerLabels.get(tool.id);
         var swatchHex = "transparent";
         for (var i = 0; i < LAYER_LABELS.length; i++) {
@@ -5991,10 +6050,10 @@
         bgRaf = 0;
         var v = bgPending; bgPending = null;
         if (!v) { return; }
-        // ONE background colour for both styles (Glass + Material You): saved once in "mtx.bgColor" and mirrored into the
+        // ONE background colour for both styles (Base + Material You): saved once in "mtx.bgColor" and mirrored into the
         // Material You palette (js/mt-material.js), so switching style keeps the colour you picked.
         Store.set("bgColor", v);
-        if (document.documentElement.getAttribute("data-ui-theme") === "material" && window.MTMaterial) { window.MTMaterial.setBg(v); return; }   // Glass inline colour is re-applied when you switch back
+        if (document.documentElement.getAttribute("data-ui-theme") === "material" && window.MTMaterial) { window.MTMaterial.setBg(v); return; }   // Base inline colour is re-applied when you switch back
         self.applyColor(v);
         if (window.MTMaterial) { window.MTMaterial.setBg(v); }
       }
@@ -6004,14 +6063,14 @@
       });
       $("bg-reset").addEventListener("click", function () {         // back to the default background colour - for both styles
         Store.remove("bgColor");
-        if (document.documentElement.getAttribute("data-ui-theme") === "material") { return; }   // Material You is cleared in mt-uitheme.js; Glass is re-synced when you switch back
+        if (document.documentElement.getAttribute("data-ui-theme") === "material") { return; }   // Material You is cleared in mt-uitheme.js; Base is re-synced when you switch back
         self.applyColor(null); $("bg-color").value = self.defaultColor;
         if (window.MTMaterial) { window.MTMaterial.setBg(null); }
       });
-      document.addEventListener("mt-glass-mode", function () {      // Light/Dark picked on Glass: a custom background colour pins every surface inline and would hide the change
+      document.addEventListener("mt-base-mode", function () {      // Light/Dark picked on Base: a custom background colour pins every surface inline and would hide the change
         if (Store.get("bgColor")) { Store.remove("bgColor"); self.applyColor(null); }
       });
-      document.addEventListener("mt-uitheme", function (e) {       // back on Glass: re-apply the shared background colour (it may have been changed / reset while Material You was on)
+      document.addEventListener("mt-uitheme", function (e) {       // back on Base: re-apply the shared background colour (it may have been changed / reset while Material You was on)
         if (!e.detail || e.detail.name === "material") { return; }
         self.applyColor(Store.get("bgColor") || null);
       });
@@ -6174,10 +6233,10 @@
         Store.remove("bgOrig"); if ($("bg-original-color")) { $("bg-original-color").checked = true; } document.documentElement.classList.remove("mt-bg-gray");
         if (Node) { Node.clearSlot("bg-image"); Node.clearSlot("bg-motion-video"); }
         Idle.reset();
-        if (window.MTUiTheme) { window.MTUiTheme.reset(); }      // Settings > Style back to Glass
+        if (window.MTUiTheme) { window.MTUiTheme.reset(); }      // Settings > Style back to Base
         if (window.MTAnim) { window.MTAnim.reset(); }            // Settings > Tab animation back to Smooth / 100% / Soft
         if (window.MTNav) { window.MTNav.reset(); }              // Settings > Navigation back to Left
-        if (window.MTPro) { window.MTPro.reset(); }              // Settings > Density / Glass blur / Toast back to default
+        if (window.MTPro) { window.MTPro.reset(); }              // Settings > Density / Toast back to default
         Motion.set(true);
         if ($("anim-enabled")) { $("anim-enabled").checked = true; }
         Store.remove("autoParent"); Store.remove("presetFolder");
@@ -6375,7 +6434,7 @@
       }
 
       // Search works by hiding/showing the rows that are already in the DOM instead of rebuilding the list
-      // on every keystroke: rebuilding hundreds of glass cards per key press made the panel stutter, tear
+      // on every keystroke: rebuilding hundreds of translucent cards per key press made the panel stutter, tear
       // and throw the scroll position around. Rows whose data-search text lacks any typed word get
       // .is-filtered (display: none); folders left with no visible rows and the group headings follow.
       function applyFilter() {
@@ -8040,9 +8099,9 @@
   // Theme sync with the After Effects UI brightness
   // ---------------------------------------------------------
   function syncTheme() {
-    // Glass: Settings > Light / Dark can pin the scheme ("mtx.glassMode" light|dark); "Auto" = follow the AE UI below.
+    // Base: Settings > Light / Dark can pin the scheme ("mtx.baseMode" light|dark); "Auto" = follow the AE UI below.
     if (document.documentElement.getAttribute("data-ui-theme") !== "material") {
-      var gm = null; try { gm = localStorage.getItem("mtx.glassMode"); } catch (e) {}
+      var gm = null; try { gm = localStorage.getItem("mtx.baseMode") || localStorage.getItem("mtx.glassMode"); } catch (e) {}
       if (gm === "light" || gm === "dark") { document.documentElement.setAttribute("data-theme", gm); return; }
     }
     if (!cs || !FOLLOW_HOST_THEME) { return; }
@@ -8067,6 +8126,7 @@
     showTab: showTab,
     runTool: runTool,
     SaveFrame: SaveFrame,
+    autoMaskLabel: function () { return EasyLayerLabels.get("automask"); },
     currentTab: function () { return currentTab; }
   };
 

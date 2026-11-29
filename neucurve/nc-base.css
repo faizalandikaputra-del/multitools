@@ -1,5 +1,5 @@
-/* NeuCurve - nc-glass.css
-   Aligns the Curve tab with the panel's "Clean Dark Glassmorphism" palette (css/glass-theme.css in the
+/* NeuCurve - nc-base.css
+   Aligns the Curve tab with the panel's "Clean Dark" palette (css/base-theme.css in the
    parent panel): same #16161a base, same hairline border, same tiering. The Curve tab stays SOLID on
    purpose (see README "CURVE TAB BACKGROUND") - so this only swaps NeuCurve's own hard-coded greys for
    the panel's, it adds no transparency or blur.

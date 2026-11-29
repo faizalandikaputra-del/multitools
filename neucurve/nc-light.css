@@ -1,5 +1,5 @@
 /* NeuCurve - LIGHT look, PRE-GENERATED static stylesheet (companion to nc-light.js / nc-theme-sync.js).
-   Every rule is scoped to html.mt-light, which nc-theme-sync.js adds whenever the panel style is light (Glass light,
+   Every rule is scoped to html.mt-light, which nc-theme-sync.js adds whenever the panel style is light (Base light,
    Material You light, or a light Background color). It is the same output nc-light.js builds at runtime from NeuCurve's own
    CSS (neutral colors inverted, accent yellow kept, dark text on the APPLY button kept), shipped as a file so the light
    look never depends on the browser letting the script read the stylesheets. Regenerate it when NeuCurve's CSS changes. */

@@ -1,7 +1,7 @@
 /* Multi Tool - mt-palette-ui.css
    Color Palette tab redesign: hero strip, sliding segmented control, palette strips, the swatch menu (Shape / Text Fill + Stroke),
    the floating color wheel (round button + popover in a panel corner) and the Settings > Color wheel previews.
-   JS: js/main.js (ColorPalette, CPWheel), js/mt-palette-pro.js (Settings). Glass is the base; light and Material You override at the end.
+   JS: js/main.js (ColorPalette, CPWheel), js/mt-palette-pro.js (Settings). Base is the base; light and Material You override at the end.
    CEF 74 safe: no flex-gap, inset shorthand or aspect-ratio. */
 
 /* ---------- spring curves used below ---------- */

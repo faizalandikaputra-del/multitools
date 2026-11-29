@@ -7,7 +7,7 @@
      Settings window by js/mt-settings-remote.js, exactly like the Density cards in js/mt-pro.js
    - the icon bar is built from the capsule cards PanelRefinements already made (.ta-group): each card's own header icon
      and label are reused, so a new Tools section shows up here with no extra code
-   - look: css/mt-tools-layout.css (Glass + Material You). Load AFTER js/mt-newtools.js. ES5. */
+   - look: css/mt-tools-layout.css (Base + Material You). Load AFTER js/mt-newtools.js. ES5. */
 (function () {
   "use strict";
   var root = document.documentElement, panel = document.getElementById("panel");
@@ -28,11 +28,16 @@
   function tabTitle() { var t = $("panel-title"); return t ? t.textContent : ""; }
   function isTools() { return COMPACT_TABS.indexOf(tabTitle()) >= 0; }
   function selKey() { var t = tabTitle(); return t === "Tools" ? SEL : SEL + "." + t; }
+  // A card dragged onto the dynamic island stays in its tab (the island gets a live copy, js/mt-island-boxes.js).
+  // Its icon in the bar gets a dot while the copy is in the island.
+  function items(h) { return Array.prototype.slice.call(Element.prototype.querySelectorAll.call(h, ":scope > .ta-group")); }
   function labelOf(g) { var l = g.querySelector(".ta-group-label"); return l ? l.textContent.replace(/\s+/g, " ").trim() : ""; }
   function iconOf(g) {
     var s = g.querySelector(".ta-group-ico svg");
     return s ? s.outerHTML : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/></svg>';
   }
+  function isPinned(g) { try { return !!(window.MTBoxes && window.MTBoxes.isPinned && window.MTBoxes.isPinned(g.getAttribute("data-box-key"))); } catch (e) { return false; } }
+  function islandOn() { try { return !!(window.MTIsland && window.MTIsland.isEnabled && window.MTIsland.isEnabled()); } catch (e) { return false; } }
 
   // A card the bar had to open (it was collapsed) is closed again when it is deselected / the layout goes back to Normal.
   function openCard(g) {
@@ -55,7 +60,7 @@
   function host() { var g = panel && panel.querySelector(".ta-group"); return g ? g.parentNode : null; }
 
   function select(h, i) {
-    var groups = qa(h, ":scope > .ta-group"), btns = qa(h, ":scope > .mtt-bar .mtt-ico"), k;
+    var groups = items(h), btns = qa(h, ":scope > .mtt-bar .mtt-ico"), k;
     if (i < 0 || i >= groups.length) { i = 0; }
     for (k = 0; k < groups.length; k++) {
       var on = k === i;
@@ -70,14 +75,14 @@
     var bar = h.querySelector(":scope > .mtt-bar");
     if (bar) { bar.parentNode.removeChild(bar); }
     h.classList.remove("mtt-host");
-    qa(h, ":scope > .ta-group").forEach(function (g) { g.classList.remove("mtt-on"); restoreCard(g); });
+    items(h).forEach(function (g) { g.classList.remove("mtt-on"); restoreCard(g); });
   }
 
   function enhance() {
     var h = host();
     if (!h || !isTools()) { return; }
     if (layout() !== "compact") { teardown(h); return; }
-    var groups = qa(h, ":scope > .ta-group");
+    var groups = items(h);
     if (!groups.length) { return; }
     var sig = groups.map(labelOf).join("|"), bar = h.querySelector(":scope > .mtt-bar");
     if (bar && bar.getAttribute("data-sig") === sig) { return; }
@@ -90,13 +95,26 @@
     bar.setAttribute("aria-label", tabTitle());
     bar.setAttribute("data-sig", sig);
     bar.innerHTML = groups.map(function (g, i) {
-      var name = esc(labelOf(g));
-      return '<button type="button" class="mtt-ico" role="tab" aria-selected="false" data-i="' + i + '" style="--i:' + i + '" title="' + name + '" aria-label="' + name + '">' + iconOf(g) + "</button>";
+      var name = esc(labelOf(g)), pin = isPinned(g);
+      return '<button type="button" class="mtt-ico' + (pin ? " is-pinned" : "") + '" role="tab" aria-selected="false" data-i="' + i + '" style="--i:' + i + '" title="' + name + (pin ? " (in the island)" : "") + '" aria-label="' + name + (pin ? ", in the island" : "") + '">' + iconOf(g) + "</button>";
     }).join("");
     bar.addEventListener("click", function (e) {
       var b = e.target; while (b && b !== bar && !(b.classList && b.classList.contains("mtt-ico"))) { b = b.parentNode; }
       if (b && b !== bar) { select(h, parseInt(b.getAttribute("data-i"), 10)); }
     });
+    // Drag an icon onto the dynamic island = the whole card moves there (js/mt-island-boxes.js, same as dragging its header in the Normal layout).
+    // The card stays in the tab; the island gets a live copy (a second drag of a pinned icon only says "Already pinned").
+    bar.addEventListener("dragstart", function (e) {
+      var b = e.target, g, key;
+      while (b && b !== bar && !(b.classList && b.classList.contains("mtt-ico"))) { b = b.parentNode; }
+      if (!b || b === bar) { return; }
+      g = items(h)[parseInt(b.getAttribute("data-i"), 10)];
+      key = g ? g.getAttribute("data-box-key") : "";
+      if (!key || !window.MTBoxes || !islandOn()) { e.preventDefault(); return; }
+      try { e.dataTransfer.setData(window.MTBoxes.mime || "text/mt-box", key); e.dataTransfer.setData("text/plain", labelOf(g)); e.dataTransfer.effectAllowed = "copy"; } catch (er) { }
+      root.classList.add("mt-dragging-tool");
+    });
+    bar.addEventListener("dragend", function () { root.classList.remove("mt-dragging-tool"); });
     bar.addEventListener("keydown", function (e) {   // arrow keys move between the icons, like any tab list
       var d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
       if (!d) { return; }
@@ -104,6 +122,7 @@
       e.preventDefault(); select(h, next);
       var nb = qa(bar, ".mtt-ico")[next]; if (nb) { nb.focus(); }
     });
+    qa(bar, ".mtt-ico").forEach(function (b) { b.draggable = true; });
     h.classList.add("mtt-host");
     h.insertBefore(bar, h.firstChild);
     // Entrance: the icons pop in one after another (css .mtt-bar.is-fresh). The class is dropped afterwards so a held
@@ -146,6 +165,20 @@
     whLastStep = now;
     select(bar.parentNode, next);
   }, { passive: false, capture: true });
+
+  // A copy of a card went to / left the island: update the dots in place (no rebuild, so no pop-in animation).
+  window.addEventListener("mt-boxes-changed", function () {
+    var h = isTools() ? host() : null, bar = h && h.querySelector(":scope > .mtt-bar"), list, btns, k;
+    if (!h || layout() !== "compact" || !bar) { return; }
+    list = items(h); btns = qa(bar, ".mtt-ico");
+    if (list.length !== btns.length) { return; }
+    for (k = 0; k < list.length; k++) {
+      var pin = isPinned(list[k]), name = labelOf(list[k]);
+      btns[k].classList.toggle("is-pinned", pin);
+      btns[k].title = name + (pin ? " (in the island)" : "");
+      btns[k].setAttribute("aria-label", name + (pin ? ", in the island" : ""));
+    }
+  });
 
   // The tab is rebuilt on every tab switch, and mt-newtools.js renames / rebuilds some cards a moment later: run again.
   var timers = [];

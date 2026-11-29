@@ -202,15 +202,15 @@ body.is-bg-edit .bg-editor {
 .bg-editor-row input[type="range"] { flex: 1; min-width: 0; }
 .bg-editor-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-1); }
 
-/* ---------- Sidebar glass tokens ---------- */
+/* ---------- Sidebar base tokens ---------- */
 :root {
-  --sidebar-glass-bg: rgba(40, 40, 40, 0.4);
-  --sidebar-glass-blur: 8px;
-  --sidebar-glass-edge: rgba(255, 255, 255, 0.08);
+  --sidebar-base-bg: rgba(40, 40, 40, 0.4);
+  --sidebar-base-blur: 8px;
+  --sidebar-base-edge: rgba(255, 255, 255, 0.08);
 }
 :root[data-theme="light"] {
-  --sidebar-glass-bg: rgba(255, 255, 255, 0.45);
-  --sidebar-glass-edge: rgba(0, 0, 0, 0.08);
+  --sidebar-base-bg: rgba(255, 255, 255, 0.45);
+  --sidebar-base-edge: rgba(0, 0, 0, 0.08);
 }
 
 /* ---------- Layout ---------- */
@@ -222,11 +222,11 @@ body.is-bg-edit .bg-editor {
   gap: var(--space-2);
   display: flex; flex-direction: column; align-items: center;
   padding: var(--space-3) 0;
-  border-right: 1px solid var(--sidebar-glass-edge);
-  /* Glassmorphism: light blur of the background image/GIF/video behind the tab column only */
-  background-color: var(--sidebar-glass-bg);
-  -webkit-backdrop-filter: blur(var(--sidebar-glass-blur));
-  backdrop-filter: blur(var(--sidebar-glass-blur));
+  border-right: 1px solid var(--sidebar-base-edge);
+  /* Translucent style: light blur of the background image/GIF/video behind the tab column only */
+  background-color: var(--sidebar-base-bg);
+  -webkit-backdrop-filter: blur(var(--sidebar-base-blur));
+  backdrop-filter: blur(var(--sidebar-base-blur));
 }
 .tabs {
   display: flex; flex-direction: column; align-items: center; gap: clamp(0.25rem, 2vh, 0.75rem);
@@ -1479,7 +1479,7 @@ body.is-idle .idle-clock {
 }
 .idle-session:empty { display: none; }
 /* Light style with no background image/GIF/video behind the clock: the idle screen is the plain light panel color, so the
-   fixed white text / white-glass chips vanished. Flip to dark text + a frosted white chip. (With a background media the
+   fixed white text / white-translucent chips vanished. Flip to dark text + a frosted white chip. (With a background media the
    clock keeps its white-on-media look, since that is what is actually behind it.) */
 html[data-theme="light"]:not(.has-bg-media) .idle-clock { --idle-clock-color: var(--text, #1c1b20); }
 html[data-theme="light"]:not(.has-bg-media) .idle-date { text-shadow: 0 1px 12px rgba(255, 255, 255, 0.6); opacity: 0.8; }
@@ -1518,8 +1518,8 @@ html[data-theme="light"]:not(.has-bg-media) .idle-message {
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* Frosted glass blur for both chips - guarded like every other backdrop-filter use in this
-   codebase (see glass-theme.css / premium-ornaments.css) so Chromium 74 (AE 2021, predates
+/* Frosted blur for both chips - guarded like every other backdrop-filter use in this
+   codebase (see base-theme.css / premium-ornaments.css) so Chromium 74 (AE 2021, predates
    backdrop-filter) just keeps the plain translucent rgba() background above instead. */
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .idle-session, .idle-message {

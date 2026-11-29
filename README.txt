@@ -354,12 +354,9 @@ CSS "Background editor" di css/style.css. Variabel --bg-zoom/--bg-pos-x/--bg-pos
 #bg-layer dan #bg-motion-layer (bukan :root) supaya drag tetap ringan. Berlaku untuk gambar dan GIF/video.
 Tanpa background yang dipilih, tombolnya hanya memunculkan pesan.
 
-
 [fixed9] Slider fix (Adjust background): fill-trail synced on JS value changes (hook in js/panel-refinements.js + explicit calls in Settings.applyOpacity/syncBgControls), assets cache-busted with ?v=8 in html/index.html.
 
-
 [fixed10] REMOVED: falling stars / shooting stars (js/falling-stars.js, js/global-bg.js, css/falling-stars.css + their canvases). ADDED: ambient circles now move to random positions (js/ambient-orbs.js) and blink slowly (css/ambient-orbs.css). Tune speed in MOVE_MIN_S / MOVE_MAX_S (js) and the orbBlink durations + opacity range in css. The Curve tab (neucurve/nc-particles.js) still has its own small falling-circle particles; delete the nc-particles.js script line in neucurve/index.html to remove them too.
-
 
 FIX: NEUCURVE BACKGROUND GRADIENT + LARGE GRAPH EDITOR THEME (fixed15)
 ----------------------------------------------------------------------
@@ -379,7 +376,6 @@ FIX: NEUCURVE BACKGROUND GRADIENT + LARGE GRAPH EDITOR THEME (fixed15)
      in standalone windows exactly as it does in the iframe, reads it on load, follows it live, and asks the panel
      for a fresh copy on open. Iframe behavior is unchanged.
    - html/index.html: main.js cache-bust bumped to ?v=10.
-
 
 LIVE AUTO APPLY (fixed16)
 -------------------------
@@ -401,7 +397,6 @@ NeuCurve Settings > Auto Apply (existing toggle) now behaves like a live link to
 Files: neucurve/nc-live.js + nc-live.css (new), assets/index.js (small patches: __ncLive hooks, ZL(), NC_liveRun
 bridge), jsx/host.jsx (end of file).
 
-
 TEXTFLEX (fixed: "textTotal is not defined")
 -----------------------------------------
 After Effects only defines textIndex / textTotal inside an Expression Selector's Amount, so an expression written
@@ -410,7 +405,6 @@ directly on an animator property (Position, Opacity, ...) errors out. TextFlex t
 In-Out, Markers, Overshoot/Ease), and each checked property just holds the value typed in the panel. Text > More
 Options > Anchor Point Alignment is set to [0,0] and Grouping follows Based On. Re-applying replaces the old animator.
 Files: jsx/host.jsx (TF_apply, _tfAmountExpr), js/main.js (TextFlex tab - UI unchanged).
-
 
 CURVE TAB: GRADIENT ONLY BEHIND THE GRAPH + COMPACT LIVE BADGE
 --------------------------------------------------------------
@@ -496,8 +490,6 @@ the sliders. Files: neucurve/nc-bg.js (buildPreview/layoutPreview), neucurve/nc-
 v12 - Rain is calmer: fall speed reduced ~37% (neucurve/nc-particles.js CONFIG.rain.speed 300-520 -> 190-330 px/s).
 Tweak that one line to taste.
 
-
-
 CURVE TAB: "FLOW" LOOK (neucurve/nc-flow.css + nc-flow.js)
 -----------------------------------------------------------
 The Curve (NeuCurve) tab now follows the Flow reference layout:
@@ -533,7 +525,6 @@ lightens the Graph Background image under the curve) + a radial-gradient halo be
 neucurve/nc-flow.css (end): glow under the selected preset tile, under the active model tab, the accent divider bar,
 the star and a light one on APPLY. Tune LAYERS/HALO_* in nc-glow.js; remove the "GLOW" block in nc-flow.css to drop the rest.
 
-
 v13 - SMOOTHER CURVE GLOW, NEUCURVE COLORS INDEPENDENT, SCALE UI
 -----------------------------------------------------------------
 1) Curve glow smoother (neucurve/nc-glow.js): the glow is now 22 thin stacked strokes whose opacities are computed
@@ -561,7 +552,6 @@ width 32px, #141414) that extends the model rail downward. The Flow layout remov
 area, so the strip ended up on top of the buttons. Fix: neucurve/nc-flow.css hides .sidebar-extension-bg
 (next to the "landscape" rule near the end of the layout section).
 
-
 CURVE TAB - EASE BUTTONS, INVERT, LANDSCAPE LAYOUT
 ---------------------------------------------------
 - Row under the value pill is now:  [Ease Out] [Ease] [Ease In]  APPLY  gear.  They apply NeuCurve's built-in
@@ -575,7 +565,6 @@ CURVE TAB - EASE BUTTONS, INVERT, LANDSCAPE LAYOUT
 - nc-flow.js remeasure(): re-fires the bundle's resize listener when the graph box changes size, otherwise the graph
   stayed at its old height and was cut off at the bottom.
 
-
 CURVE TAB - THINNER GLOW + PREVIEW BALL RANGE
 ---------------------------------------------
 - Glow is much lighter now. Curve: neucurve/nc-glow.js  GLOW_PEAK .50->.26, GLOW_SIGMA 11->4.5, GLOW_RADIUS 36->15,
@@ -586,12 +575,10 @@ CURVE TAB - THINNER GLOW + PREVIEW BALL RANGE
   touches the start of the line and at t=1 its right edge touches the end (assets/index.js, component with
   "preview-track-wrapper": calc(5px + (100% - 10px) * value); 5px = half of the 10px ball in nc-flow.css).
 
-
 CURVE TAB - EASE BUTTON ICONS
 -----------------------------
 Ease Out / Ease / Ease In buttons use the keyframe-shaped icons copied from the Flow reference (nc-flow.js: kf() helper +
 ICON.easeOut / ease / easeIn, 25x25 filled SVG paths; sized in nc-flow.css, "Ease Out / Ease / Ease In: keyframe icons").
-
 
 CURVE TAB: GRAPH MORPH ANIMATION (neucurve/nc-morph.js + nc-morph.css)
 -----------------------------------------------------------------------
@@ -621,7 +608,6 @@ The Settings popup (neucurve/assets/index.js, component with the "Settings | Gui
 (the header now only shows "Settings") and the "Visit Website" button above the version number is gone. The version
 label (v2.10.0) stays.
 
-
 v15 - CURVE TAB: LANDSCAPE MODE TABS (WHEEL + MORPH), RIGHT SIDE CUT OFF, FLICKER GUARDS
 -----------------------------------------------------------------------------------------
 1) Landscape: mouse wheel over the mode tabs did nothing and switching modes did not animate. Root cause: the compiled
@@ -638,7 +624,6 @@ v15 - CURVE TAB: LANDSCAPE MODE TABS (WHEEL + MORPH), RIGHT SIDE CUT OFF, FLICKE
    g.nc-glow (nc-glow / nc-morph rewrite those constantly); (c) remeasure() stops firing resize if the graph box keeps
    changing size (more than 6 times in 1 s), which would otherwise show as blinking. Cache-bust ?v=15 added to
    nc-flow / nc-morph in neucurve/index.html.
-
 
 [v17] NEUCURVE: RIGHT COLUMN, ICONS, GRADIENT MENU, HOVER POLISH
 -----------------------------------------------------------------
@@ -756,9 +741,7 @@ the pointer lights up in the theme colour, a press pulses the field, holding rep
 Shift = x10 (click, ArrowUp/ArrowDown, wheel), and the mouse wheel steps a FOCUSED field only. min / max / step are
 respected and "input" / "change" events fire as before. Opt out per field with data-native="true".
 
-
 v13 - Curve tab Particles: denser and smoother (neucurve/nc-particles.js). CONFIG.density 1/7000 -> 1/2600, max 70 -> 160, min 8 -> 22; fades use smoothstep easing, sideways sway is time-based (no jitter when speed varies), softer sprite edge, high-quality image smoothing, re-entry pause 1.8s -> 0.6s, frame dt clamp 50ms -> 34ms. Too busy? lower CONFIG.density (e.g. 1/3500) or CONFIG.max. Rain is unchanged.
-
 
 AUTO UPDATE ("Update Now")  -  v1.1.0
 -------------------------------------
@@ -805,7 +788,6 @@ own UI colour via --nc-ui-rgb). Any new page added to the extension must load th
 
 v1.1.3 note - Settings now always opens from the top: Settings.open() in js/main.js focused the "Done" button (bottom of the dialog) with a plain
 focus(), which scrolled the dialog down to it. It now uses focus({ preventScroll: true }) and resets the dialog's scrollTop to 0.
-
 
 INTERFACE STYLE: GLASS / MATERIAL YOU  (Settings > Style)
 ---------------------------------------------------------
@@ -898,7 +880,6 @@ In a light style with no background image/GIF/video, the idle clock, date and th
 use dark text on a frosted white chip (css/style.css) instead of the old fixed white, which disappeared on the light panel color.
 With a background media set, the clock keeps its white look. Dark style is unchanged.
 
-
 FIX: NEUCURVE GRAPH SQUASHED IN LANDSCAPE WHEN THE PRESET PANEL IS DRAGGED LEFT
 -------------------------------------------------------------------------------
 Dragging the vertical divider to the left makes the graph column narrow. A saved Graph Size (Settings > Graph Size, also the
@@ -950,7 +931,6 @@ connected to a single resolved address, so a dead one meant a timeout, and a lat
   package is still validated before anything is copied.)
 - The error text now says what was tried, e.g. "api: node: 140.82.x.x ETIMEDOUT, ... / os: ps-noreply | web: ...".
 - PowerShell request timeout 30 s -> 25 s (so it reports its own result before the 45 s overall limit).
-
 
 AUTO UPDATE v2 (RE-Faster style)  -  supersedes "AUTO UPDATE" above
 -------------------------------------------------------------------
@@ -1023,7 +1003,6 @@ tiles stopped springing back on release. mt-smooth.css now restores the elastic 
 (colour / shadow / opacity keep the hover-polish timing). Verified by reading the computed transition in Chromium with the
 real stylesheet order.
 
-
 TAB ANIMATION MENU (Settings > Tab animation)
 ---------------------------------------------
 Pick how cards enter when you switch tabs: Smooth (default, unchanged), Glide (follows the sidebar: down = cards rise from
@@ -1035,7 +1014,6 @@ With the default choice nothing is set on <html>, so the panel behaves exactly a
 staggerCards() keeps .mt-stagger as long as MTAnim.cleanupMs() says (slow speeds / Cascade need more than 900 ms), and the
 settings-reset handler calls MTAnim.reset(). Not scaled by Speed: the sidebar highlight (mt-smooth.js sets its own duration)
 and the 110 ms leave fade (showTab() waits for exactly that long).
-
 
 CURVE SETTINGS WINDOW = FLOW STYLE
 --------------------------------------------
@@ -1063,7 +1041,6 @@ so the panel width decides how many boxes fit in a row, every box stays square a
 The old "Grid Columns" slider (3-8) no longer changes anything. Smallest box size: --nc-tile-min in nc-fix22.css.
 To go back to fixed columns, delete the nc-fix22.css line from neucurve/index.html.
 
-
 CURVE TAB VIEW: GRAPH ONLY / PRESETS ONLY (nc-view.css + nc-view.js)
 ----------------------------------------------------------------------
 Curve Settings > Behavior > "Curve Tab View" has two toggles that exclude each other (turning one on turns the other off):
@@ -1078,7 +1055,6 @@ Files: neucurve/nc-view.css, neucurve/nc-view.js (linked at the end of neucurve/
 neucurve/nc-settings.js (two toggles + the exclusion), neucurve/nc-settings-extra.css (hint text under a toggle label).
 To remove the feature: delete the nc-view.css / nc-view.js lines from neucurve/index.html.
 
-
 CURVE TAB: TOOL ROWS FIT THE GRAPH COLUMN IN LANDSCAPE (nc-fix23.css)
 ----------------------------------------------------------------------
 In the side-by-side layout the rows under the graph used to overflow the narrow graph column (save-preset icon over the divider,
@@ -1086,13 +1062,11 @@ value pill squeezed to "0", Apply 0px wide, gear outside). Both rows now wrap: i
 keep a minimum width and move to their own line when the column is narrow. Wide columns keep single-line rows. Portrait untouched.
 To go back, delete the nc-fix23.css line from neucurve/index.html.
 
-
 SETTINGS DROPDOWNS NO LONGER CUT OFF (nc-settings.js place(), nc-settings.css .is-up)
 ----------------------------------------------------------------------
 The Background Effect list always opened upward, so near the top of the scroll area its first items were clipped and could not
 be scrolled to. Every Settings dropdown (Layout Mode, Background Effect) now opens downward when it fits, otherwise upward,
 and if neither side has room the list gets its own scrollbar.
-
 
 HANDLE NUMBERS, DROPDOWN CLIP, AUTO WINDOW SIZE (nc-handle.css/js, nc-settings.*, manifest.xml)
 ----------------------------------------------------------------------
@@ -1107,12 +1081,10 @@ HANDLE NUMBERS, DROPDOWN CLIP, AUTO WINDOW SIZE (nc-handle.css/js, nc-settings.*
   manifest.xml: settings window is now 585 x 420-1400 (was fixed 585 x 625) and the window box in nc-settings-extra.css follows
   the window height. Restart After Effects once so CEP reloads the manifest.
 
-
 GRAPH SIZE MENU REMOVED FROM CURVE SETTINGS
 ----------------------------------------------------------------------
 Behavior no longer has the "Graph Size" group (4 sliders + "Reset to Auto"). The graph can still be resized by dragging the small grip
 at the graph's bottom-right corner in the Curve tab (nc-gsize.js is untouched, same neucurve_gWp/gHp/gWl/gHl keys).
-
 
 SETTINGS WINDOW (separate window, like NeuCurve Settings)
 ---------------------------------------------------------
@@ -1188,7 +1160,6 @@ Idle screen: time in After Effects, timer, notes, daily list (js/mt-idle-focus.j
 - Idle timer sound (Settings > Idle screen > Sound): "Anime girl voice" and its speech code were deleted. Options are now "Chime (built-in)" and
   "Custom sound file". Choosing Custom with no file opens the file chooser at once; until a file exists the chime plays. A saved old "voice" value becomes "chime".
 
-
 IDLE SCREEN: SLIDE / TAP TO LEAVE, EDITABLE NOTES + TASKS, UNFINISHED HISTORY
 Mouse movement no longer leaves the idle screen. A bar at the bottom does: Settings > Idle screen > "Leave idle screen by"
 = Slide (drag the round handle to the end of the bar and release) or Tap (click the bar). Esc leaves in both modes.
@@ -1222,7 +1193,6 @@ IDLE SCREEN: TAP MODE LOOK
 Settings > Idle screen > Leave idle screen by > Tap now shows a round beacon button (pulsing rings, "Tap to open" under it,
 no bar) instead of the slide-style pill. Slide mode is unchanged. Styles: css/mt-idle-focus.css ([data-mode="tap"] block);
 the extra tap icon sits next to the chevron inside #iu-handle in html/index.html and is shown only in tap mode.
-
 
 CURVE DRAG SMOOTHNESS, MOVE CURSOR, SETTINGS CONTROLS, MINIMAL TAP SCREEN
 --------------------------------------------------------------------------
@@ -1846,7 +1816,6 @@ fix64 (tooltip: tip sat beside its tile + native browser tooltip leaked through)
   Tested in headless Chromium at UI scale 110% / 120%, rect convention new, old and old-with-wrong-probe (old code was
   13 px off in the last case, new code exact). Not run inside AE.
 
-
 feature (new settings + Favorite pin; Multi Tool and NeuCurve):
   Multi Tool > Settings
     Density        Compact / Normal / Roomy. Scales the spacing tokens (--space-*, --gap-fluid-*) and the tile size.
@@ -1913,9 +1882,7 @@ What: Color Palette tab > Custom Colors: a "Reset" button next to "Save to Custo
 same path as typing the hex: the active palette colour (SOL tile dot), the selected Fill effects and the stored colour all follow. Saved custom swatches are not touched.
 Files: js/main.js (ColorWheel.create: .cw-actions row, .cw-reset handler), css/panel-refinements.css (v10), html/index.html (cache version).
 
-
 fixCopy (wording pass): shortened long help texts and messages in html/index.html, html/settings.html, neucurve/settings.html, js/main.js, js/mt-updater.js, js/mt-bg-preview.js, js/mt-idle-focus.js, jsx/host.jsx, neucurve/nc-extras.js, nc-flow.js. Cause: wordy or inconsistent UI copy, some Indonesian error messages in an English UI. Fix: text only, no logic changed. Indonesian errors in host.jsx and neucurve/assets/index.js now English. "Colour" became "Color". Removed "Enjoy the new features!" from the update toast.
-
 
 NEUCURVE SETTINGS THAT DID NOTHING IN AFTER EFFECTS (fix: nc-settings-live)
 What: Settings > Handle Effects > Handle Glow and Settings > Curve Line > Glow had no visible effect in After Effects. Settings > Handle Effects >
@@ -1935,7 +1902,6 @@ Tested in headless Chromium (not inside After Effects): glow on / off / max, no 
 Not verified here: the look inside AE's CEF. If the glow looks too strong or too weak, tune userLayers() (line) and syncUserHalos() (handle) in
 neucurve/nc-glow.js.
 
-
 NEUCURVE HANDLE EFFECTS + GRAPH SETTINGS NEVER REACHED THE PANEL (fix: nc-pro-sync)
 What: after the glow fix, Settings > Handle Effects and Settings > Graph (grid, curve line) still changed nothing in the Curve tab or in the
 Large Graph Editor window.
@@ -1946,7 +1912,6 @@ Fix: nc-pro.js (v3) onSync() writes {key, val} into this window's localStorage (
 nc-pro.js?v=3.
 Tested in headless Chromium with a stub CSInterface: events from "another window" now apply handle glow, line glow, guide lines, grid and hover
 in index.html and in index.html?ext=graph. Before the fix none of them did. Not verified inside After Effects.
-
 
 NEUCURVE HOTKEYS DID NOTHING IN AFTER EFFECTS (fix: nc-hotkey-focus)
 What: shortcuts set in NeuCurve Settings > Hotkeys did not press the buttons in the panel.
@@ -2844,3 +2809,91 @@ quick-res-custom-ratio (Custom: input berupa rasio, bukan pixel)
 quick-res-fps-merge (Frame Rate dipindah ke dalam Quick Resolution Presets, paling bawah)
   - Perubahan: kartu Frame Rate yang berdiri sendiri dihapus. Isinya (tombol 24/25/30/50/60 + Custom fps + Apply) sekarang blok terakhir di kartu Quick Resolution Presets, di bawah "Keep for new comps". Logika dan id tidak berubah.
   - Files: js/main.js (?v=98), html/index.html, README.txt.
+
+glass-blur-removed (sisa Glass: kontrol Glass blur dihapus)
+  - Perubahan: Glass sudah tidak bisa dipilih (Style hanya Material You). Kontrol tersembunyi "Glass blur" (slider + Default blur) dan kode style-nya di js/mt-pro.js dihapus, karena hanya berlaku di Glass. Kunci mtx.pro.blur yang tersisa di penyimpanan lama tidak dipakai lagi. Density, Toast, dan Settings profile tidak berubah.
+  - Catatan: css/glass-theme.css TIDAK dihapus. Itu lapisan dasar yang dipakai Material You (token --surface, --border, ukuran, dan komponen). Tes tangkapan layar tanpa file itu: kartu tool, label, dan sidebar berubah tampilan (garis tepi dan glow neon, huruf besar). Cabut file itu hanya jika memang ingin tampilan itu.
+  - Files: js/mt-pro.js, js/main.js (komentar), css/mt-pro-settings.css, README.txt.
+
+rename-glass-to-base (nama "Glass" diganti "Base")
+  - Perubahan: css/glass-theme.css menjadi css/base-theme.css, neucurve/nc-glass.css menjadi neucurve/nc-base.css. Semua link, komentar, dan penyebutan "Glass" / "glass-theme" di css, js, html diganti "Base" / "base-theme". Tampilan tidak berubah.
+  - Sengaja tidak diganti: nama internal yang dipakai kode dan data tersimpan (kunci localStorage mtx.glassMode, variabel CSS --glass-*, --sidebar-glass-*, nama fungsi glassMode / setGlassMode, atribut data-ui-theme="glass", kelas .ui-theme-swatch--glass). Mengganti ini bisa menghapus setelan user yang sudah tersimpan dan berisiko merusak styling. Entri README lama di atas tetap memakai nama lama sebagai riwayat.
+  - Files: css/base-theme.css (nama baru), neucurve/nc-base.css (nama baru), html/index.html, neucurve/index.html, komentar di css/*.css, js/*.js, neucurve/*, README.txt.
+
+rename-glass-internal (nama internal "glass" diganti "base", setelan lama dipindah)
+  - Perubahan: kunci setelan mtx.glassMode menjadi mtx.baseMode. Setelan lama dipindah otomatis saat panel dibuka (js/mt-uitheme.js menyalin nilai ke kunci baru lalu menghapus kunci lama), dan main.js, mt-material.js tetap membaca kunci lama sebagai cadangan, jadi pilihan Light/Dark yang tersimpan tidak hilang. Backup/import (mt-backup.js) menerima kedua nama.
+  - Variabel CSS --glass-* menjadi --base-*, --sidebar-glass-* menjadi --sidebar-base-*. Fungsi glassMode / setGlassMode / glassApply / glassSavedBg menjadi baseMode / setBaseMode / baseApply / baseSavedBg. Event mt-glass-mode menjadi mt-base-mode. Nilai data-ui-theme "glass" menjadi "base". Kelas .ui-theme-swatch--glass menjadi --base, .glass-only menjadi .base-only.
+  - Sengaja tidak diganti: kata "glass" sebagai deskripsi visual di komentar (mis. "frosted glass", "hourglass" ikon) dan entri README lama (riwayat). Tampilan tidak berubah (diuji: tangkapan layar sebelum dan sesudah sama).
+  - Files: js/mt-uitheme.js, js/main.js, js/mt-material.js, js/mt-backup.js, js/mt-settings-remote.js, css/*.css, neucurve/*, README.txt.
+
+rename-glass-comments (kata "glass" di komentar kode diganti)
+  - Perubahan: sisa kata "glass" di komentar css, js, html (NeuCurve ikut) diganti "translucent" / "frosted" / "Base". Tidak ada perubahan fungsi atau tampilan (diuji: tangkapan layar sama, tanpa error).
+  - Sengaja tetap: ikon hourglass, entri README lama (riwayat), dan nama kunci lama mtx.glassMode di 4 tempat (cadangan baca + migrasi ke mtx.baseMode, js/mt-uitheme.js, js/main.js, js/mt-material.js, js/mt-backup.js).
+  - Files: komentar di css/*.css, js/*.js, html/*.html, neucurve/*, README.txt.
+
+island-compact-pin (Tools dan Quick Comp Edit: kotak ikon layout Compact bisa ditarik ke dynamic island)
+  - Permintaan: kotak-kotak ikon di tab Tools dan Quick Comp Edit (Settings > Tab layout > Compact) bisa ditarik ke dynamic island, supaya fiturnya ikut pindah ke sana.
+  - Penyebab sebelumnya: di Compact header card tidak bisa diklik (pointer-events none), jadi card tidak bisa ditarik lewat header. Quick Comp Edit juga belum ada di PIN_TABS.
+  - Cara pakai: tarik satu ikon ke island. Seluruh card (kontrol hidup, bukan salinan) pindah ke tampilan Pin. Ikon tetap di bar dengan titik kecil di pojok, dan di bawah bar muncul baris "Pinned / Bring back" bila ikon itu dipilih. Bring back atau tombol x di island mengembalikan card. Island mati di Settings = tarik ikon dibatalkan, card yang sudah di island kembali ke tab. Daftar diingat (key mtx.island.boxes). Layout Normal: header card Quick Comp Edit kini bisa ditarik juga, sama seperti Tools.
+  - Perubahan: js/mt-island-boxes.js (v3: PIN_TABS + "quick-comp-edit", placeholder menyimpan ikon card, event window "mt-boxes-changed" saat pin / unpin / sync), js/mt-tools-layout.js (v6: bar memuat card yang sudah di island, ikon draggable, dragstart mengirim text/mt-box, ikon diperbarui di tempat tanpa animasi pop-in), css/mt-tools-layout.css (titik is-pinned, baris .mi-moved hanya tampil saat dipilih), js/main.js (v103: renderDetached mendukung Quick Comp Edit; poll Quick Comp Edit hidup selama salah satu field-nya masih ada di layar, jadi card di island tetap diperbarui walau tab lain terbuka), html/index.html (?v=), README.txt.
+  - Uji (Chromium headless, panel 380x700, stub tanpa After Effects): 20 ikon Tools dan 4 ikon Quick Comp Edit draggable; tarik ikon yang tidak dipilih dan yang dipilih ke island = card pindah, ikon bertitik, baris Pinned tampil; ganti tab dan kembali = tetap; Bring back = card kembali; box Quick Comp Edit di island tetap ada setelah tab ditinggalkan dan setelah reload (daftar dipulihkan); layout Normal: header Quick Comp Edit bisa ditarik; tanpa error konsol. Belum diuji di After Effects asli (drag HTML5 di CEP: bila tidak bereaksi, kabari).
+  - Versi tidak diubah.
+
+island-copy-stay (kotak di dynamic island kini salinan hidup, kartu tetap di tab, tanpa Bring back)
+  - Permintaan (screenshot baris "Motion Tile Generator / Pinned / Bring back"): saat kotak dipindah ke dynamic island, fitur di tab harus tetap ada tanpa harus Bring back.
+  - Sebelumnya: kartu DIPINDAH ke island dan tab hanya menampilkan baris "Pinned / Bring back". Sekarang: kartu tetap di tab, island mendapat salinan hidup kedua (instance baru dari tab yang sama, dibangun lewat __MT.renderDetached, handler dan polling sendiri). Baris "Pinned / Bring back" dihapus.
+  - Cara pakai: tarik header kartu (layout Normal) atau ikon (layout Compact) ke island. Tombol x di island menghapus salinan. Tarik lagi yang sudah ada = toast "Already pinned.". Daftar diingat (mtx.island.boxes). Island dimatikan di Settings = salinan hilang (daftar tetap), dinyalakan lagi = salinan dibangun ulang. Ikon Compact bertitik selama salinannya ada di island.
+  - Catatan: tab dan island adalah dua instance terpisah. Nilai yang disimpan Multi Tool (localStorage / host) dipakai bersama, tetapi isi kolom yang sedang diketik di satu sisi tidak otomatis muncul di sisi lain.
+  - Files: js/mt-island-boxes.js (v4: pin() membangun salinan, tanpa placeholder / shim di tab, isPinned, sync membangun ulang), js/mt-tools-layout.js (v7: tanpa baris placeholder, titik dari MTBoxes.isPinned), css/mt-tools-layout.css (v4), js/mt-island.js (v23, komentar), html/index.html (?v=), README.txt. Versi tidak diubah.
+  - Uji (Chromium headless, panel 380x700, tanpa After Effects): tarik ikon Tools dan Quick Comp Edit = kartu tetap tampil di tab, island punya salinan, ikon bertitik; tarik ulang tidak menggandakan; x menghapus salinan dan titik hilang; salinan Quick Comp Edit tetap ada setelah tab ditinggalkan dan setelah reload; island off menghapus salinan, on membangun ulang; tanpa error konsol. Belum diuji di After Effects asli.
+
+island-box-x-tidy (tombol silang kotak di dynamic island lebih rapi dan sejajar)
+  - Permintaan (screenshot kotak Motion Tile Generator di Pin): tombol silang (x) dibuat lebih rapi dan sejajar.
+  - Penyebab: x melayang (position absolute, top 8 px, 20 px, sudut kanan) di atas header, jadi 6,8 px lebih tinggi dari garis tengah ikon, judul dan panah, dan menempel ke panah.
+  - Perubahan: x kini item terakhir di baris header (ikon, judul, panah, x), jadi satu garis tengah dengan yang lain. Bulat 20 px, ikon silang 9 px, latar putih 10 persen (hover merah seperti sebelumnya), jarak ke panah satu gap baris + 4 px. Padding kanan 56 px header island dihapus. Elemen x kini span role="button" (tombol di dalam tombol header tidak valid), bisa dengan Tab, Enter dan Spasi, klik tidak ikut melipat header.
+  - Uji (Chromium headless, panel 380x700): garis tengah header, ikon, judul, panah dan x sama (124,8 px), klik x dan Enter pada x menghapus salinan, tanpa error konsol. Belum diuji di After Effects asli.
+  - Files: js/mt-island-boxes.js (v5), css/mt-island-boxes.css (?v=3), html/index.html (?v=), README.txt. Versi tidak diubah.
+
+island-pin-button (tombol pin di header tiap card: satu klik = pin ke dynamic island, tanpa drag)
+  - Laporan: user tidak bisa menambahkan kotak (card) ke dynamic island. Drag HTML5 di panel CEP belum terbukti jalan (catatan lama di README juga menyebut hal ini).
+  - Perubahan: setiap card Tools dan Quick Comp Edit punya tombol pin bulat 22 px di header (urutan: ikon, nama, pin, panah). Klik = pin ke island (island terbuka di tampilan Pin, toast "Pinned."). Klik lagi saat sudah di island = hapus salinan (toast "Removed from the island."). Pin menyala (warna aksen, terisi) selama salinannya ada di island. Bisa dengan Tab, Enter, Spasi. Klik pin tidak melipat card. Island dimatikan di Settings = toast "Turn on the dynamic island in Settings first."
+  - Layout Compact: header card terpilih tetap tidak bisa diklik, tetapi pin di kanan judul bisa (pointer-events auto). Drag header (Normal) dan drag ikon (Compact) tetap ada sebagai cara kedua.
+  - Files: js/mt-island-boxes.js (v6: PIN_SVG, addPin, paintPin, repaintPins, togglePin; changed() ikut mengecat ulang pin), css/mt-island-boxes.css (?v=4), html/index.html, README.txt. Versi tidak diubah.
+  - Uji (node dengan DOM tiruan, 14 pemeriksaan): pin tertambah di header sebelum panah, klik pin = salinan di island + toast Pinned., klik tidak ikut melipat header, klik kedua = hapus, Enter dan Spasi bekerja, island mati = toast error tanpa pin, render ulang tidak menggandakan pin. Tanpa uji tampilan (Chromium tidak tersedia di sesi ini) dan tanpa After Effects asli.
+
+island-drag-only (pin ke dynamic island hanya lewat drag, tombol pin dihapus)
+  - Permintaan: kotak (card) hanya bisa ditambahkan ke dynamic island lewat drag. Tombol pin dari entri island-pin-button di atas dihapus.
+  - Perubahan: js/mt-island-boxes.js dan css/mt-island-boxes.css kembali ke isi v5 (tombol pin, toast "Removed from the island." dan aturan Compact pointer-events pin hilang). Cara pin: tarik header card (layout Normal) atau ikon (layout Compact) ke dynamic island. Hapus salinan lewat tombol x di island.
+  - Files: js/mt-island-boxes.js (v7 di ?v=, isi sama dengan v5), css/mt-island-boxes.css (?v=5), html/index.html, README.txt. Versi tidak diubah.
+
+island-box-drop-fix (kotak tidak bisa dijatuhkan ke dynamic island: dropEffect cocok dengan effectAllowed)
+  - Laporan (screenshot tampilan Pin saat kotak ditarik, "Nothing pinned yet"): island terbuka dan area drop menyala, tetapi kotak tidak bisa ditaruh.
+  - Penyebab: sumber drag kotak (header card dan ikon Compact) memakai effectAllowed "copy" sejak island-copy-stay, tetapi island menjawab dragover dengan dropEffect "move" untuk kotak. Bila dropEffect tidak termasuk effectAllowed, browser membatalkan drop dan event drop tidak pernah terkirim. Tile tool dan preset tidak kena karena keduanya "copy". Uji headless dengan event buatan tidak menangkap ini karena event buatan tidak menjalankan aturan browser itu.
+  - Perbaikan: js/mt-island.js dragover memakai dropEffect "copy" untuk semua jenis drag. Cara drag tidak berubah. Tombol pin tetap tidak ada (drag adalah satu-satunya cara).
+  - Files: js/mt-island.js (?v=24), html/index.html, README.txt. Versi tidak diubah.
+  - Uji: node --check saja. Tanpa uji tarik nyata (Chromium tidak tersedia di sesi ini) dan tanpa After Effects asli.
+
+remove-large-graph-editor (Large Graph Editor NeuCurve dihapus)
+  - Permintaan: hapus Large Graph Editor di NeuCurve.
+  - Dihapus: extension com.ogatt.multitool.curve.graph (CSXS/manifest.xml, menu "NeuCurve Graph Editor"), tombol "Open Large Graph Editor" di bar tab Curve (neucurve/assets/index.js: elemen tombol, pendengar klik, fungsi pembuka, closeExtension),
+    blok pemindah tombol di neucurve/nc-flow.js, ikon di neucurve/nc-icons-pro.js. Tombol resize grip grafik (nc-gsize.js) tetap ada.
+  - Tersisa sebagai kode mati (tanpa pintu masuk lagi): cabang ?ext=graph di neucurve/nc-bg.js, nc-gsize.js, nc-theme-sync.js, nc-view.js, nc-live.js, nc-warm.js, aturan CSS .fl-expand, dan komentar. Tidak berpengaruh; bisa dibersihkan kemudian.
+  - Setelah update: tutup dan buka After Effects sekali karena manifest berubah.
+  - Uji: bundle diperiksa node --check (sebagai modul), manifest XML valid. Belum diuji di After Effects asli.
+  - Files: CSXS/manifest.xml, neucurve/assets/index.js, neucurve/nc-flow.js, neucurve/nc-icons-pro.js, js/mt-settings-open.js, html/index.html, README.txt. Versi tidak diubah.
+
+island-box-newtools-fix (isi kotak Motion Tile Generator, Stagger Pro, Rename, Cleaner, Pre-compose kosong di dynamic island)
+  - Laporan: kotak Motion Tile Generator di island hanya menampilkan header, fitur toolnya tidak muncul.
+  - Penyebab: main.js hanya membuat cangkang card untuk Motion Tile Generator (juga kartu Stagger, Rename, Cleaner, Pre-compose). Isinya diisi js/mt-newtools.js lewat MutationObserver di #panel. Salinan island dibangun di luar layar (renderDetached), jadi tidak pernah diupgrade dan kosong. Efek samping: label card salinan masih nama lama ("Stagger / Sequence Layers"), tidak cocok dengan kunci pin ("Stagger Pro"), sehingga muncul toast "That box is not available.".
+  - Perbaikan: js/mt-newtools.js (?v=8) groupByLabel dan enhance menerima root opsional, dan window.MTNewTools.enhanceIn(root) mengupgrade tab di luar layar. js/mt-island-boxes.js (?v=8) memanggilnya di copyOf sebelum pencarian kunci. Tambahan: ownLabels() melepas label[for] di salinan, karena id ganda (tab dan island) membuat klik label di island mengubah input di tab. Label yang membungkus input cukup tanpa for, label lain memfokuskan input salinan.
+  - Files: js/mt-newtools.js, js/mt-island-boxes.js, html/index.html (?v=), README.txt. Versi tidak diubah. Tidak ada timer atau pemanggil host baru.
+  - Uji (Chromium headless, CEP tiruan): pin Motion Tile Generator, Stagger Pro, Pre-compose = isi tool tampil (155, 593, 350 px), toggle Mirror Edges di island hanya mengubah salinan island, tanpa error konsol, tangkapan layar dicek. Belum diuji di After Effects asli.
+
+cursorFix-K (kursor berkedip begitu panel ditempel/dock: polling ke After Effects saat pointer di panel AE lain)
+  - Laporan (lewat /caveman /frontend-design): saat panel ditempel (dock), kursor mouse di After Effects langsung berkedip.
+  - Audit (Multi_Tool__8_.zip, semua setInterval yang memanggil host): gate lama (__mtMoving, __mtSettingsOpen) hanya membuat polling istirahat saat pointer di panel Multi Tool atau jendela Pengaturan. Begitu panel ditempel di samping Timeline/Comp, pointer hampir selalu "di luar", jadi semua polling jalan dan tiap evalScript mereset kursor di panel AE lain.
+    Penyebab terbesar: ResPin.tick (QCE_autoRes) tiap 900 ms, SELALU, untuk semua user, di semua tab, tanpa gate document.hidden, bahkan saat fitur tidak dipakai (tanpa tile terpilih / switch "Keep for new comps" mati). Berikutnya: refresh Quick Comp Edit tiap 700 ms, Keyframe Timing tiap 500 ms, registerKeyEventsInterest tiap 5 detik.
+  - Perubahan: (1) ResPin: tidak ada panggilan host bila belum ada tile terpilih atau switch mati; POLL_MS 900 -> 2500; istirahat saat document.hidden; klik tile / ubah switch menjalankan satu panggilan "catat saja" (0, 0) supaya comp yang sudah ada tidak ikut di-resize. (2) refresh Quick Comp Edit 700 -> 2000 ms + gate document.hidden. (3) Keyframe Timing: pointer di luar hanya tiap tick ke-3 (1,5 detik) + gate document.hidden; drag di dalam box tetap 500 ms. (4) registerKeyEventsInterest 5 detik: istirahat saat document.hidden.
+  - Efek samping: auto-resize comp baru bisa telat sampai 2,5 detik; field Quick Comp Edit dan Keyframe Timing ter-update lebih lambat saat pointer di luar panel.
+  - Files: js/main.js (?v=104), js/mt-hotkeys.js (?v=10), html/index.html, README.txt. Versi tidak diubah.
+  - Uji: node --check lolos. Belum diuji di After Effects asli.

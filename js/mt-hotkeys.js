@@ -127,6 +127,7 @@
     add(list, "tool:precomp:all", "Tools", "Pre-compose layers together", function () { call("TOOLS_precomposeTogether", [true]); });
     add(list, "tool:unprecomp", "Tools", "Unprecompose (copy attributes)", function () { call("TOOLS_unprecompose", ["copy"]); });
     add(list, "tool:precomp:deep", "Tools", "Duplicate precomp (deep, nested too)", function () { call("TOOLS_duplicatePrecompDeep", [true]); }, "copy nested");
+    add(list, "tool:automask", "Tools", "Auto mask: shape layer to mask on image copy", function () { call("TOOLS_autoMask", [JSON.stringify({ mode: "add", dup: true, hide: true, del: false, inverted: false, feather: 0, label: core.autoMaskLabel ? core.autoMaskLabel() : "" })]); }, "masking shape duplicate");
     add(list, "tool:color:sel", "Tools", "Color-code selected layers", function () { call("TOOLS_autoColorCode", ["selected"]); }, "label");
     add(list, "tool:color:all", "Tools", "Color-code whole comp", function () { call("TOOLS_autoColorCode", ["all"]); }, "label");
     function saveFrame(fmt) {
@@ -237,7 +238,7 @@
     registerKeys(true);
   }, true);
   document.addEventListener("visibilitychange", function () { registerKeys(true); });
-  setInterval(function () { if (window.__mtMoving || (window.__mtSettingsOpen && window.__mtSettingsOpen())) { return; } registerKeys(true); }, 5000);
+  setInterval(function () { if (document.hidden || window.__mtMoving || (window.__mtSettingsOpen && window.__mtSettingsOpen())) { return; } registerKeys(true); }, 5000);   /* cursorFix-K: also rests while the panel is not visible */
 
   // ---------- Command Palette ----------
   var pal = { open: false, el: null, input: null, list: null, items: [], sel: 0, all: [] };

@@ -238,7 +238,8 @@
     registerKeys(true);
   }, true);
   document.addEventListener("visibilitychange", function () { registerKeys(true); });
-  setInterval(function () { if (document.hidden || window.__mtMoving || (window.__mtSettingsOpen && window.__mtSettingsOpen())) { return; } registerKeys(true); }, 5000);   /* cursorFix-K: also rests while the panel is not visible */
+  /* cursorFix-L: no 5 s timer. The key list is re-sent once when the pointer leaves the panel (AE can drop it meanwhile), plus the focus / enter / visibility events above. */
+  window.addEventListener("mt-motion-state", function () { if (!document.hidden && !window.__mtMoving) { registerKeys(true); } });
 
   // ---------- Command Palette ----------
   var pal = { open: false, el: null, input: null, list: null, items: [], sel: 0, all: [] };

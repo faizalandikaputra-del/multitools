@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.257",
-    "changelog":  "- Update 1.8.257",
+    "latest_version":  "1.8.258",
+    "changelog":  "- Update 1.8.258",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -272,7 +272,7 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "d325c933df3111a03bb162d427c97f0b64ef2270b626c370b6cf9341b5c1b318"
+                      "sha256":  "0a1972553ba80db1c427c0977e13725dfa9464da26537e8ac2aeae63608c6102"
                   },
                   {
                       "path":  "html/settings.html",
@@ -292,7 +292,7 @@
                   },
                   {
                       "path":  "js/main.js",
-                      "sha256":  "ed78f43a4a49412b7cd0055a36b232f3330ce4b26e81f7c020e245c0bf576d40"
+                      "sha256":  "3aa896037e3c89bd592eef6483d7c5469d565c725d6fb15743dff165a43123cf"
                   },
                   {
                       "path":  "js/mt-anim.js",
@@ -328,7 +328,7 @@
                   },
                   {
                       "path":  "js/mt-hotkeys.js",
-                      "sha256":  "14ac8a20f746e628a204db66d40ec389f1573aec20fc965e355368330cc49a08"
+                      "sha256":  "c9313dedbafcbc0167b74727668e5c8192f085e84e52fb647a54bdd15e8e116d"
                   },
                   {
                       "path":  "js/mt-hotkeys-settings.js",
@@ -788,7 +788,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "6b915845b0a60c9689b04973cb0d01de61e41a560bcb22ae2e8ee121bbb20342"
+                      "sha256":  "8b7334765b2783be9df9a0397ca49c4efdab5cdf8ae55b8ecfacf2e8ba85039d"
                   }
               ]
 }

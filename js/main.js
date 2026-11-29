@@ -928,6 +928,30 @@
       '</button>';
   }
 
+  // cursorFix-L: NO timer calls After Effects any more (every evalScript makes AE reset the mouse cursor, so the cursor blinked over whatever panel the pointer was on).
+  // Instead the panel reacts to what the user does: a click inside the panel, or the pointer entering it, runs ONE refresh for the features that need one
+  // (Quick Comp Edit fields, Keyframe Timing, "Keep for new comps"). Nothing runs while the user does nothing. fn(type, target): type = "click" | "enter" | "leave";
+  // return "dead" to unsubscribe (the tab was left).
+  var Act = {
+    fns: [], timer: 0, ev: null,
+    on: function (fn) { this.fns.push(fn); },
+    fire: function (type, target) {
+      var self = this;
+      self.ev = { type: type, target: target };
+      if (self.timer) { return; }
+      self.timer = setTimeout(function () {     // one-shot, lets the click's own handler run first
+        var e = self.ev; self.timer = 0; self.ev = null;
+        if (document.hidden || !e) { return; }
+        self.fns = self.fns.filter(function (fn) { var r; try { r = fn(e.type, e.target); } catch (x) { } return r !== "dead"; });
+      }, 200);
+    },
+    init: function () {
+      var self = this;
+      document.addEventListener("pointerdown", function (e) { if (!e.button) { self.fire("click", e.target); } }, true);
+      window.addEventListener("mt-motion-state", function () { self.fire(window.__mtMoving ? "enter" : "leave", null); });
+    }
+  };
+
   // Remembered resolution preset. The last tile the user clicked is stored; a light poll asks After Effects
   // (QCE_autoRes in host.jsx) whether a NEW, EMPTY comp appeared and, if so, gives it that size - so the
   // New Composition dialog never has to be touched. Runs panel-wide (not only while Quick Comp Edit is open).
@@ -944,7 +968,7 @@
     setOn: function (on) { if (on) { Store.remove(this.KEEP); } else { Store.set(this.KEEP, "0"); } },
     // Always calls the host, even with nothing pinned or the switch off (size 0 = "only note new comps"), so a comp made
     // while the switch was off is not resized later when it is switched on again.
-    tick: function (force) {
+    tick: function (force, act) {
       var self = this, pin = this.get(), apply = !!(pin && this.isOn());
       if (self.busy || !cs) { return; }
       // cursorFix-K: nothing to do while the feature is unused (no tile picked yet, or "Keep for new comps" is off). Before, this poll called
@@ -952,7 +976,7 @@
       // The first call after the feature turns on only records the comps that already exist (host QCE_autoRes seeding), so comps made
       // while it was off are still never resized later. force = a real user action (tile click, switch), which skips the gates below.
       if (!apply) { return; }
-      if (!force) {
+      if (!force && !act) {   // cursorFix-L: act = the user just clicked / entered the panel, so the call is allowed
         if (document.hidden) { return; }   // panel is behind another tab / minimised: no host call
         // fixCursor-F: every evalScript makes After Effects reset the mouse cursor (hand -> arrow, stays until the pointer changes element).
         // No host call while the pointer is inside the panel; new comps are made in AE's own UI (pointer outside), and one tick runs on leave.
@@ -971,8 +995,8 @@
     },
     init: function () {
       var self = this;
-      setInterval(function () { self.tick(); }, this.POLL_MS);
-      window.addEventListener("mt-motion-state", function () { if (!window.__mtMoving) { self.tick(); } });   // pointer left the panel: catch up at once
+      // cursorFix-L: no timer. A new comp is noticed when the user clicks in the panel or moves the pointer back into it (one call), then it gets the pinned size.
+      Act.on(function (type) { if (type !== "leave") { self.tick(false, true); } });
     }
   };
 
@@ -1307,16 +1331,20 @@
       // fields update on their own. Polling is the only option here - CEP has no native
       // "selection changed" event - so this stays lightweight and self-cancels once the tab's
       // markup is no longer in the document (i.e. the user switched to another tab).
-      var pollHandle = setInterval(function () {
+      // cursorFix-L: no timer. The fields refresh once when the pointer enters the panel or the user clicks inside this card (a layer is picked in AE first, then the
+      // panel is clicked / entered). Nothing calls After Effects while the user does nothing.
+      var qceNodes = function () { return [noteEl, startEl, resNoteEl, customWEl, fpsCustomEl, keepEl, matchBtn]; };
+      Act.on(function (type, t) {
         // alive = the tab is on screen OR at least one of its cards lives in the dynamic island (a card dragged there keeps working)
-        if (!document.body.contains(wrap) && ![noteEl, startEl, resNoteEl, customWEl, fpsCustomEl, keepEl, matchBtn].some(function (n) { return n && document.body.contains(n); })) { clearInterval(pollHandle); return; }
-        if (isBusy()) { return; }
-        if (document.hidden) { return; }     // cursorFix-K: panel not visible (other tab in the same frame): no host call
-        if (window.__mtMoving) { return; }   // fixCursor-H: no host call while the pointer is in the panel (it resets the cursor)
-        if (window.__mtSettingsOpen && window.__mtSettingsOpen()) { return; }   // same while a Settings window is open
+        if (!document.body.contains(wrap) && !qceNodes().some(function (n) { return n && document.body.contains(n); })) { return "dead"; }
+        if (type === "leave" || isBusy()) { return; }
+        if (type === "click") {
+          var g = t && t.closest && t.closest(".ta-group");
+          if (!(wrap.contains(t) || (g && qceNodes().some(function (n) { return n && g.contains(n); })))) { return; }
+        }
         if (document.activeElement === startEl || document.activeElement === durEl) { return; } // don't clobber typing
         refresh();
-      }, 2000);   // cursorFix-K: was 700 ms; with the pointer over another AE panel every call blinks the cursor there
+      });
 
       wrap.querySelector("#qce-set-duration").addEventListener("click", function () {
         if (isBusy()) { return; }
@@ -4628,14 +4656,20 @@
         // Stops once the box has been gone for a few ticks (tab left). A box in the dynamic island stays connected and keeps updating.
         if (!el.apply.isConnected) { away++; if (away > 8) { stop(); } return; }
         away = 0;
-        // fixCursor-H: no host call while the pointer is in the panel (each one resets the cursor); a drag in the box keeps full speed.
-        if (window.__mtMoving && !document.documentElement.classList.contains("mt-scrubbing")) { return; }
-        if (window.__mtSettingsOpen && window.__mtSettingsOpen()) { return; }   // Settings window open: rest
-        if (document.hidden) { return; }   // cursorFix-K: panel not visible: rest
-        // cursorFix-K: a drag in the box keeps the full 500 ms; with the pointer away only every 3rd tick (1.5 s) calls After Effects
-        if (!document.documentElement.classList.contains("mt-scrubbing") && (++slowN % 3) !== 0) { return; }
+        // cursorFix-L: the timer only works during a drag in the box (the user is scrubbing, so the pointer is busy anyway). Otherwise it does nothing.
+        if (document.hidden || !document.documentElement.classList.contains("mt-scrubbing")) { return; }
         tick(false);
       }, self.POLL_MS);
+      // cursorFix-L: idle refresh = one call when the pointer enters the panel or the user clicks inside this box (selection / playhead are read then).
+      Act.on(function (type, t) {
+        if (!el.apply.isConnected) { return away > 8 ? "dead" : undefined; }
+        if (type === "leave") { return; }
+        if (type === "click") {
+          var g = el.apply.closest && el.apply.closest(".ta-group");
+          if (!(g && g.contains(t))) { return; }
+        }
+        tick(false);
+      });
       self.tick = tick;
 
       // ---- controls ----
@@ -8153,6 +8187,7 @@
     Settings.init();
     Idle.init();
     ScrollForward.init();
+    Act.init();
     ResPin.init();
 
     // Requirement 1: create ~/Documents/Multitool_CEP_Data/saved_expressions.json (if missing) and,

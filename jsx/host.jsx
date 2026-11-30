@@ -9858,6 +9858,59 @@ function _ktPut(prop, o, newT, sc) {
   return idx;
 }
 
+// The ease a key should end up with after a move with time scale sc (the original ease when sc is 1 or missing).
+function _ktEaseFor(o, sc) {
+  var inE = o.inE, outE = o.outE;
+  if (inE && sc && isFinite(sc) && sc > 0 && Math.abs(sc - 1) > 0.000001) {
+    try { inE = _ktScaleEase(o.inE, sc); outE = _ktScaleEase(o.outE, sc); } catch (eS) { inE = o.inE; outE = o.outE; }
+  }
+  return { inE: inE, outE: outE };
+}
+
+// Worst difference between two KeyframeEase arrays (speed relative to max(1, |speed|), influence as a fraction of 100).
+function _ktEaseDiff(want, got) {
+  var i, d, n, worst = 0;
+  if (!want || !got) { return 0; }
+  n = Math.min(want.length, got.length);
+  for (i = 0; i < n; i++) {
+    d = Math.abs(want[i].speed - got[i].speed) / Math.max(1, Math.abs(want[i].speed));
+    if (d > worst) { worst = d; }
+    d = Math.abs(want[i].influence - got[i].influence) / 100;
+    if (d > worst) { worst = d; }
+  }
+  return worst;
+}
+
+// Second pass, run once ALL keys of a property exist: After Effects can change a key's ease while its neighbour is still missing
+// (or recompute it when the neighbour is added), so every ease is put in again now and then read back.
+// Auto Bezier keys are left to After Effects. In-ease of the first key and out-ease of the last key are not checked (no segment).
+// Returns { bad: keys whose ease still differs from what was asked (more than 1 percent), worst: biggest difference, note: first bad key }.
+function _ktFixEases(prop, caps, newTimes, sc) {
+  var j, idx, w, gi, go, d, last = caps.length - 1, res = { bad: 0, worst: 0, note: "" }, dI, dO;
+  for (j = 0; j < caps.length; j++) {
+    if (!caps[j].inE || caps[j].tab) { continue; }
+    try {
+      idx = prop.nearestKeyIndex(newTimes[j]);
+      w = _ktEaseFor(caps[j], sc);
+      prop.setTemporalEaseAtKey(idx, w.inE, w.outE);
+      if (caps[j].tc !== undefined) { prop.setTemporalContinuousAtKey(idx, caps[j].tc); }
+      gi = prop.keyInTemporalEase(idx); go = prop.keyOutTemporalEase(idx);
+      dI = (j === 0) ? 0 : _ktEaseDiff(w.inE, gi);
+      dO = (j === last) ? 0 : _ktEaseDiff(w.outE, go);
+      d = Math.max(dI, dO);
+      if (d > res.worst) { res.worst = d; }
+      if (d > 0.01) {
+        res.bad++;
+        if (!res.note) {
+          res.note = "key " + (j + 1) + ": want in " + w.inE[0].speed + "/" + w.inE[0].influence + " out " + w.outE[0].speed + "/" + w.outE[0].influence +
+            ", got in " + gi[0].speed + "/" + gi[0].influence + " out " + go[0].speed + "/" + go[0].influence;
+        }
+      }
+    } catch (eFix) { }
+  }
+  return res;
+}
+
 // Snapshot of what is selected (layers and properties), so Apply can put the selection back exactly as it was.
 // Moving a keyframe means remove + add, and that changes the selection (several selected effects collapsed to one).
 function _ktSelSnap(comp) {
@@ -9953,7 +10006,7 @@ function KT_apply(cfg) {
     touched = true;
     app.beginUndoGroup("Keyframe Timing");
     undoOpen = true;
-    var before, moved = 0, skipped = 0, okProps = 0, firstNs = null, firstNe = null, gi, item, prop, caps, newTimes, ok, idx, del, dk;
+    var before, moved = 0, skipped = 0, okProps = 0, firstNs = null, firstNe = null, gi, item, prop, caps, newTimes, ok, idx, del, dk, fx, easeBad = 0, easeWorst = 0, easeNote = "";
     for (gi = 0; gi < groups.length; gi++) {
       g = groups[gi];
       if (!g.use) { continue; }
@@ -10000,6 +10053,11 @@ function KT_apply(cfg) {
           }
         }
         if (!ok) { skipped++; continue; }
+        // All keys exist now: put every ease in again and read it back (see _ktFixEases).
+        try {
+          fx = _ktFixEases(prop, caps, newTimes, g.scale);
+          easeBad += fx.bad; if (fx.worst > easeWorst) { easeWorst = fx.worst; } if (!easeNote && fx.note) { easeNote = fx.note; }
+        } catch (eFx) { }
         // Roving is set last (it depends on the neighbours). Each key gets back the selected / not selected state it had.
         for (j = 0; j < caps.length; j++) {
           try { idx = prop.nearestKeyIndex(newTimes[j]); } catch (eN) { continue; }
@@ -10022,8 +10080,9 @@ function KT_apply(cfg) {
     undoOpen = false;
 
     if (!moved) { throw new Error("Nothing was moved (locked layers or properties that refused the change)."); }
-    return _ok("Moved " + moved + " keyframe" + (moved === 1 ? "" : "s") + " on " + okProps + " propert" + (okProps === 1 ? "y" : "ies") + (skipped ? " (" + skipped + " skipped)." : "."),
-      { start: snap(firstNs), end: snap(firstNe) });
+    return _ok("Moved " + moved + " keyframe" + (moved === 1 ? "" : "s") + " on " + okProps + " propert" + (okProps === 1 ? "y" : "ies") + (skipped ? " (" + skipped + " skipped)." : ".") +
+      (easeBad ? " Ease check: " + easeBad + " key ease(s) differ from the request (worst " + Math.round(easeWorst * 100) + "%). " + easeNote : ""),
+      { start: snap(firstNs), end: snap(firstNe), easeBad: easeBad, easeWorst: easeWorst, easeNote: easeNote });
   } catch (e) {
     return _err(e);
   } finally {

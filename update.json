@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.266",
-    "changelog":  "- Update 1.8.266",
+    "latest_version":  "1.8.267",
+    "changelog":  "- Update 1.8.267",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -484,7 +484,7 @@
                   },
                   {
                       "path":  "jsx/host.jsx",
-                      "sha256":  "b680d44a5c1c6a21a6e0cde9dee61873e373472be1162c76a5c6bfece048a3f4"
+                      "sha256":  "cdda7277c9b2d4fa5b376d02bd6a999932c252f9e55aed39ab2d1a560fa5bfd7"
                   },
                   {
                       "path":  "neucurve/assets/index.js",
@@ -800,7 +800,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "8f9f8daae002bdcd2605024c3a7a0740c1b0eef43dd44902b4adbf630d53c75c"
+                      "sha256":  "52e70fc5c248e1d92cb9254e610f152d9e82c49a07152ff33cb2e39b3d25b993"
                   }
               ]
 }

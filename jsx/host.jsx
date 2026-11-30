@@ -2324,14 +2324,55 @@ function matchCompToSelectedLayer(opts) {
 // with a "Subtract"-mode Text Animator range selector. That keeps AE's own
 // text engine responsible for layout, so the measurement can't drift.
 // Vertical text is not supported.
-function TOOLS_splitText(mode) {
+// Label colours for the new layers (AE label numbers). Every split of a text layer takes the next colour of this list (kept in
+// $.global between Apply clicks, skipping the colour the source layer already has), so each result group is easy to tell apart.
+// The controller null always gets Sandstone (15), which is not in the list.
+var _TOOLS_SPLIT_LABELS = [9, 8, 11, 10, 3, 4, 2, 13, 7, 14, 6, 5];
+var _TOOLS_LABEL_NAMES = ["None", "Red", "Yellow", "Aqua", "Pink", "Lavender", "Peach", "Sea Foam", "Blue", "Green", "Purple", "Orange", "Brown", "Fuchsia", "Cyan", "Sandstone", "Dark Green"];
+
+function _TOOLS_nextSplitLabel(avoid) {
+  var n, tries = 0, lab;
+  if (typeof $.global.__splitLabelN !== "number") { $.global.__splitLabelN = 0; }
+  do {
+    lab = _TOOLS_SPLIT_LABELS[$.global.__splitLabelN % _TOOLS_SPLIT_LABELS.length];
+    $.global.__splitLabelN++;
+    tries++;
+  } while (lab === avoid && tries < _TOOLS_SPLIT_LABELS.length);
+  return lab;
+}
+
+function _TOOLS_pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+// Short readable text for a layer name (no line breaks, at most 24 characters).
+function _TOOLS_preview(t) {
+  var s = String(t).replace(/[\r\n\u0003\u2028\u2029\t]+/g, " ").replace(/^\s+|\s+$/g, "");
+  return s.length > 24 ? s.substr(0, 23) + "\u2026" : s;
+}
+
+// True when the layer's own transform is animated (keyframes or expressions): deleting such a layer would lose that animation.
+function _TOOLS_hasTransformAnim(layer) {
+  var names = ["anchorPoint", "position", "scale", "rotation", "opacity", "xPosition", "yPosition", "zRotation", "orientation"], i, p;
+  for (i = 0; i < names.length; i++) {
+    try {
+      p = layer.transform[names[i]];
+      if (p && (p.numKeys > 0 || p.expressionEnabled)) { return true; }
+    } catch (e) { /* property not present */ }
+  }
+  return false;
+}
+
+// mode: "char" | "word" | "line"; delOrig: true removes the original text layer afterwards (a layer whose own transform is animated is
+// kept, disabled, so that animation is not lost).
+function TOOLS_splitText(mode, delOrig) {
   try {
     var comp = _activeComp();
     var layers = comp.selectedLayers;
     if (!layers || !layers.length) { throw new Error("Select at least one text layer."); }
-    if (mode !== "char" && mode !== "word") { throw new Error("Unknown split mode: " + mode); }
+    if (mode !== "char" && mode !== "word" && mode !== "line") { throw new Error("Unknown split mode: " + mode); }
+    delOrig = (delOrig === true || delOrig === "true");
 
-    var createdTotal = 0, processedLayers = 0, skipped = 0;
+    var createdTotal = 0, processedLayers = 0, skipped = 0, wrapped = 0, deleted = 0, keptAnimated = 0, usedLabels = [];
+    var kind = (mode === "word" ? "Word" : (mode === "line" ? "Line" : "Char"));
 
     app.beginUndoGroup("Split Text (" + mode + ")");
     try {
@@ -2345,13 +2386,18 @@ function TOOLS_splitText(mode) {
         // Break the string into pieces, recording each piece's index in the
         // animator's own numbering ("Characters Excluding Spaces" skips
         // spaces/line breaks the same way AE's text engine does; "Words"
-        // numbers whitespace-delimited runs) - needed so the isolation
+        // numbers whitespace-delimited runs; "Lines" numbers the lines) - needed so the isolation
         // trick below targets the right unit.
         var pieces = [];
         if (mode === "word") {
           var re = /\S+/g, m;
           while ((m = re.exec(fullText)) !== null) {
             pieces.push({ text: m[0], unitIndex: pieces.length });
+          }
+        } else if (mode === "line") {
+          var lines = fullText.split(/\r\n|[\r\n\u0003\u2028\u2029]/), lj;
+          for (lj = 0; lj < lines.length; lj++) {
+            if (/\S/.test(lines[lj])) { pieces.push({ text: lines[lj].replace(/^\s+|\s+$/g, ""), unitIndex: lj }); }   // empty lines keep their number but make no layer
           }
         } else {
           var unitIndex = 0;
@@ -2365,14 +2411,21 @@ function TOOLS_splitText(mode) {
         if (!pieces.length) { skipped++; continue; }
 
         var positions = _TOOLS_measureUnitPositions(comp, srcLayer, pieces, mode);
+        if (!positions) { wrapped++; continue; }   // Lines only: a line wraps inside the text box, so line numbers would not match the text
+
+        var baseName = srcLayer.name;
+        var pieceLabel = _TOOLS_nextSplitLabel(srcLayer.label);
         var controllerNull = _TOOLS_createSplitControllerNull(comp, srcLayer);
+        controllerNull.name = baseName + " | Controller";
+        try { controllerNull.label = 15; } catch (eL0) { }
         var created = [];
 
         for (var pi = 0; pi < pieces.length; pi++) {
           var piece = pieces[pi];
 
           var newLayer = srcLayer.duplicate();
-          newLayer.name = srcLayer.name + " - " + (mode === "word" ? piece.text : ('"' + piece.text + '"'));
+          newLayer.name = baseName + " | " + kind + " " + _TOOLS_pad2(pi + 1) + " " + (mode === "char" ? '"' + piece.text + '"' : _TOOLS_preview(piece.text));
+          try { newLayer.label = pieceLabel; } catch (eL1) { }
 
           var newDoc = newLayer.sourceText.value;
           newDoc.text = piece.text;
@@ -2387,16 +2440,31 @@ function TOOLS_splitText(mode) {
         // Each piece is moved right above the original in turn, so they end up in reading order.
         for (var oi = 0; oi < created.length; oi++) { created[oi].moveBefore(srcLayer); }
         controllerNull.moveBefore(created[0]);
-        srcLayer.enabled = false; // keep the original as a disabled reference instead of deleting it
+
+        if (delOrig && !_TOOLS_hasTransformAnim(srcLayer)) {
+          try { srcLayer.remove(); deleted++; }
+          catch (eRm) { srcLayer.enabled = false; srcLayer.name = baseName + " | Original (hidden)"; }
+        } else {
+          if (delOrig) { keptAnimated++; }
+          srcLayer.enabled = false; // keep the original as a disabled reference
+          srcLayer.name = baseName + " | Original (hidden)";
+        }
+        usedLabels.push(_TOOLS_LABEL_NAMES[pieceLabel]);
         processedLayers++;
       }
     } finally {
       app.endUndoGroup();
     }
 
-    if (!processedLayers) { throw new Error("Select one or more text layers to split."); }
+    if (!processedLayers) {
+      if (wrapped) { throw new Error("Lines wrap inside the text box, so they cannot be split by line. Use a point text, or widen the box."); }
+      throw new Error("Select one or more text layers to split.");
+    }
     return _ok(createdTotal + " layer" + (createdTotal === 1 ? "" : "s") + " created from " +
-      processedLayers + " text layer" + (processedLayers === 1 ? "" : "s") + "." +
+      processedLayers + " text layer" + (processedLayers === 1 ? "" : "s") + ". Label: " + usedLabels.join(", ") + " (pieces), Sandstone (controller)." +
+      (deleted ? " Original deleted." : "") +
+      (keptAnimated ? " Original kept (its transform is animated)." : "") +
+      (wrapped ? " " + wrapped + " layer(s) skipped: lines wrap in the box." : "") +
       (skipped ? " (" + skipped + " non-text layers skipped)" : ""));
   } catch (e) {
     return _err(e);
@@ -2431,7 +2499,7 @@ function _TOOLS_measureUnitPositions(comp, srcLayer, pieces, mode) {
     var rangeSelector = animator.property("ADBE Text Selectors").addProperty("ADBE Text Selector");
     var adv = rangeSelector.property("ADBE Text Range Advanced");
     adv.property("ADBE Text Range Units").setValue(2);                        // 2 = Index (not Percentage)
-    adv.property("ADBE Text Range Type2").setValue(mode === "word" ? 3 : 2);  // 3 = Words, 2 = Characters Excl. Spaces
+    adv.property("ADBE Text Range Type2").setValue(mode === "word" ? 3 : (mode === "line" ? 4 : 2));  // 4 = Lines, 3 = Words, 2 = Characters Excl. Spaces
     adv.property("ADBE Text Selector Mode").setValue(2);                     // 2 = Subtract -> target stays UNaffected
 
     var indexStart = rangeSelector.property("ADBE Text Index Start");
@@ -2445,6 +2513,12 @@ function _TOOLS_measureUnitPositions(comp, srcLayer, pieces, mode) {
       indexOffset.setValue(pieces[i].unitIndex);
       var b = measureLayer.sourceRectAtTime(comp.time, false);
       positions.push({ centerX: b.left + (b.width / 2), centerY: b.top + (b.height / 2) });
+    }
+    if (mode === "line") {
+      // One line number past the last real line must show nothing. If it still shows text, a line wraps in the box (AE numbers wrapped lines too).
+      indexOffset.setValue(pieces[pieces.length - 1].unitIndex + 1);
+      var extra = measureLayer.sourceRectAtTime(comp.time, false);
+      if (extra.width > 0.5 && extra.height > 0.5) { return null; }
     }
     return positions;
   } finally {

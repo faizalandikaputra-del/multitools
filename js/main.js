@@ -3607,10 +3607,13 @@
 
         '<div class="ta-section">' +
           '<h2 class="ta-title ta-title-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12M12 5v7M5 17h5M14 17h5"/></svg><span>Split Text</span></h2>' +
-          '<div class="chips">' +
-            '<label class="chip"><input type="radio" name="split-mode" value="char" checked><span>Character</span></label>' +
-            '<label class="chip"><input type="radio" name="split-mode" value="word"><span>Word</span></label>' +
+          '<div class="field field-column">' +
+            '<span class="field-label">Split by</span>' +
+            '<select class="select" id="split-mode" aria-label="Split by">' +
+              '<option value="char">Character</option><option value="word">Word</option><option value="line">Lines</option>' +
+            '</select>' +
           '</div>' +
+          '<div class="chips"><label class="chip chip-solo"><input type="checkbox" id="split-del"><span>Delete original</span></label></div>' +
           '<button class="btn-apply" data-tool-action="split-text">Split Text</button>' +
         '</div>' +
 
@@ -3818,8 +3821,8 @@
           var call;
 
           if (action === "split-text") {
-            var mode = wrap.querySelector('input[name="split-mode"]:checked').value;
-            call = Bridge.call("TOOLS_splitText", [mode]);
+            var mode = wrap.querySelector("#split-mode").value;
+            call = Bridge.call("TOOLS_splitText", [mode, wrap.querySelector("#split-del").checked]);
           } else if (action === "stagger") {
             var offset = parseInt(wrap.querySelector("#stagger-offset").value, 10);
             if (!isFinite(offset) || offset < 0) { offset = 0; }

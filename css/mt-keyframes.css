@@ -13,25 +13,43 @@
 :root[data-theme="light"] .kt { --kt-ph: #0a86c2; }
 
 
-/* segmented mode switch (radio inputs are visually hidden but keep keyboard + screen-reader support) */
+/* mode switch: four tiles, each a tiny timeline glyph (bar = where the first / last keyframe goes) over its name.
+   Radio inputs are visually hidden but keep keyboard + screen-reader support. Wide: 4 in a row. Narrow: 2 + 2 (never 3 + 1).
+   Only transform / opacity are animated; the selected tile is a layer (::before) that fades in. */
 .kt .kt-seg {
-  display: grid; grid-template-columns: repeat(4, 1fr); grid-gap: 3px; padding: 3px; margin-top: 4px;
-  border-radius: 12px; background: var(--surface-sunken); box-shadow: inset 0 0 0 1px var(--border);
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-gap: 4px; padding: 4px; margin-top: 4px;
+  border-radius: 14px; background: var(--surface-sunken); box-shadow: inset 0 0 0 1px var(--border);
 }
-.kt .kt-opt { position: relative; display: block; cursor: pointer; }
-.kt .kt-opt input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-.kt .kt-opt span {
-  display: flex; align-items: center; justify-content: center; height: 28px; border-radius: 9px;
-  font-size: 11.5px; font-weight: 600; color: var(--text-dim);
-  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+@media (max-width: 300px) { .kt .kt-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kt .kt-opt { position: relative; display: block; min-width: 0; cursor: pointer; }
+.kt .kt-opt input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 2; }
+.kt .kt-ob {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0;
+  padding: 7px 2px 6px; border-radius: 10px; color: var(--text-dim);
 }
-.kt .kt-opt:hover span { color: var(--text); }
-.kt .kt-opt input:checked + span {
-  background: linear-gradient(155deg, var(--accent), var(--accent-strong, var(--accent))); color: var(--on-accent, #fff);
-  box-shadow: 0 2px 8px rgba(var(--accent-rgb, 255, 90, 44), 0.35);
+.kt .kt-ob::before {
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 10px; opacity: 0;
+  background: linear-gradient(160deg, rgba(var(--accent-rgb, 255, 171, 46), 0.26), rgba(var(--accent-rgb, 255, 171, 46), 0.12));
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb, 255, 171, 46), 0.75), 0 2px 10px rgba(var(--accent-rgb, 255, 171, 46), 0.22);
+  transition: opacity 0.18s ease;
 }
-.kt .kt-opt input:focus-visible + span { box-shadow: 0 0 0 2px var(--accent); }
-.kt .kt-note { margin: 2px 0 0; min-height: 30px; font-size: 11px; line-height: 1.35; color: var(--text-dim); }
+.kt .kt-ico { position: relative; display: block; width: 100%; max-width: 38px; margin: 0; transition: transform 0.2s cubic-bezier(.3, .7, .2, 1); }
+.kt .kt-ico svg { display: block; width: 100%; height: auto; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.kt .kt-ico .kt-trk { stroke-width: 1.2; stroke-dasharray: 1.5 2.4; opacity: 0.75; }
+.kt .kt-ico .kt-dia { fill: currentColor; stroke: none; }
+.kt .kt-ob em {
+  position: relative; display: block; max-width: 100%; margin: 4px 0 0; font-style: normal; font-size: 10.5px; line-height: 1.2; font-weight: 600;
+  letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.kt .kt-opt:hover .kt-ob { color: var(--text); }
+.kt .kt-opt:hover .kt-ico { transform: translateY(-1px); }
+.kt .kt-opt input:checked + .kt-ob { color: var(--accent); }
+.kt .kt-opt input:checked + .kt-ob::before { opacity: 1; }
+.kt .kt-opt input:checked + .kt-ob em { color: var(--text); }
+.kt .kt-opt input:checked + .kt-ob .kt-ico { transform: scale(1.08); }
+.kt .kt-opt input:focus-visible + .kt-ob { box-shadow: 0 0 0 2px var(--accent); }
+.kt .kt-note { margin: 0; font-size: 11px; line-height: 1.35; color: var(--text-dim); }
+.kt .kt-note[hidden] { display: none; }
 
 /* time fields */
 .kt .kt-fields { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 8px; }
@@ -77,7 +95,8 @@
 .kt .kt-foot .btn + .btn { margin-left: 6px; }
 .kt .kt-foot .btn svg { width: 0.9rem; height: 0.9rem; flex: 0 0 auto; margin-right: 0.4rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: var(--accent); }
 
-:root[data-reduce-motion="true"] .kt .kt-opt span,
+:root[data-reduce-motion="true"] .kt .kt-ob::before,
+:root[data-reduce-motion="true"] .kt .kt-ico,
 :root[data-reduce-motion="true"] .kt .kt-pin { transition: none; }
 
 /* ---------- 2. Material You ----------
@@ -86,19 +105,15 @@
 
 /* timeline: one tonal card, a lighter track inside, a primary-container range with slim primary handles */
 
-/* segmented button (M3): outlined group, hairline dividers, selected = secondary container with a check */
-:root[data-ui-theme="material"][data-theme] .kt .kt-seg {
-  grid-gap: 0; padding: 0; overflow: hidden; border-radius: 999px; background: transparent; box-shadow: inset 0 0 0 1px var(--md-outline);
-}
-:root[data-ui-theme="material"][data-theme] .kt .kt-opt + .kt-opt { box-shadow: -1px 0 0 0 var(--md-outline); }
-:root[data-ui-theme="material"][data-theme] .kt .kt-opt span {
-  height: 36px; border-radius: 0; font-size: 12.5px; font-weight: 500; color: var(--md-on-surface);
-  transition: background-color 0.2s var(--mu-ease), color 0.2s var(--mu-ease);
-}
-:root[data-ui-theme="material"][data-theme] .kt .kt-opt:hover span { background: rgba(var(--md-on-surface-rgb), 0.08); color: var(--md-on-surface); }
-:root[data-ui-theme="material"][data-theme] .kt .kt-opt input:checked + span { background: var(--md-secondary-container); color: var(--md-on-secondary-container); box-shadow: none; }
-:root[data-ui-theme="material"][data-theme] .kt .kt-opt input:checked + span::before { content: "\2713"; margin-right: 4px; font-size: 12px; font-weight: 700; }
-:root[data-ui-theme="material"][data-theme] .kt .kt-opt input:focus-visible + span { box-shadow: inset 0 0 0 2px var(--md-primary); }
+/* mode tiles (M3): tonal surface, selected = secondary container, glyph in on-secondary-container */
+:root[data-ui-theme="material"][data-theme] .kt .kt-seg { grid-gap: 4px; padding: 4px; border-radius: 20px; background: var(--md-surface-container, transparent); box-shadow: inset 0 0 0 1px var(--md-outline-variant, var(--md-outline)); }
+:root[data-ui-theme="material"][data-theme] .kt .kt-ob { border-radius: 16px; color: var(--md-on-surface-variant); }
+:root[data-ui-theme="material"][data-theme] .kt .kt-ob::before { border-radius: 16px; background: var(--md-secondary-container); box-shadow: none; }
+:root[data-ui-theme="material"][data-theme] .kt .kt-ob em { font-size: 11.5px; font-weight: 500; }
+:root[data-ui-theme="material"][data-theme] .kt .kt-opt:hover .kt-ob { color: var(--md-on-surface); }
+:root[data-ui-theme="material"][data-theme] .kt .kt-opt input:checked + .kt-ob,
+:root[data-ui-theme="material"][data-theme] .kt .kt-opt input:checked + .kt-ob em { color: var(--md-on-secondary-container); }
+:root[data-ui-theme="material"][data-theme] .kt .kt-opt input:focus-visible + .kt-ob { box-shadow: inset 0 0 0 2px var(--md-primary); }
 :root[data-ui-theme="material"][data-theme] .kt .kt-note { color: var(--md-on-surface-variant); font-size: 12px; }
 
 /* time fields: M3 filled text field (label above in sentence case, rounded filled well, primary ring on focus) */

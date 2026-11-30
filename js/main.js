@@ -4502,22 +4502,22 @@
   var ICON_PLAYHEAD_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v13M7 12l5 5 5-5M5 21h14"/></svg>';
   var ICON_LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
+  // Mode glyphs: a track with two keyframes (diamonds); the bar is what the first / last keyframe goes to.
+  function ktDia(x) { return '<path class="kt-dia" d="M' + x + ' 7.5l2.5 2.5-2.5 2.5-2.5-2.5z"/>'; }
+  var KT_MODE_ICONS = {
+    auto:    '<svg viewBox="0 0 32 20" aria-hidden="true"><path d="M7 2v16M4 2h6"/><path d="M7 10h18" class="kt-trk"/>' + ktDia(7) + ktDia(25) + '</svg>',
+    start:   '<svg viewBox="0 0 32 20" aria-hidden="true"><path d="M4 2v16"/><path d="M5 10h22" class="kt-trk"/>' + ktDia(8) + ktDia(26) + '</svg>',
+    end:     '<svg viewBox="0 0 32 20" aria-hidden="true"><path d="M28 2v16"/><path d="M5 10h22" class="kt-trk"/>' + ktDia(6) + ktDia(24) + '</svg>',
+    stretch: '<svg viewBox="0 0 32 20" aria-hidden="true"><path d="M4 2v16M28 2v16"/><path d="M6 10h20" class="kt-trk"/>' + ktDia(7) + ktDia(16) + ktDia(25) + '</svg>'
+  };
+
   var KeyframeTiming = {
     POLL_MS: 500,
     // kept across tab switches (the tab is rebuilt from scratch every time it opens)
     st: { mode: "auto", start: 0, end: 0, sig: "", fps: 24, ph: 0, dur: 0, range: null, keys: [], msg: "", lin: null, lout: null, layers: 0, origDur: null },
 
-    NOTES: {
-      auto: "The first keyframe goes to the playhead and the length stays. Moved the playhead? Press the playhead button to read it again.",
-      start: "The first keyframe goes to the layer In point. The length stays the same.",
-      end: "The last keyframe goes to the layer last frame (Out). The length stays the same.",
-      stretch: "Keyframes scale to fill the layer from In to Out."
-    },
-    NOTES_SAME: "The first keyframe is already at the playhead. Move the playhead, then press the playhead button.",
-    NOTES_RESTORE: {
-      start: "Back to the length from before Stretch. The first keyframe goes to the layer In point.",
-      end: "Back to the length from before Stretch. The last keyframe goes to the layer last frame (Out)."
-    },
+    // Only warnings are shown under the mode switch (nothing is explained any more).
+    NOTES_SAME: "Already at the playhead.",
 
     pad2: function (n) { return (n < 10 ? "0" : "") + n; },
     base: function (fps) { return Math.max(1, Math.round(fps) || 24); },
@@ -4573,10 +4573,10 @@
         '<div class="kt">' +
           '<div class="kt-seg" role="radiogroup" aria-label="Keyframe timing mode">' +
             MODES.map(function (m) {
-              return '<label class="kt-opt"><input type="radio" name="kt-mode" value="' + m[0] + '"' + (st.mode === m[0] ? " checked" : "") + '><span>' + m[1] + '</span></label>';
+              return '<label class="kt-opt"><input type="radio" name="kt-mode" value="' + m[0] + '"' + (st.mode === m[0] ? " checked" : "") + '><span class="kt-ob"><i class="kt-ico">' + KT_MODE_ICONS[m[0]] + '</i><em>' + m[1] + '</em></span></label>';
             }).join("") +
           '</div>' +
-          '<p class="kt-note" id="kt-note"></p>' +
+          '<p class="kt-note" id="kt-note" hidden></p>' +
           '<div class="kt-fields">' +
             '<div class="kt-f" id="kt-f-start"><div class="kt-fh"><label class="kt-lab" for="kt-start">Start</label>' +
               '<button class="kt-pin" type="button" id="kt-pin-start" title="Read the playhead again" aria-label="Read the playhead again" hidden>' + ICON_PLAYHEAD_SVG + '</button></div><div class="kt-row">' +
@@ -4612,7 +4612,7 @@
         // mode, note, fields
         var mode = st.mode, active = document.activeElement;
         radios.forEach(function (r) { r.checked = (r.value === mode); });
-        el.note.textContent = st.range ? ((c && c.ns < -0.000001) ? "The new range would start before 0:00:00. Pick a later time." : ((c && c.restore ? self.NOTES_RESTORE[mode] : self.NOTES[mode]) + ((mode !== "auto" && st.layers > 1) ? " Each layer uses its own In / Out (preview shows the first layer)." : ""))) : (st.msg || "Select keyframes in the timeline. Their range shows up here.");
+        var warn = st.range ? ((c && c.ns < -0.000001) ? "Starts before 0:00:00." : "") : (st.msg || "");
         var editS = false, editE = false;   // all fields follow the playhead or the layer In / Out: nothing to type
         var showS = c ? c.ns : 0, showE = c ? c.ne : 0;
         if (active !== el.start) { el.start.value = c ? self.fmt(showS, st.fps) : "-"; }
@@ -4622,7 +4622,8 @@
         // Auto: the playhead button is live (read the playhead again); in the other modes there is nothing to read, so it is hidden.
         var playheadBtn = (mode === "auto" && !!c);
         el.pinS.hidden = !playheadBtn; el.pinS.disabled = !playheadBtn;
-        if (c && mode === "auto" && Math.abs(c.ns - c.s0) < 0.5 / st.fps && !(c.ns < -0.000001)) { el.note.textContent = self.NOTES_SAME; }
+        if (c && mode === "auto" && Math.abs(c.ns - c.s0) < 0.5 / st.fps && !(c.ns < -0.000001)) { warn = self.NOTES_SAME; }
+        el.note.textContent = warn; el.note.hidden = !warn;
 
         // readout + Apply
         if (!c) { el.rl.textContent = "No keyframes selected"; el.rr.textContent = ""; el.rr.className = ""; }
@@ -5213,7 +5214,6 @@
     scrollTabIntoView(tabId);
 
     $("panel-title").textContent = cfg.title;
-    $("panel-hint").textContent = cfg.hint || "";
     panel.innerHTML = "";
 
     // Curve is a persistent frame, not a rebuilt grid: show it and stop here.
@@ -6478,7 +6478,6 @@
             "</div>" +
             '<p class="field-note psup-note" id="psup-note" aria-live="polite"></p>' +
           "</div>" +
-        '<p class="pz-hint" id="preset-hint">Select a layer, pick a preset, then click Apply.</p>' +
         '<div class="pz-list" id="preset-area" role="listbox" aria-label="Presets"></div>';
 
       var fnameEl = wrap.querySelector("#preset-fname");
@@ -6845,7 +6844,7 @@
         barEl.setAttribute("aria-hidden", has ? "false" : "true");
         applyBtn.tabIndex = has ? 0 : -1;
         wrap.classList.toggle("has-sel", has);
-        hintEl.hidden = has;
+        if (hintEl) { hintEl.hidden = has; }
         if (fabDock) { fabDock.classList.toggle("is-lifted", has); }
       }
 

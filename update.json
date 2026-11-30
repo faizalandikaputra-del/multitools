@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.267",
-    "changelog":  "- Update 1.8.267",
+    "latest_version":  "1.8.268",
+    "changelog":  "- Update 1.8.268",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -124,7 +124,7 @@
                   },
                   {
                       "path":  "css/mt-keyframes.css",
-                      "sha256":  "403c14ecc288fa92c228232e172b9c63d2c999c3c40277ba647db85a7748092f"
+                      "sha256":  "d3f502944b934f5092da1d83fb0c9ad3da3562aa3725cd0c28e7699266277448"
                   },
                   {
                       "path":  "css/mt-motion-fix.css",
@@ -280,7 +280,7 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "27fbc029c69a4232fe58015c65f5c739ad336753a04b517859f358b0c79c496c"
+                      "sha256":  "06a96e85a4bf660ee2e234b52cbf0d1d9e319ea28e8308c746452aeb5746f4c6"
                   },
                   {
                       "path":  "html/settings.html",
@@ -300,7 +300,7 @@
                   },
                   {
                       "path":  "js/main.js",
-                      "sha256":  "2e67ec76cfa606a7f4e8b92e8b786a62e235b9fbdababdcf114deab6dbbe3e60"
+                      "sha256":  "3ea8d7d076b28a474242d6ac7ee8eb0fc3e6143220e9bc967102a49bf2c7f211"
                   },
                   {
                       "path":  "js/mt-anim.js",
@@ -800,7 +800,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "52e70fc5c248e1d92cb9254e610f152d9e82c49a07152ff33cb2e39b3d25b993"
+                      "sha256":  "fbaec24bb3422d34d83ea83f64b1bbf7bb2578f198dfb99d33e0af0936f0fdf2"
                   }
               ]
 }

@@ -1,6 +1,6 @@
 /* Multi Tool - mt-preset-layout.css (v1)
    Animation Presets tab, new layout (js/main.js -> Presets.render):
-     folder row + Refresh + More  /  search  /  one row of folder chips with a sliding pill  /  ONE flat list  /  floating Apply bar.
+     folder row + Refresh + More  /  search  /  ONE folder dropdown (find box, scrolls up and down, no sideways scrolling)  /  ONE flat list  /  floating Apply bar.
    Layout managers only: flex columns and rows, margins for spacing, min-width: 0 on everything that holds text, so the tab
    survives any panel width (docked next to other panels, 200 px and up) and any height. The list scrolls with the panel.
    Chromium 74 safe (AE 2021): no inset, no flex/grid gap, no optional chaining, no container queries. Animations: transform + opacity.
@@ -20,7 +20,7 @@
   transition: background var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 .pz-folder:hover { background: var(--surface-hover); }
-.pz-folder:focus-visible, .pz-ib:focus-visible, .pz-chip:focus-visible, .pz-apply:focus-visible, .pz-menu button:focus-visible, .pz-row:focus-visible {
+.pz-folder:focus-visible, .pz-ib:focus-visible, .pz-ddb:focus-visible, .pz-ddo:focus-visible, .pz-apply:focus-visible, .pz-menu button:focus-visible, .pz-row:focus-visible {
   outline: 2px solid var(--accent); outline-offset: 2px;
 }
 .pz-folder svg { width: 1rem; height: 1rem; flex: none; margin-right: 0.5rem; fill: none; stroke: var(--accent-strong); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -80,30 +80,50 @@
 .pz-clear:hover { background: var(--surface); color: var(--text); }
 .pz-clear svg { width: 0.9rem; height: 0.9rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
-/* ---------- Folder chips: one row that scrolls sideways (fades at the right edge), a pill slides to the chosen chip ---------- */
-.pz-chips {
-  position: relative; overflow-x: auto; overflow-y: hidden; padding-bottom: 2px;
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 1.6rem), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 1.6rem), transparent);
+/* ---------- Folder dropdown: one button "Folder | name | count | chevron" that opens a menu with a find box and the folder list.
+   The chips (hidden, #preset-chips) are only the data source. The menu scrolls up and down, never sideways. ---------- */
+.pz-chips { position: relative; z-index: 20; }
+.pz-dd { position: relative; }
+.pz-ddb {
+  display: flex; align-items: center; width: 100%; height: 2.5rem; box-sizing: border-box; padding: 0 0.7rem 0 0.8rem;
+  border: 1px solid var(--border-soft); border-radius: 0.85rem; background: var(--surface); color: var(--text);
+  font: inherit; text-align: left; cursor: pointer;
+  transition: background var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
-.pz-chips::-webkit-scrollbar { display: none; }
-.pz-track { position: relative; display: flex; align-items: center; width: max-content; min-width: 100%; padding-right: 1.6rem; box-sizing: border-box; }
-.pz-chip {
-  flex: none; display: inline-flex; align-items: center; height: 2.2rem; box-sizing: border-box; margin-right: 0.35rem; padding: 0 0.8rem;
-  border: 1px solid var(--border-soft); border-radius: 0.75rem; background: var(--surface); color: var(--text);
-  font: inherit; font-size: 0.74rem; font-weight: 600; white-space: nowrap; cursor: pointer;
-  transition: background var(--dur-fast) ease, opacity var(--dur-fast) ease, border-color var(--dur-fast) ease;
+.pz-ddb:hover { background: var(--surface-hover); }
+.pz-dd.is-open .pz-ddb { background: var(--surface-hover); box-shadow: 0 0 0 1.5px var(--accent); }
+.pz-ddl { flex: none; margin-right: 0.55rem; font-size: 0.68rem; color: var(--text-dim); }
+.pz-ddv { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.78rem; font-weight: 650; }
+.pz-ddn { flex: none; margin-left: 0.5rem; padding: 0.05rem 0.45rem; border-radius: 999px; background: rgba(var(--accent-rgb), 0.16); font-size: 0.66rem; font-weight: 650; color: var(--accent-strong, var(--accent)); }
+.pz-ddch, .pz-ddk { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pz-ddch { flex: none; width: 1rem; height: 1rem; margin-left: 0.45rem; transition: transform 0.22s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.pz-dd.is-open .pz-ddch { transform: rotate(180deg); }
+.pz-ddm {
+  position: absolute; left: 0; right: 0; top: 100%; margin-top: 0.3rem; box-sizing: border-box; padding: 0.3rem; z-index: 30;
+  background: var(--surface-solid, var(--surface-hover)); border: 1px solid var(--border-soft); border-radius: 1rem;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  opacity: 0; visibility: hidden; pointer-events: none; transform: scale(0.97) translateY(-0.3rem); transform-origin: top center;
+  transition: opacity 0.15s ease, transform 0.18s cubic-bezier(0.3, 0.7, 0.2, 1), visibility 0s linear 0.18s;
 }
-.pz-chip:hover { background: var(--surface-hover); }
-.pz-chip b { margin-left: 0.4rem; font-weight: 500; font-size: 0.68rem; color: var(--text-dim); }
-.pz-chip.is-on { border-color: transparent; background: transparent; }
-.pz-chip.is-empty { opacity: 0.45; }
-.pz-chip.is-drop-target { box-shadow: 0 0 0 1.5px var(--accent); background: var(--surface-hover); }
-.pz-pill {
-  position: absolute; left: 0; top: 0; width: 0; height: 0; box-sizing: border-box; border-radius: 0.75rem; pointer-events: none; z-index: 2; opacity: 0;
-  background: rgba(var(--accent-rgb), 0.16); box-shadow: inset 0 0 0 1.5px var(--accent);
-  will-change: transform;
+.pz-dd.is-open .pz-ddm { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition: opacity 0.15s ease, transform 0.18s cubic-bezier(0.3, 0.7, 0.2, 1), visibility 0s; }
+.pz-ddf { display: flex; align-items: center; height: 2.1rem; margin-bottom: 0.25rem; padding: 0 0.6rem; box-sizing: border-box; border-radius: 0.65rem; background: var(--surface-sunken); border: 1px solid var(--border-soft); }
+.pz-ddf:focus-within { box-shadow: 0 0 0 1.5px var(--accent); }
+.pz .pz-ddf input:focus, .pz .pz-ddf input:focus-visible { outline: 0 !important; }
+.pz .pz-ddf input { flex: 1 1 auto; min-width: 0; height: 100%; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; outline: 0; box-shadow: none !important; background: transparent !important; color: var(--text); font: inherit; font-size: 0.76rem; -webkit-user-select: text; user-select: text; }
+.pz-ddlist { position: relative; max-height: 13.5rem; overflow-x: hidden; overflow-y: auto; }
+.pz-ddo {
+  display: flex; align-items: center; width: 100%; min-height: 2.2rem; box-sizing: border-box; padding: 0.35rem 0.6rem;
+  border: 0; border-radius: 0.65rem; background: none; color: var(--text); font: inherit; font-size: 0.76rem; text-align: left; cursor: pointer;
 }
-.pz-pill.is-ready { transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.2s ease; }
+.pz-ddo:hover, .pz-ddo.is-act { background: var(--surface); }
+.pz-ddt { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; line-height: 1.3; font-weight: 550; }
+.pz-ddc { flex: none; margin-left: 0.5rem; font-size: 0.68rem; color: var(--text-dim); }
+.pz-ddk { flex: none; width: 0.9rem; height: 0.9rem; margin-right: 0.45rem; stroke: var(--accent-strong, var(--accent)); stroke-width: 2.2; opacity: 0; }
+.pz-ddo.is-on .pz-ddt { color: var(--accent-strong, var(--accent)); font-weight: 700; }
+.pz-ddo.is-on .pz-ddk { opacity: 1; }
+.pz-ddo.is-empty .pz-ddt, .pz-ddo.is-empty .pz-ddc { opacity: 0.45; }
+.pz-dds { height: 1px; margin: 0.25rem 0.4rem; background: var(--border-soft); }
+.pz-ddnone { padding: 0.7rem 0.6rem; font-size: 0.74rem; color: var(--text-dim); }
 
 /* ---------- Support check bar (kept, sits under the chips) ---------- */
 .pz .psup { margin-top: 0.6rem; }
@@ -138,14 +158,21 @@
 .pz-ic { flex: none; width: 1.9rem; height: 1.9rem; border-radius: 0.65rem; display: grid; place-items: center; background: var(--surface-hover); color: var(--accent-strong); }
 .pz-row:hover .pz-ic { background: var(--surface-sunken); }
 .pz-ic svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
-.pz-nm { flex: 1 1 auto; min-width: 0; margin-left: 0.65rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.78rem; font-weight: 600; }
+.pz-nm {                                                  /* Rounded Text Container: the full name, wraps to more lines, never cut with "..." */
+  flex: 1 1 auto; min-width: 0; margin-left: 0.55rem; padding: 0.4rem 0.75rem; box-sizing: border-box; border-radius: 0.8rem;
+  background: var(--surface); font-size: 0.78rem; font-weight: 600; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; word-break: break-word;
+  transition: background var(--dur-fast) ease;
+}
+.pz-row:hover .pz-nm { background: var(--surface-hover); }
+.pz-row.is-selected .pz-nm { background: rgba(var(--accent-rgb), 0.2); }
 .pz-row[data-support="bad"] .pz-nm { opacity: 0.72; }
 .pz-meta { flex: 0 1 auto; display: flex; align-items: center; min-width: 0; margin-left: 0.4rem; }
 .pz-meta > * { flex: none; margin-left: 0.35rem; }
 .pz-meta .preset-support { margin-right: 0; }
-.pz-tg { max-width: 6rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.66rem; color: var(--text-dim); }
+.pz-tg { max-width: 5rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.66rem; color: var(--text-dim); }
 .pz-tg:empty { display: none; }
-.pz-list:not(.is-all) .pz-tg { display: none; }           /* inside one folder the folder tag is redundant */
+.pz-tg { display: none; }                                  /* the folder name now sits under the preset name, inside the rounded container (data-g) */
+.pz-list.is-all .pz-nm[data-g]::after { content: attr(data-g); display: block; margin-top: 0.1rem; font-size: 0.66rem; font-weight: 500; color: var(--text-dim); }
 .pz-fav { display: grid; place-items: center; color: var(--text); }
 .pz-fav svg { width: 0.8rem; height: 0.8rem; }
 .pz-last { padding: 0.05rem 0.4rem; border-radius: 999px; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.03em; color: var(--on-accent, #111114); background: var(--accent-strong); white-space: nowrap; }
@@ -171,7 +198,7 @@
 }
 .pz-bar.is-open { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity 0.2s ease, transform 0.32s cubic-bezier(0.3, 0.7, 0.2, 1), visibility 0s; }
 .pz-bi { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
-.pz-bi b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; font-weight: 600; color: var(--text); }
+.pz-bi b { white-space: normal; overflow-wrap: anywhere; line-height: 1.3; font-size: 0.8rem; font-weight: 600; color: var(--text); }
 .pz-bi span { margin-top: 0.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.68rem; color: var(--text-dim); }
 .pz-apply {
   position: relative; flex: none; width: 5.6rem; height: 2.6rem; margin-left: 0.6rem; padding: 0; border: 0; border-radius: 0.9rem; cursor: pointer;
@@ -204,6 +231,7 @@
 
 /* ---------- Narrow panels ---------- */
 @media (max-width: 300px) {
+  .pz-ddl { display: none; }
   .pz-tg { display: none; }
   .pz-fcount { display: none; }
   .pz-apply { width: 4.6rem; }

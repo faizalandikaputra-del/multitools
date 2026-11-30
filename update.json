@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.265",
-    "changelog":  "- Update 1.8.265",
+    "latest_version":  "1.8.266",
+    "changelog":  "- Update 1.8.266",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -124,7 +124,7 @@
                   },
                   {
                       "path":  "css/mt-keyframes.css",
-                      "sha256":  "62c83a710ca394f955015dc56fab5856579b7f1186cb6cb0f7da6ff51ddfc268"
+                      "sha256":  "403c14ecc288fa92c228232e172b9c63d2c999c3c40277ba647db85a7748092f"
                   },
                   {
                       "path":  "css/mt-motion-fix.css",
@@ -156,7 +156,7 @@
                   },
                   {
                       "path":  "css/mt-preset-layout.css",
-                      "sha256":  "411a55151fa15e606529335250cd75bd0735b16aa3144d17388f8c661b295fa4"
+                      "sha256":  "36d97c980554f43e3b2960fbdb700949da351003d187e21989e119e62036f59b"
                   },
                   {
                       "path":  "css/mt-presets-tidy.css",
@@ -280,7 +280,7 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "bb55c36e300d60046f68a7878fabe5d8724e1acdd34165554ab5f46dd07bb8f8"
+                      "sha256":  "27fbc029c69a4232fe58015c65f5c739ad336753a04b517859f358b0c79c496c"
                   },
                   {
                       "path":  "html/settings.html",
@@ -300,7 +300,7 @@
                   },
                   {
                       "path":  "js/main.js",
-                      "sha256":  "80fc454396f0c6c6e8b7140e7d3569981c9ac4d4680dea20f4fedbabcc5baebd"
+                      "sha256":  "2e67ec76cfa606a7f4e8b92e8b786a62e235b9fbdababdcf114deab6dbbe3e60"
                   },
                   {
                       "path":  "js/mt-anim.js",
@@ -484,7 +484,7 @@
                   },
                   {
                       "path":  "jsx/host.jsx",
-                      "sha256":  "350ef97e03bbb3abf7d8ec3b569ee1b47f8886eb5b15052d85af1a2b7bfde1b9"
+                      "sha256":  "b680d44a5c1c6a21a6e0cde9dee61873e373472be1162c76a5c6bfece048a3f4"
                   },
                   {
                       "path":  "neucurve/assets/index.js",
@@ -800,7 +800,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "8d700901366f5a30c5f44382ac5293c52f76e837c0052a1079e852603c8ff695"
+                      "sha256":  "8f9f8daae002bdcd2605024c3a7a0740c1b0eef43dd44902b4adbf630d53c75c"
                   }
               ]
 }

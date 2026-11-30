@@ -9689,7 +9689,8 @@ function NT_compInfo() {
 //                      auto    : the first selected keyframe goes to the playhead, the span keeps its length
 //                      start   : the first keyframe of each layer goes to that layer's In point, the span keeps its length
 //                      end     : the last keyframe of each layer goes to that layer's last frame (Out point minus one frame), the span keeps its length
-//                      stretch : the span of each layer becomes In .. last frame of that layer, keyframes in between scale proportionally
+//                      stretch : the span of each layer becomes In .. last frame of that layer, keyframes in between scale proportionally;
+//                                the ease SPEED of each keyframe is divided by the same factor so the graph keeps its shape (influence stays)
 //                      (cfg.start / cfg.end are ignored: start, end and stretch follow the layer, not typed times)
 //   Which keyframes: the selected ones. When no keyframe is selected, every keyframe of the selected properties.
 //   A keyframe cannot be moved in ExtendScript, so each one is captured (value, interpolation, ease, tangents,
@@ -9828,11 +9829,27 @@ function _ktCapture(prop, k) {
   return o;
 }
 
-function _ktPut(prop, o, newT) {
-  var idx = prop.addKey(newT);
+// Stretching the time by a factor `sc` (new length / old length) keeps the graph SHAPE only when the ease SPEED (units per second)
+// is divided by the same factor; the influence (%) does not depend on time. Same as After Effects does when keyframes are stretched with Alt.
+function _ktScaleEase(arr, sc) {
+  var out = [], i, e, inf;
+  for (i = 0; i < arr.length; i++) {
+    e = arr[i];
+    inf = Math.max(0.1, Math.min(100, e.influence));
+    out.push(new KeyframeEase(e.speed / sc, inf));
+  }
+  return out;
+}
+
+// sc: time scale of this move (omitted or 1 for a plain move: the ease is put back exactly as it was).
+function _ktPut(prop, o, newT, sc) {
+  var idx = prop.addKey(newT), inE = o.inE, outE = o.outE;
   prop.setValueAtKey(idx, o.v);
   try { if (o.inT !== undefined) { prop.setInterpolationTypeAtKey(idx, o.inT, o.outT); } } catch (e1) { }
-  try { if (o.inE) { prop.setTemporalEaseAtKey(idx, o.inE, o.outE); } } catch (e2) { }
+  if (inE && sc && isFinite(sc) && sc > 0 && Math.abs(sc - 1) > 0.000001) {
+    try { inE = _ktScaleEase(o.inE, sc); outE = _ktScaleEase(o.outE, sc); } catch (eS) { inE = o.inE; outE = o.outE; }
+  }
+  try { if (inE) { prop.setTemporalEaseAtKey(idx, inE, outE); } } catch (e2) { }
   try { if (o.inS) { prop.setSpatialTangentsAtKey(idx, o.inS, o.outS); } } catch (e3) { }
   try { if (o.tc !== undefined) { prop.setTemporalContinuousAtKey(idx, o.tc); } } catch (e4) { }
   try { if (o.tab !== undefined) { prop.setTemporalAutoBezierAtKey(idx, o.tab); } } catch (e5) { }
@@ -9919,7 +9936,11 @@ function KT_apply(cfg) {
       if (g.use && g.ns < -0.000001) { throw new Error("The new range would start before 0:00:00."); }
       if (g.use && Math.abs(g.ns - g.s0) < half && Math.abs(g.ne - g.e0) < half) { g.use = false; g.reason = ""; g.same = true; }
       if (!g.use && g.reason && !firstReason) { firstReason = g.reason; }
-      if (g.use) { g.map = _ktMapper(mode === "stretch" || !!g.rs, g, fps); active++; }
+      if (g.use) {
+        g.map = _ktMapper(mode === "stretch" || !!g.rs, g, fps);
+        g.scale = ((mode === "stretch" || !!g.rs) && g.dur > 0) ? (g.ne - g.ns) / g.dur : 1;   // keeps the graph shape (ease speed / scale)
+        active++;
+      }
     }
     if (!active) {
       if (firstReason) { throw new Error(firstReason); }
@@ -9948,7 +9969,7 @@ function KT_apply(cfg) {
         try {
           for (j = 0; j < caps.length; j++) {
             newTimes.push(g.map(caps[j].t));
-            _ktPut(prop, caps[j], newTimes[j]);
+            _ktPut(prop, caps[j], newTimes[j], g.scale);
           }
         } catch (ePut) {
           ok = false;

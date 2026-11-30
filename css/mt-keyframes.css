@@ -37,7 +37,9 @@
 .kt .kt-fields { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 8px; }
 .kt .kt-f { padding: 7px 8px 8px; border-radius: 11px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); min-width: 0; }
 .kt .kt-lab { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); }
-.kt .kt-row { display: flex; align-items: center; margin-top: 5px; }
+@media (max-width: 300px) { .kt .kt-fields { grid-template-columns: 1fr; } }
+.kt .kt-fh { display: flex; align-items: center; justify-content: space-between; min-height: 22px; }
+.kt .kt-row { display: flex; align-items: center; margin-top: 3px; }
 .kt .kt-well {
   position: relative; flex: 1 1 auto; min-width: 0; height: 28px; border-radius: 8px;
   background: var(--surface-sunken); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 0 0 1px var(--border);
@@ -52,12 +54,13 @@
 .kt .kt-lock svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .kt .kt-f.is-locked .kt-lock { display: block; }
 .kt .kt-pin {
-  flex: 0 0 28px; width: 28px; height: 28px; margin: 0 0 0 6px; padding: 0; border: 0; border-radius: 8px; cursor: pointer;
+  flex: 0 0 22px; width: 22px; height: 22px; margin: 0; padding: 0; border: 0; border-radius: 8px; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
   background: rgba(90, 209, 255, 0.10); box-shadow: inset 0 0 0 1px rgba(90, 209, 255, 0.32); color: var(--kt-ph);
   transition: background-color 0.18s ease, transform 0.18s ease;
 }
-.kt .kt-pin svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.kt .kt-pin[hidden] { display: none; }
+.kt .kt-pin svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .kt .kt-pin:hover { background: rgba(90, 209, 255, 0.2); }
 .kt .kt-pin:active { transform: scale(0.92); }
 .kt .kt-pin.is-on { background: var(--kt-ph); color: #0b1218; box-shadow: none; }
@@ -101,6 +104,7 @@
 /* time fields: M3 filled text field (label above in sentence case, rounded filled well, primary ring on focus) */
 :root[data-ui-theme="material"][data-theme] .kt .kt-f { padding: 0; background: transparent; box-shadow: none; }
 :root[data-ui-theme="material"][data-theme] .kt .kt-lab { padding: 0 4px; font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--md-on-surface-variant); }
+:root[data-ui-theme="material"][data-theme] .kt .kt-fh { min-height: 28px; }
 :root[data-ui-theme="material"][data-theme] .kt .kt-row { margin-top: 4px; }
 :root[data-ui-theme="material"][data-theme] .kt .kt-well { height: 40px; border-radius: 16px; background: var(--md-surface-highest); box-shadow: none; }
 :root[data-ui-theme="material"][data-theme] .kt .kt-time {
@@ -113,10 +117,10 @@
 
 /* playhead button = tonal icon button in the tertiary colour; "on" = filled tertiary */
 :root[data-ui-theme="material"][data-theme] .kt .kt-pin {
-  flex: 0 0 40px; width: 40px; height: 40px; margin-left: 6px; border-radius: 50%;
+  flex: 0 0 28px; width: 28px; height: 28px; margin-left: 0; border-radius: 50%;
   background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); box-shadow: none;
 }
-:root[data-ui-theme="material"][data-theme] .kt .kt-pin svg { width: 18px; height: 18px; }
+:root[data-ui-theme="material"][data-theme] .kt .kt-pin svg { width: 16px; height: 16px; }
 :root[data-ui-theme="material"][data-theme] .kt .kt-pin:hover { background-image: var(--mu-state-hover); background-color: var(--md-tertiary-container); }
 :root[data-ui-theme="material"][data-theme] .kt .kt-pin:active { background-image: var(--mu-state-press); transform: none; }
 :root[data-ui-theme="material"][data-theme] .kt .kt-pin.is-on { background: var(--md-tertiary); color: var(--md-bg); background-image: none; }

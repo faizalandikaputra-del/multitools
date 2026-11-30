@@ -4488,7 +4488,7 @@
 
   // ---------------------------------------------------------
   // Keyframe Timing tab: move / stretch the selected keyframes (jsx/host.jsx KT_state / KT_apply / KT_playhead).
-  //   Auto     the first keyframe goes to the playhead, the length stays          (fields follow the playhead, locked)
+  //   Playhead (value "auto") the first keyframe goes to the playhead, the length stays          (fields follow the playhead, locked)
   //   Start    the first keyframe goes to the layer's In point, the length stays  (Start = layer In, End is the result, locked)
   //   End      the last keyframe goes to the layer's last frame, the length stays (End = layer Out, Start is the result, locked)
   //   Stretch  the range becomes layer In..Out, keyframes in between scale with it (both locked)
@@ -4508,11 +4508,12 @@
     st: { mode: "auto", start: 0, end: 0, sig: "", fps: 24, ph: 0, dur: 0, range: null, keys: [], msg: "", lin: null, lout: null, layers: 0, origDur: null },
 
     NOTES: {
-      auto: "Start follows the playhead and the length stays. Apply moves the selected keyframes there.",
+      auto: "The first keyframe goes to the playhead and the length stays. Moved the playhead? Press the playhead button to read it again.",
       start: "The first keyframe goes to the layer In point. The length stays the same.",
       end: "The last keyframe goes to the layer last frame (Out). The length stays the same.",
       stretch: "Keyframes scale to fill the layer from In to Out."
     },
+    NOTES_SAME: "The first keyframe is already at the playhead. Move the playhead, then press the playhead button.",
     NOTES_RESTORE: {
       start: "Back to the length from before Stretch. The first keyframe goes to the layer In point.",
       end: "Back to the length from before Stretch. The last keyframe goes to the layer last frame (Out)."
@@ -4565,7 +4566,7 @@
       var self = this, st = this.st;
       var wrap = document.createElement("div");
       wrap.className = "ta-section";   // one box of the Tools tab (groupifyTaSections turns it into a card)
-      var MODES = [["auto", "Auto"], ["start", "Start"], ["end", "End"], ["stretch", "Stretch"]];
+      var MODES = [["auto", "Playhead"], ["start", "Start"], ["end", "End"], ["stretch", "Stretch"]];
 
       wrap.innerHTML =
         '<h2 class="ta-title ta-title-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l4 4-4 4-4-4z"/><path d="M17 12l4 4-4 4-4-4z"/></svg><span>Keyframe Timing</span></h2>' +
@@ -4577,26 +4578,25 @@
           '</div>' +
           '<p class="kt-note" id="kt-note"></p>' +
           '<div class="kt-fields">' +
-            '<div class="kt-f" id="kt-f-start"><label class="kt-lab" for="kt-start">Start</label><div class="kt-row">' +
+            '<div class="kt-f" id="kt-f-start"><div class="kt-fh"><label class="kt-lab" for="kt-start">Start</label>' +
+              '<button class="kt-pin" type="button" id="kt-pin-start" title="Read the playhead again" aria-label="Read the playhead again" hidden>' + ICON_PLAYHEAD_SVG + '</button></div><div class="kt-row">' +
               '<div class="kt-well"><input class="kt-time" type="text" id="kt-start" spellcheck="false" autocomplete="off" inputmode="numeric" data-no-restore="" aria-label="Start time"><span class="kt-lock">' + ICON_LOCK_SVG + '</span></div>' +
-              '<button class="kt-pin" type="button" id="kt-pin-start" title="Use the playhead time as Start" aria-label="Use the playhead time as Start">' + ICON_PLAYHEAD_SVG + '</button>' +
             '</div></div>' +
-            '<div class="kt-f" id="kt-f-end"><label class="kt-lab" for="kt-end">End</label><div class="kt-row">' +
+            '<div class="kt-f" id="kt-f-end"><div class="kt-fh"><label class="kt-lab" for="kt-end">End</label></div><div class="kt-row">' +
               '<div class="kt-well"><input class="kt-time" type="text" id="kt-end" spellcheck="false" autocomplete="off" inputmode="numeric" data-no-restore="" aria-label="End time"><span class="kt-lock">' + ICON_LOCK_SVG + '</span></div>' +
-              '<button class="kt-pin" type="button" id="kt-pin-end" title="Use the playhead time as End" aria-label="Use the playhead time as End">' + ICON_PLAYHEAD_SVG + '</button>' +
             '</div></div>' +
           '</div>' +
           '<div class="kt-read"><span id="kt-read-l"></span><b id="kt-read-r"></b></div>' +
           '<button class="btn-apply" type="button" id="kt-apply">Apply to keyframes</button>' +
           '<div class="kt-foot">' +
-            '<button class="btn btn-ghost kt-reset" type="button" id="kt-reset" title="Back to Auto and the range of the current selection">' + ICON_RESET_SVG + '<span>Reset</span></button>' +
+            '<button class="btn btn-ghost kt-reset" type="button" id="kt-reset" title="Back to Playhead and the range of the current selection">' + ICON_RESET_SVG + '<span>Reset</span></button>' +
             '<button class="btn kt-readsel" type="button" id="kt-readsel" title="Read the selected keyframes again">' + ICON_IMPORT_SVG + '<span>Read selection</span></button>' +
           '</div>' +
         '</div>';
 
       var el = {
         note: wrap.querySelector("#kt-note"), start: wrap.querySelector("#kt-start"), end: wrap.querySelector("#kt-end"),
-        pinS: wrap.querySelector("#kt-pin-start"), pinE: wrap.querySelector("#kt-pin-end"),
+        pinS: wrap.querySelector("#kt-pin-start"),
         fS: wrap.querySelector("#kt-f-start"), fE: wrap.querySelector("#kt-f-end"),
         rl: wrap.querySelector("#kt-read-l"), rr: wrap.querySelector("#kt-read-r"), apply: wrap.querySelector("#kt-apply")
       };
@@ -4619,10 +4619,10 @@
         if (active !== el.end) { el.end.value = c ? self.fmt(showE, st.fps) : "-"; }
         el.start.readOnly = !(editS && c); el.end.readOnly = !(editE && c);
         el.fS.classList.toggle("is-locked", !(editS && c)); el.fE.classList.toggle("is-locked", !(editE && c));
-        el.pinS.disabled = !(editS && c); el.pinE.disabled = !(editE && c);
-        var half = 0.5 / st.fps;
-        el.pinS.classList.toggle("is-on", !!(editS && c && Math.abs(showS - st.ph) < half));
-        el.pinE.classList.toggle("is-on", !!(editE && c && Math.abs(showE - st.ph) < half));
+        // Auto: the playhead button is live (read the playhead again); in the other modes there is nothing to read, so it is hidden.
+        var playheadBtn = (mode === "auto" && !!c);
+        el.pinS.hidden = !playheadBtn; el.pinS.disabled = !playheadBtn;
+        if (c && mode === "auto" && Math.abs(c.ns - c.s0) < 0.5 / st.fps && !(c.ns < -0.000001)) { el.note.textContent = self.NOTES_SAME; }
 
         // readout + Apply
         if (!c) { el.rl.textContent = "No keyframes selected"; el.rr.textContent = ""; el.rr.className = ""; }
@@ -4681,6 +4681,12 @@
         tick(false);
       });
       self.tick = tick;
+      // Auto follows the playhead: one read when the panel gets focus back (the playhead may have moved with the keyboard). No timer.
+      function onWinFocus() {
+        if (!el.apply.isConnected) { if (away > 8) { window.removeEventListener("focus", onWinFocus); } return; }
+        if (st.mode === "auto") { tick(false); }
+      }
+      window.addEventListener("focus", onWinFocus);
 
       // ---- controls ----
       radios.forEach(function (r) {
@@ -4718,7 +4724,6 @@
         });
       }
       el.pinS.addEventListener("click", function () { if (!el.pinS.disabled) { usePlayhead("start"); } });
-      el.pinE.addEventListener("click", function () { if (!el.pinE.disabled) { usePlayhead("end"); } });
 
       el.apply.addEventListener("click", function () {
         if (el.apply.disabled || el.apply.classList.contains("is-pending")) { return; }
@@ -6452,7 +6457,13 @@
           '<input type="text" class="pz-search-input" id="preset-search" placeholder="Search presets" aria-label="Search presets" autocomplete="off" spellcheck="false">' +
           '<button type="button" class="pz-clear" id="preset-search-clear" title="Clear search" aria-label="Clear search" hidden>' + ICON_CLEAR_SVG + "</button>" +
         "</div>" +
-        '<div class="pz-chips pz-b" id="preset-chips-wrap" hidden><div class="pz-track" id="preset-chips" role="tablist" aria-label="Preset folders"><i class="pz-pill"></i></div></div>' +
+        '<div class="pz-chips pz-b" id="preset-chips-wrap" hidden>' +
+          '<div class="pz-dd" id="preset-dd">' +
+            '<button type="button" class="pz-ddb" id="preset-ddb" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose folder"><span class="pz-ddl">Folder</span><span class="pz-ddv" id="preset-ddv">All</span><span class="pz-ddn" id="preset-ddn">0</span><svg class="pz-ddch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' +
+            '<div class="pz-ddm" id="preset-ddm"><label class="pz-ddf"><input type="text" id="preset-ddf" placeholder="Find folder" aria-label="Find folder" autocomplete="off" spellcheck="false"></label><div class="pz-ddlist" id="preset-ddlist" role="listbox" aria-label="Preset folders"></div></div>' +
+          '</div>' +
+          '<div class="pz-track" id="preset-chips" hidden></div>' +
+        '</div>' +
           '<div class="psup" id="preset-support" hidden>' +
             '<div class="psup-head"><span class="psup-ver" id="psup-ver"></span><button type="button" class="psup-recheck" id="psup-recheck">Re-check</button></div>' +
             '<div class="psup-filter" role="group" aria-label="Filter presets by support">' +
@@ -6484,7 +6495,12 @@
       var searchClearBtn = wrap.querySelector("#preset-search-clear");
       var chipsWrap = wrap.querySelector("#preset-chips-wrap");
       var chipsTrack = wrap.querySelector("#preset-chips");
-      var pill = wrap.querySelector(".pz-pill");
+      var ddEl = wrap.querySelector("#preset-dd");
+      var ddBtn = wrap.querySelector("#preset-ddb");
+      var ddVal = wrap.querySelector("#preset-ddv");
+      var ddCnt = wrap.querySelector("#preset-ddn");
+      var ddFind = wrap.querySelector("#preset-ddf");
+      var ddList = wrap.querySelector("#preset-ddlist");
       var hintEl = wrap.querySelector("#preset-hint");
       var menuWrap = wrap.querySelector(".pz-mw");
       var menuBtn = wrap.querySelector("#preset-menu-btn");
@@ -6536,7 +6552,7 @@
           chips[i].querySelector("b").textContent = String(n);
           chips[i].classList.toggle("is-empty", filtering && n === 0);
         }
-        placePill();
+        paintDD();
 
         var noMatch = listEl.querySelector(".preset-no-match");
         if (noMatch) {
@@ -6548,32 +6564,71 @@
         }
       }
 
-      // The accent pill under the chips: moves with transform only, width and height are set to the chip's own size.
-      var pillReady = false;
-      function placePill() {
+      // ----- Folder dropdown (replaces the sideways chip row) -----
+      // The chips stay in the DOM, hidden, as the data source (key, name, count, chosen state, "no hits" state);
+      // the dropdown only mirrors them, so counts, search and filters keep working exactly as before.
+      var DD_TICK = '<svg class="pz-ddk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+      var ddQ = "", ddAct = 0, ddOpts = [];
+      function ddIsOpen() { return ddEl.classList.contains("is-open"); }
+      function ddCollect() {
+        var chips = chipsTrack.querySelectorAll(".pz-chip"), out = [], i, q = ddQ.toLowerCase();
+        for (i = 0; i < chips.length; i++) {
+          var lbl = chips[i].querySelector(".pz-cn").textContent;
+          if (q && lbl.toLowerCase().indexOf(q) === -1) { continue; }
+          out.push({ key: chips[i].getAttribute("data-chip"), label: lbl, n: chips[i].querySelector("b").textContent, on: chips[i].classList.contains("is-on"), empty: chips[i].classList.contains("is-empty") });
+        }
+        return out;
+      }
+      function paintDD() {
         var on = chipsTrack.querySelector(".pz-chip.is-on");
-        if (!on || chipsWrap.hidden || !on.offsetWidth) { pill.style.opacity = "0"; return; }
-        pill.style.width = on.offsetWidth + "px";
-        pill.style.height = on.offsetHeight + "px";
-        pill.style.transform = "translateX(" + on.offsetLeft + "px)";
-        pill.style.opacity = "1";
-        if (!pillReady) { pillReady = true; requestAnimationFrame(function () { requestAnimationFrame(function () { pill.classList.add("is-ready"); }); }); }
+        ddVal.textContent = on ? on.querySelector(".pz-cn").textContent : "All";
+        ddCnt.textContent = on ? on.querySelector("b").textContent : "0";
+        if (!ddIsOpen()) { return; }
+        ddOpts = ddCollect();
+        var html = "", i;
+        for (i = 0; i < ddOpts.length; i++) {
+          var o = ddOpts[i];
+          html += (i === 1 && !ddQ ? '<div class="pz-dds"></div>' : "") +
+            '<button type="button" class="pz-ddo' + (o.on ? " is-on" : "") + (o.empty ? " is-empty" : "") + (i === ddAct ? " is-act" : "") + '" role="option" tabindex="-1" aria-selected="' + o.on + '" data-chip="' + escapeHtml(o.key) + '" title="' + escapeHtml(o.label) + '">' +
+            DD_TICK + '<span class="pz-ddt">' + escapeHtml(o.label) + '</span><span class="pz-ddc">' + escapeHtml(o.n) + "</span></button>";
+        }
+        ddList.innerHTML = html || '<div class="pz-ddnone">No folder matches.</div>';
+        var a = ddList.querySelector(".is-act");
+        if (a) {
+          if (a.offsetTop < ddList.scrollTop) { ddList.scrollTop = a.offsetTop; }
+          else if (a.offsetTop + a.offsetHeight > ddList.scrollTop + ddList.clientHeight) { ddList.scrollTop = a.offsetTop + a.offsetHeight - ddList.clientHeight; }
+        }
+      }
+      function setDD(open) {
+        ddEl.classList.toggle("is-open", open);
+        ddBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        if (!open) { return; }
+        ddQ = ""; ddFind.value = ""; ddAct = 0;
+        var chips = ddCollect(), i;
+        for (i = 0; i < chips.length; i++) { if (chips[i].on) { ddAct = i; break; } }
+        paintDD();
+        ddFind.focus();
+      }
+      function selectChip(k) {
+        setDD(false);
+        if (k !== Presets.chip) {
+          Presets.chip = k;
+          closeActions();
+          syncChips(true);
+          applyFilter();
+          staggerRows();
+        }
+        ddBtn.focus();
       }
 
-      function syncChips(scrollIn) {
-        var chips = chipsTrack.querySelectorAll(".pz-chip"), i, on = null;
+      function syncChips() {
+        var chips = chipsTrack.querySelectorAll(".pz-chip"), i;
         for (i = 0; i < chips.length; i++) {
           var isOn = chips[i].getAttribute("data-chip") === Presets.chip;
           chips[i].classList.toggle("is-on", isOn);
           chips[i].setAttribute("aria-selected", isOn ? "true" : "false");
-          if (isOn) { on = chips[i]; }
         }
-        placePill();
-        if (scrollIn && on && chipsWrap.clientWidth) {
-          var l = on.offsetLeft, r = l + on.offsetWidth, sl = chipsWrap.scrollLeft, w = chipsWrap.clientWidth;
-          if (l < sl) { chipsWrap.scrollLeft = Math.max(0, l - 8); }
-          else if (r > sl + w - 24) { chipsWrap.scrollLeft = r - w + 24; }
-        }
+        paintDD();
       }
 
       // Rows of the chosen folder rise in one after the other (first 8 only; transform + opacity).
@@ -6670,7 +6725,7 @@
         var isSel = Presets.sel === p.file;
         return '<div class="pz-row' + (fav ? " is-favorite" : "") + (last ? " is-last-used" : "") + (isSel ? " is-selected" : "") + '" role="option" tabindex="0" aria-selected="' + isSel + '" draggable="true" data-file="' + escapeHtml(p.file) + '" data-folder="' + escapeHtml(groupName || "") + '" data-support="' + (sup ? sup.state : "") + '" data-search="' + escapeHtml((p.name + " " + p.file + " " + (groupName || "")).toLowerCase()) + '">' +
           '<span class="pz-ic">' + PZ_SPARK_SVG + "</span>" +
-          '<span class="pz-nm" title="' + escapeHtml(p.file) + '">' + escapeHtml(p.name) + "</span>" +
+          '<span class="pz-nm" title="' + escapeHtml(p.file) + '"' + (groupName ? ' data-g="' + escapeHtml(groupName) + '"' : "") + ">" + escapeHtml(p.name) + "</span>" +
           '<span class="pz-meta">' + supportIconHtml(sup) +
             (fav ? '<span class="pz-fav" title="Favorite">' + ICON_STAR_SVG + "</span>" : "") +
             (last ? '<span class="pz-last">Last used</span>' : "") +
@@ -6993,7 +7048,7 @@
         host.appendChild(fabDock);
         host.appendChild(barDock);
         paintBar();
-        syncChips(true);   // now attached: place the pill and bring the chosen chip into view
+        syncChips(true);   // now attached: paint the folder dropdown
         if (Presets.sel) { refreshLayerInfo(true); }   // tab opened with a preset still picked: read the layers once
         m.addEventListener("scroll", onFabScroll, { passive: true });
         updateFab();
@@ -7113,22 +7168,31 @@
       // One host read when the pointer comes back to the panel (the layer selection may have changed meanwhile). No timer.
       wrap.addEventListener("pointerenter", function () { refreshLayerInfo(false); });
 
-      // ----- Folder chips -----
-      chipsTrack.addEventListener("click", function (e) {
-        var c = e.target.closest ? e.target.closest(".pz-chip") : null;
-        if (!c) { return; }
-        var k = c.getAttribute("data-chip");
-        if (k === Presets.chip) { return; }
-        Presets.chip = k;
-        closeActions();
-        syncChips(true);
-        applyFilter();
-        staggerRows();
+      // ----- Folder dropdown events -----
+      ddBtn.addEventListener("click", function () { setDD(!ddIsOpen()); });
+      ddFind.addEventListener("input", function () { ddQ = ddFind.value; ddAct = 0; paintDD(); });
+      ddList.addEventListener("click", function (e) {
+        var b = e.target.closest ? e.target.closest(".pz-ddo") : null;
+        if (b) { selectChip(b.getAttribute("data-chip")); }
       });
-      if (window.ResizeObserver) {
-        var chipRO = new ResizeObserver(function () { if (!live()) { chipRO.disconnect(); return; } placePill(); });
-        chipRO.observe(chipsWrap);
+      ddEl.addEventListener("keydown", function (e) {
+        var k = e.key;
+        if (k === "Escape" && ddIsOpen()) { e.stopPropagation(); setDD(false); ddBtn.focus(); return; }
+        if (k === "ArrowDown" || k === "ArrowUp") {
+          e.preventDefault();
+          if (!ddIsOpen()) { setDD(true); return; }
+          ddAct = Math.max(0, Math.min(ddOpts.length - 1, ddAct + (k === "ArrowDown" ? 1 : -1)));
+          paintDD();
+        } else if (k === "Enter" && e.target === ddFind && ddOpts[ddAct]) {
+          e.preventDefault();
+          selectChip(ddOpts[ddAct].key);
+        }
+      });
+      function onDDDown(e) {
+        if (!live()) { document.removeEventListener("pointerdown", onDDDown, true); return; }
+        if (ddIsOpen() && !(e.target.closest && e.target.closest(".pz-dd"))) { setDD(false); }
       }
+      document.addEventListener("pointerdown", onDDDown, true);
 
       // ----- More menu (click to open; closes on pick, outside click, Esc) -----
       function closeMenu() { menuWrap.classList.remove("is-open"); menuBtn.setAttribute("aria-expanded", "false"); }

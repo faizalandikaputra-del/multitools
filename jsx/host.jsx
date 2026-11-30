@@ -2363,13 +2363,19 @@ function _TOOLS_hasTransformAnim(layer) {
 
 // mode: "char" | "word" | "line"; delOrig: true removes the original text layer afterwards (a layer whose own transform is animated is
 // kept, disabled, so that animation is not lost).
-function TOOLS_splitText(mode, delOrig) {
+function TOOLS_splitText(mode, delOrig, pieceLabelCfg, ctrlLabelCfg) {
   try {
     var comp = _activeComp();
     var layers = comp.selectedLayers;
     if (!layers || !layers.length) { throw new Error("Select at least one text layer."); }
     if (mode !== "char" && mode !== "word" && mode !== "line") { throw new Error("Unknown split mode: " + mode); }
     delOrig = (delOrig === true || delOrig === "true");
+    // Label colors from Settings: pieceLabelCfg "auto" / missing = next color of the list each Apply, 0 = None, 1-16 = that color.
+    // ctrlLabelCfg missing = Sandstone (15), 0 = None.
+    var fixedPiece = (typeof pieceLabelCfg === "number" || /^[0-9]+$/.test(String(pieceLabelCfg))) ? Number(pieceLabelCfg) : -1;
+    if (fixedPiece > 16) { fixedPiece = -1; }
+    var ctrlLabel = (typeof ctrlLabelCfg === "number" || /^[0-9]+$/.test(String(ctrlLabelCfg))) ? Number(ctrlLabelCfg) : 15;
+    if (ctrlLabel > 16) { ctrlLabel = 15; }
 
     var createdTotal = 0, processedLayers = 0, skipped = 0, wrapped = 0, deleted = 0, keptAnimated = 0, usedLabels = [];
     var kind = (mode === "word" ? "Word" : (mode === "line" ? "Line" : "Char"));
@@ -2414,10 +2420,10 @@ function TOOLS_splitText(mode, delOrig) {
         if (!positions) { wrapped++; continue; }   // Lines only: a line wraps inside the text box, so line numbers would not match the text
 
         var baseName = srcLayer.name;
-        var pieceLabel = _TOOLS_nextSplitLabel(srcLayer.label);
+        var pieceLabel = (fixedPiece >= 0) ? fixedPiece : _TOOLS_nextSplitLabel(srcLayer.label);
         var controllerNull = _TOOLS_createSplitControllerNull(comp, srcLayer);
         controllerNull.name = baseName + " | Controller";
-        try { controllerNull.label = 15; } catch (eL0) { }
+        try { controllerNull.label = ctrlLabel; } catch (eL0) { }
         var created = [];
 
         for (var pi = 0; pi < pieces.length; pi++) {
@@ -2461,7 +2467,7 @@ function TOOLS_splitText(mode, delOrig) {
       throw new Error("Select one or more text layers to split.");
     }
     return _ok(createdTotal + " layer" + (createdTotal === 1 ? "" : "s") + " created from " +
-      processedLayers + " text layer" + (processedLayers === 1 ? "" : "s") + ". Label: " + usedLabels.join(", ") + " (pieces), Sandstone (controller)." +
+      processedLayers + " text layer" + (processedLayers === 1 ? "" : "s") + ". Label: " + usedLabels.join(", ") + " (pieces), " + _TOOLS_LABEL_NAMES[ctrlLabel] + " (controller)." +
       (deleted ? " Original deleted." : "") +
       (keptAnimated ? " Original kept (its transform is animated)." : "") +
       (wrapped ? " " + wrapped + " layer(s) skipped: lines wrap in the box." : "") +

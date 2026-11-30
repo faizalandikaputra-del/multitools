@@ -8,3 +8,6 @@
 
 /* Export GIF > Background: "Transparent" needs more room than the other chip rows, so the three chips drop to a second line before the label collides */
 .chips.chips-wide { grid-template-columns: repeat(auto-fit, minmax(5.6rem, 1fr)); }
+
+/* Sub-heading inside the label list of the panel's Easy Layer Label accordion ("Split Text") */
+.label-assign-list .label-assign-head { margin: 12px 0 2px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }

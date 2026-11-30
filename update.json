@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.271",
-    "changelog":  "- Update 1.8.271",
+    "latest_version":  "1.8.272",
+    "changelog":  "- Update 1.8.272",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -72,7 +72,7 @@
                   },
                   {
                       "path":  "css/mt-fit-narrow.css",
-                      "sha256":  "6d5841cee356737d7563c30288d04dab92eecc9e61d4ab241f20cb8a78788c91"
+                      "sha256":  "5718d19a5bca2fc5348d073a75991ebc3a8c97472a1fa43fe249fd4eea83fee3"
                   },
                   {
                       "path":  "css/mt-gif-export.css",
@@ -200,7 +200,7 @@
                   },
                   {
                       "path":  "css/mt-settings-window.css",
-                      "sha256":  "89a37004b2d5efeb904fec2192c259f1d7e9bb0f393e541ca5c0629b6087317a"
+                      "sha256":  "7de54098bcd72affaceb4be153c5ca2218c115d9312e5d078f62f6a42e8ec073"
                   },
                   {
                       "path":  "css/mt-shape.css",
@@ -280,11 +280,11 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "e5059c2f52cef8a9f8165bd3d5fbde84dd891c9b2a9d3ae75772da9f1dee6255"
+                      "sha256":  "a9b3a42e19676dec3eddd7745cbb98ad1e6cfda3b3bf7afdd989e888ad7e140a"
                   },
                   {
                       "path":  "html/settings.html",
-                      "sha256":  "91ce79e8a27930c277edfb047aaee945c3590d0f452c3ed1c67f91c8fa1369c0"
+                      "sha256":  "caad136052ff65310ec0a54bf1c71e337ce72a8d631d57927b845bfe6fdfa1ff"
                   },
                   {
                       "path":  "js/ae2021-compat.js",
@@ -300,7 +300,7 @@
                   },
                   {
                       "path":  "js/main.js",
-                      "sha256":  "029dc63d6ce274996e8180c245ecaca3369baeab8d2b297dc71678a2b6c06f2a"
+                      "sha256":  "6deaae7a6ecb290c14c7e3a1fe1472840e4d9ebdae4c783eb9f7e3a86c285b99"
                   },
                   {
                       "path":  "js/mt-anim.js",
@@ -336,7 +336,7 @@
                   },
                   {
                       "path":  "js/mt-hotkeys.js",
-                      "sha256":  "d68c136ef851dc63f53e6fc3c07945fb2eaba1cd4fb9b32f628019e09c65f385"
+                      "sha256":  "504e8f6c7ca43950eba1fca285d1be84e1367c9163e61f8d53bb99f6666a2d54"
                   },
                   {
                       "path":  "js/mt-hotkeys-settings.js",
@@ -484,7 +484,7 @@
                   },
                   {
                       "path":  "jsx/host.jsx",
-                      "sha256":  "b80277bcc8fce8a213831f338460902f1965ec134f9157120c8399e02d6b996a"
+                      "sha256":  "e8cecdba973df9bd94f5dad51134473d0d62176a0a5966978d2d19a0d310e3e4"
                   },
                   {
                       "path":  "neucurve/assets/index.js",
@@ -496,7 +496,7 @@
                   },
                   {
                       "path":  "neucurve/index.html",
-                      "sha256":  "bd95c7a3eff656ab53dd8c34bf4eaf297a2381a45e6ed3daf83d2764f2f6d81e"
+                      "sha256":  "3885671ee729dca6c4a15665e0a0923e8c2ef1af06887a5b3346313a68252ddf"
                   },
                   {
                       "path":  "neucurve/nc-apply-glow.css",
@@ -779,6 +779,14 @@
                       "sha256":  "680ce0f55ab1da180d9ae74d97da17c3319f76dd50f550d8337167b58dc04e1f"
                   },
                   {
+                      "path":  "neucurve/nc-valuelabel.css",
+                      "sha256":  "49c78257a40e21a414929cd8c8646906cd4855eddab1e84acde737e14e6d8882"
+                  },
+                  {
+                      "path":  "neucurve/nc-valuelabel.js",
+                      "sha256":  "7ac1ed911edb92d4334bbfb971ac658bee474d616161d89b88ee59dc7d4647d8"
+                  },
+                  {
                       "path":  "neucurve/nc-view.css",
                       "sha256":  "96c447d35133624b9a425ebf9cde58c39f5b4075dc1299ea1d9574a1db2edefd"
                   },
@@ -800,7 +808,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "6b8d0f0a73bff229345eaa00c3fc74e3f7f93eb1fab01ae971faf77f73c5feb2"
+                      "sha256":  "c423c96b4aa0581cd56848e8a17dd0e84dee53393cd02f215b72928646ec0909"
                   }
               ]
 }

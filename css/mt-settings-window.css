@@ -136,3 +136,6 @@ html.is-offline .settings-workspace-kicker { color: #f59e0b; }
 @media (max-width: 520px) { .settings-sidebar { flex-basis: 56px; width: 56px; } .settings-navigation-item span, .settings-brand-copy { display: none; } .settings-navigation-item { justify-content: center; padding: 0; } .settings-navigation-item i { margin-right: 0; } }
 /* (OS "reduce motion" media query removed on purpose: Windows "Show animations" off must not freeze the UI. Use Settings > Enable animations.) */
 html[data-reduce-motion="true"] * { transition-duration: 0.01ms !important; }
+
+/* Sub-heading inside the label list ("Split Text"), js/main.js buildLabelAssignRows */
+.label-assign-head { margin: 14px 0 2px; padding: 0 0 6px; border-bottom: 1px solid var(--mtp-border); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mtp-text-muted, #a3a3a3); }

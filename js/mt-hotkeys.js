@@ -77,6 +77,8 @@
   function neucurveLive() { try { var f = document.getElementById("curve-frame"); return !!(f && f.getAttribute("src")); } catch (e) { return false; } }
 
   // ---------- commands ----------
+  // Split Text label colors set in Settings (Layer labels > Split Text); hotkeys use the same ones as the panel's Apply button.
+  function splitLabels() { try { return core && core.splitLabels ? core.splitLabels() : []; } catch (e) { return []; } }
   function call(fn, args) {
     return core.Bridge.call(fn, args || []).then(function (res) {
       core.toast((res && res.message) || (res && res.ok ? "Done." : "Something went wrong."), !(res && res.ok));
@@ -118,9 +120,9 @@
     add(list, "aa:flip:v", "Anchor & Align", "Flip vertical", function () { call("flipSelectedLayers", ["v"]); }, "mirror");
 
     // Tools tab
-    add(list, "tool:split:char", "Tools", "Split text into characters", function () { call("TOOLS_splitText", ["char"]); });
-    add(list, "tool:split:word", "Tools", "Split text into words", function () { call("TOOLS_splitText", ["word"]); });
-    add(list, "tool:split:line", "Tools", "Split text into lines", function () { call("TOOLS_splitText", ["line"]); });
+    add(list, "tool:split:char", "Tools", "Split text into characters", function () { call("TOOLS_splitText", ["char", false].concat(splitLabels())); });
+    add(list, "tool:split:word", "Tools", "Split text into words", function () { call("TOOLS_splitText", ["word", false].concat(splitLabels())); });
+    add(list, "tool:split:line", "Tools", "Split text into lines", function () { call("TOOLS_splitText", ["line", false].concat(splitLabels())); });
     add(list, "tool:stagger", "Tools", "Stagger layers (2 frames, top to bottom)", function () { call("TOOLS_stagger", [2, "top-down"]); }, "sequence offset");
     add(list, "tool:trim:in", "Tools", "Trim in point to playhead", function () { call("TOOLS_trimToPlayhead", ["in"]); });
     add(list, "tool:trim:out", "Tools", "Trim out point to playhead", function () { call("TOOLS_trimToPlayhead", ["out"]); });

@@ -1,0 +1,37 @@
+/* NeuCurve - nc-valuelabel.css (v1)  Prettier value labels.  Loaded AFTER nc-handle.css / nc-pro.css / nc-fix27.css.
+   1) Handle value label: the "0.46, 0.04" the bundle draws next to the handle you hold. SVG text cannot have a background, so
+      nc-valuelabel.js puts a rounded <rect class="nc-vl-bg"> behind it (accent rim, soft shadow). Both pop in with transform +
+      opacity only (the label exists only while a handle is held).
+   2) Value pill under the graph (.fl-pill, click = copy): same dark chip look, accent rim on hover, ring when copied.
+   Chromium 74 safe: no inset shorthand, no gap, no color-mix. Colors follow --ui-color (NeuCurve Settings > UI Color). */
+
+@keyframes nc-vl-in { 0% { opacity: 0; transform: translateY(3px) scale(.86); } 100% { opacity: 1; transform: none; } }
+
+html body .shell.shell svg.curve-svg text:not([fill="#aaa"]):not([fill="#777"]):not([fill="#888"]):not([font-size="7"]) {
+  font-size: 10.5px; font-weight: 700; letter-spacing: .03em; font-variant-numeric: tabular-nums;
+  fill: #fff;
+  stroke: rgba(52, 52, 58, .97); stroke-width: 3px; stroke-linejoin: round; paint-order: stroke;   /* fallback if nc-valuelabel.js is missing */
+  transform-box: fill-box; transform-origin: 0 50%;
+  animation: nc-vl-in .16s cubic-bezier(.3, .7, .2, 1) both;
+}
+html body .shell.shell svg.curve-svg rect.nc-vl-bg {
+  fill: rgba(40, 40, 46, .97); stroke: var(--ui-color, #fff); stroke-width: 1px; stroke-opacity: .85; pointer-events: none;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .5));
+  transform-box: fill-box; transform-origin: 0 50%;
+  animation: nc-vl-in .16s cubic-bezier(.3, .7, .2, 1) both;
+}
+
+/* value pill */
+html body .shell.shell .fl-pill {
+  background: linear-gradient(180deg, #262626, #1d1d1d);
+  border-radius: 10px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 1px 2px rgba(0, 0, 0, .35);
+  font-size: 12px; font-weight: 700; letter-spacing: .25px;
+  transition: border-color .15s ease, box-shadow .15s ease, transform .1s ease;
+}
+html body .shell.shell .fl-pill:hover { border-color: var(--ui-color, #fff); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 0 3px rgba(255, 255, 255, .06), 0 1px 2px rgba(0, 0, 0, .35); }
+html body .shell.shell .fl-pill:active { transform: scale(.985); }
+html body .shell.shell .fl-pill.is-copied { border-color: var(--fl-accent, var(--ui-color, #fff)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 0 3px rgba(255, 255, 255, .12); }
+
+html[data-reduce-motion="true"] body .shell.shell svg.curve-svg text,
+html[data-reduce-motion="true"] body .shell.shell svg.curve-svg rect.nc-vl-bg { animation: none; }
+html[data-reduce-motion="true"] body .shell.shell .fl-pill { transition: none; }

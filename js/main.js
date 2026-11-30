@@ -1541,6 +1541,8 @@
     // Returns the assigned label index for a tool id, or "" if none is set.
     get: function (toolId) {
       var map = this.load();
+      if (toolId === "split-pieces") { return map.hasOwnProperty(toolId) ? map[toolId] : "auto"; }   // "auto" = next color each Apply, 0 = None, 1-16 = fixed
+      if (toolId === "split-controller") { return map.hasOwnProperty(toolId) ? map[toolId] : 15; }  // Sandstone, 0 = None
       if (toolId === "automask") {                                  // Auto Mask: never picked = Orange, picked "None" is stored as 0
         if (!map.hasOwnProperty(toolId)) { return this.defaults.automask; }
         return map[toolId] > 0 ? map[toolId] : "";
@@ -1549,6 +1551,11 @@
     },
     set: function (toolId, labelIndex) {
       var map = this.load();
+      if (toolId === "split-pieces" || toolId === "split-controller") {
+        map[toolId] = (labelIndex === "auto") ? "auto" : (parseInt(labelIndex, 10) || 0);
+        this.save(map);
+        return;
+      }
       if (labelIndex === "" || labelIndex === null || labelIndex === undefined) { if (toolId === "automask") { map[toolId] = 0; } else { delete map[toolId]; } }
       else { map[toolId] = parseInt(labelIndex, 10); }
       this.save(map);
@@ -3822,7 +3829,7 @@
 
           if (action === "split-text") {
             var mode = wrap.querySelector("#split-mode").value;
-            call = Bridge.call("TOOLS_splitText", [mode, wrap.querySelector("#split-del").checked]);
+            call = Bridge.call("TOOLS_splitText", [mode, wrap.querySelector("#split-del").checked, EasyLayerLabels.get("split-pieces"), EasyLayerLabels.get("split-controller")]);
           } else if (action === "stagger") {
             var offset = parseInt(wrap.querySelector("#stagger-offset").value, 10);
             if (!isFinite(offset) || offset < 0) { offset = 0; }
@@ -5884,25 +5891,35 @@
       Curve.sync();
     },
 
-    // Builds one row per Easy Layer tool with a <select> of the 16 AE label colors.
+    // Builds one row per Easy Layer tool (plus the Split Text rows) with a <select> of the 16 AE label colors.
     buildLabelAssignRows: function () {
       var list = $("label-assign-list");
       if (!list) { return; }
 
-      var optionsHtml = '<option value="">None</option>' +
-        LAYER_LABELS.map(function (l) { return '<option value="' + l.index + '" data-hex="' + l.hex + '">' + l.name + "</option>"; }).join("");
+      var colorOpts = LAYER_LABELS.map(function (l) { return '<option value="' + l.index + '" data-hex="' + l.hex + '">' + l.name + "</option>"; }).join("");
+      var optionsHtml = '<option value="">None</option>' + colorOpts;
+      var splitPieces = '<option value="auto">Auto (new color each Apply)</option><option value="0">None</option>' + colorOpts;
+      var splitCtrl = '<option value="0">None</option>' + colorOpts;
+
+      function swatchOf(current) {
+        for (var i = 0; i < LAYER_LABELS.length; i++) {
+          if (String(LAYER_LABELS[i].index) === String(current)) { return LAYER_LABELS[i].hex; }
+        }
+        return "transparent";
+      }
+      function rowHtml(id, name, opts) {
+        return '<div class="label-assign-row" data-tool-id="' + id + '">' +
+          '<span class="field-label"><span class="label-assign-swatch" style="background:' + swatchOf(EasyLayerLabels.get(id)) + '"></span>' + name + "</span>" +
+          '<select class="select" data-label-select="' + id + '">' + opts + "</select>" +
+        "</div>";
+      }
 
       list.innerHTML = TABS["easy-layer"].tools.concat([{ id: "automask", name: "Auto Mask (masked layer)" }]).map(function (tool) {
-        var current = EasyLayerLabels.get(tool.id);
-        var swatchHex = "transparent";
-        for (var i = 0; i < LAYER_LABELS.length; i++) {
-          if (String(LAYER_LABELS[i].index) === String(current)) { swatchHex = LAYER_LABELS[i].hex; break; }
-        }
-        return '<div class="label-assign-row" data-tool-id="' + tool.id + '">' +
-          '<span class="field-label"><span class="label-assign-swatch" style="background:' + swatchHex + '"></span>' + tool.name + "</span>" +
-          '<select class="select" data-label-select="' + tool.id + '">' + optionsHtml + "</select>" +
-        "</div>";
-      }).join("");
+        return rowHtml(tool.id, tool.name, optionsHtml);
+      }).join("") +
+        '<p class="label-assign-head">Split Text</p>' +
+        rowHtml("split-pieces", "Split pieces", splitPieces) +
+        rowHtml("split-controller", "Controller null", splitCtrl);
 
       Array.prototype.forEach.call(list.querySelectorAll("select"), function (sel) {
         sel.value = EasyLayerLabels.get(sel.getAttribute("data-label-select"));
@@ -8440,6 +8457,7 @@
     runTool: runTool,
     SaveFrame: SaveFrame,
     autoMaskLabel: function () { return EasyLayerLabels.get("automask"); },
+    splitLabels: function () { return [EasyLayerLabels.get("split-pieces"), EasyLayerLabels.get("split-controller")]; },
     currentTab: function () { return currentTab; }
   };
 

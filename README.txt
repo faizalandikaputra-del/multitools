@@ -3012,3 +3012,9 @@ palette-chips-fit-stable (Color Palette: kotak warna tidak lagi loncat 1 baris /
   - Perbaikan: js/mt-palette-hover.js (?v=4) memasang kelas cp-fitting di strip saat ukuran istirahat baru dipasang dan melepasnya sesudah dua frame (requestAnimationFrame, bukan timer, tanpa panggilan host). css/mt-palette-ui.css (?v=9): kelas itu mematikan transisi kotak. Hover tidak berubah.
   - Ukuran: MIN_W 30 menjadi 32, MAX_W 60 menjadi 48 (WANT_W 44 tetap). Strip 6 kotak: 3 + 3 dengan kotak sampai 48 px di bawah lebar strip 300 px, 1 baris 6 kotak (40 px ke atas) mulai 300 px. Tidak ada kotak 30 px lagi. Konstanta di js/mt-palette-hover.js (var GAP, MIN_W, MAX_W, WANT_W).
   - Uji: sapuan lebar panel 300 sampai 518 px (naik dan turun, tunggu 120 ms): 0 ketidakcocokan jumlah baris, satu perpindahan 3 + 3 ke 1 baris, tanpa error halaman. node --check lolos. Belum diuji di After Effects asli.
+
+palette-chips-tab-switch-fit (Color Palette: kotak warna kecil setelah pindah tab, besar setelah panel diubah ukurannya)
+  - Laporan: pindah tab lalu kembali ke Color Palette = kotak kecil; ubah ukuran panel = kotak jadi besar.
+  - Penyebab (direproduksi di Chromium, halaman asli, CEP tiruan): js/mt-palette-hover.js hanya menjadwalkan fit() bila perubahan DOM terjadi di dalam .cp-root. Saat tab dibuka, seluruh .cp-root ditambahkan langsung ke panel, jadi fit() tidak jalan dan kotak memakai ukuran cadangan CSS (2.6rem = 41,6 px, --cp-w kosong). Resize baru memicu ResizeObserver dan ukuran benar (48 px).
+  - Perbaikan: js/mt-palette-hover.js (?v=5): pengamat DOM juga menjadwalkan fit() bila node yang ditambahkan adalah atau memuat .cp-root / .cp-strip (hasStrip). Tanpa panggilan host, tanpa timer baru.
+  - Uji: buka tab, pindah ke Expression Code dan kembali 3 kali: --cp-w terisi (48px) setiap kali tanpa resize; sapuan lebar panel tetap 0 ketidakcocokan; tanpa error halaman. Belum diuji di After Effects asli.

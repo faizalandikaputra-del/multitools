@@ -60,6 +60,15 @@
     }
     watched = watched.filter(function (el) { return document.documentElement.contains(el); });
   }
+  function hasStrip(nodes) {
+    var i, n;
+    for (i = 0; nodes && i < nodes.length; i++) {
+      n = nodes[i];
+      if (n.nodeType !== 1) continue;
+      if ((n.classList && (n.classList.contains("cp-root") || n.classList.contains("cp-strip"))) || (n.querySelector && n.querySelector(".cp-strip"))) return true;
+    }
+    return false;
+  }
   /* ---------- 2) hover shift ---------- */
   /* Touch a class only when it changes: add/remove on an unchanged token still queues a mutation record, which would loop the observer. */
   function mark(el, cls, on) {
@@ -103,7 +112,10 @@
       var rebuilt = false, i, t, s;
       for (i = 0; i < list.length; i++) {
         t = list[i].target;
-        if (list[i].type === "childList") { if (up(t, "cp-root")) rebuilt = true; continue; }
+        if (list[i].type === "childList") {
+          if (up(t, "cp-root") || hasStrip(list[i].addedNodes)) rebuilt = true;   /* a tab opening adds the whole .cp-root to the panel (target is not inside .cp-root) */
+          continue;
+        }
         s = t.classList && t.classList.contains("cp-chip") && up(t, "cp-strip");
         if (s) settle(s);
       }

@@ -220,3 +220,6 @@
 .cp-strip .cp-chip.is-pending { opacity: 0.55; }
 .cp-strip .swatch-remove, .cp-strip .swatch-add { top: 3px; right: 3px; z-index: 2; }
 .cp-strip .swatch-add { opacity: 1; }
+
+/* js/mt-palette-hover.js sets .cp-fitting while it applies a new resting chip size, so a resize never animates the chips (no 2 / 3 row flicker). */
+.cp-root .cp-strip.cp-fitting .cp-chip, .cp-root .cp-strip.cp-fitting .cp-chip-ghost, .cp-root .cp-strip.cp-fitting .cp-add-chip { transition: none !important; }

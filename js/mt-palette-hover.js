@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var SEL = ".cp-chip, .cp-chip-ghost, .cp-add-chip";
-  var GAP = 4, MIN_W = 30, MAX_W = 60, WANT_W = 44;
+  var GAP = 4, MIN_W = 32, MAX_W = 48, WANT_W = 44;
   function up(el, cls) {
     while (el && el !== document) {
       if (el.classList && el.classList.contains(cls)) return el;
@@ -37,8 +37,20 @@
     if (!best) best = { w: Math.max(16, (W - GAP * 2) / (2 + k)) };   /* very narrow: 2 per row */
     var w1 = Math.floor(best.w * 10) / 10, wh = Math.round((w1 * (1 + k)) * 10) / 10;
     var a = w1 + "px", b = wh + "px";
-    if (strip.style.getPropertyValue("--cp-w") !== a) strip.style.setProperty("--cp-w", a);
-    if (strip.style.getPropertyValue("--cp-wh") !== b) strip.style.setProperty("--cp-wh", b);
+    /* A new resting size must apply at once. The chips' width / margin transition is for the hover only: if it also ran here, the chips
+       would still be wide for 0.34 s after a resize and the row would wrap into 2 or 3 rows for a moment, then jump back to 1 row. */
+    if (strip.style.getPropertyValue("--cp-w") !== a || strip.style.getPropertyValue("--cp-wh") !== b) {
+      strip.classList.add("cp-fitting");
+      strip.style.setProperty("--cp-w", a);
+      strip.style.setProperty("--cp-wh", b);
+      unfreeze(strip);
+    }
+  }
+  function unfreeze(strip) {
+    var raf = window.requestAnimationFrame || function (f) { setTimeout(f, 16); };
+    if (strip.__cpUnfreeze) return;                                   /* one pending release per strip, even while resizing */
+    strip.__cpUnfreeze = true;
+    raf(function () { raf(function () { strip.__cpUnfreeze = false; strip.classList.remove("cp-fitting"); }); });
   }
   function fitAll() {
     var all = document.querySelectorAll(".cp-strip"), i;

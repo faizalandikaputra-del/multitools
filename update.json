@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.281",
-    "changelog":  "- Update 1.8.281",
+    "latest_version":  "1.8.282",
+    "changelog":  "- Update 1.8.282",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -140,7 +140,7 @@
                   },
                   {
                       "path":  "css/mt-palette-ui.css",
-                      "sha256":  "dac1608cde119e327a11b1613c973ddb9e1e8059bf76e345db0ed4ce6e87828d"
+                      "sha256":  "37b15880cbab1fb91ec1857aad5ee091cb3aacd3505706167ab498b6194aa2c8"
                   },
                   {
                       "path":  "css/mt-preset-actions.css",
@@ -280,7 +280,7 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "fa34a4cd5c978ae0e42b9c2905115e39c5c60fe88b888b03bd9e70c935c678ee"
+                      "sha256":  "5c4d7289361cf04bf1f943d7445e8eacdd574851a1b3c89ee1665e054df03d69"
                   },
                   {
                       "path":  "html/settings.html",
@@ -384,7 +384,7 @@
                   },
                   {
                       "path":  "js/mt-palette-hover.js",
-                      "sha256":  "df393e29a631e3dd71420068ea4ff2710c393140cc07bf85fb746afa7434a0e6"
+                      "sha256":  "9245831d38765fb6f74d0d2ab1e0c7b57bf225b72d53da86baa698b12545a9ef"
                   },
                   {
                       "path":  "js/mt-persist.js",
@@ -824,7 +824,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "80eb9ce06dc6f8d7ed939f100f6513ee7578c9b38b2b97d46280b0d2009ccbf2"
+                      "sha256":  "e41dd7c5a500dd145b3e42996973282454ec27227cbee6fc9f7b9125be6f8d71"
                   }
               ]
 }

@@ -1,6 +1,8 @@
 /* Color Palette chips (css/mt-palette-ui.css). Layout only: no host calls, no timers.
    1) fit(): sizes the square chips of each strip from the strip width (ResizeObserver), so a row is filled and centered.
-   2) hover: chips before the hovered, focused or menu-open chip in the same row get .cp-shift-l, chips after it get .cp-shift-r. */
+   2) hover: ONE chip per strip is widened (.cp-wide: menu-open wins over hover, hover over keyboard focus); chips before it in the same row get
+      .cp-shift-l, chips after it get .cp-shift-r. Two wide chips at once (e.g. a menu-open chip and a hovered chip) overflowed the row and re-wrapped it.
+   3) while the panel is being resized the strip is held (.cp-fitting: no transitions, no wide chip) and settles once the size stops changing. */
 (function () {
   "use strict";
   var SEL = ".cp-chip, .cp-chip-ghost, .cp-add-chip";
@@ -24,6 +26,8 @@
   function fit(strip) {
     var W = strip.clientWidth, count = strip.querySelectorAll(SEL).length;
     if (!W || !count) return;
+    var moved = strip.__cpW !== W;                                     /* the strip width changed: rows re-wrap even when the chip size stays */
+    strip.__cpW = W;
     var k = strip.classList.contains("cp-strip-lab") ? 1.4 : 0.9;     /* hover growth as a share of the chip width */
     var best = null, n, w, score, even;
     for (n = Math.min(count, 12); n >= 1; n--) {
@@ -39,18 +43,22 @@
     var a = w1 + "px", b = wh + "px";
     /* A new resting size must apply at once. The chips' width / margin transition is for the hover only: if it also ran here, the chips
        would still be wide for 0.34 s after a resize and the row would wrap into 2 or 3 rows for a moment, then jump back to 1 row. */
-    if (strip.style.getPropertyValue("--cp-w") !== a || strip.style.getPropertyValue("--cp-wh") !== b) {
+    if (moved || strip.style.getPropertyValue("--cp-w") !== a || strip.style.getPropertyValue("--cp-wh") !== b) {
       strip.classList.add("cp-fitting");
+      clear(strip);
       strip.style.setProperty("--cp-w", a);
       strip.style.setProperty("--cp-wh", b);
       unfreeze(strip);
     }
   }
   function unfreeze(strip) {
-    var raf = window.requestAnimationFrame || function (f) { setTimeout(f, 16); };
-    if (strip.__cpUnfreeze) return;                                   /* one pending release per strip, even while resizing */
-    strip.__cpUnfreeze = true;
-    raf(function () { raf(function () { strip.__cpUnfreeze = false; strip.classList.remove("cp-fitting"); }); });
+    /* Debounced release: keep the strip held while resize events keep changing the size, then settle once (layout only, no host call). */
+    if (strip.__cpHold) clearTimeout(strip.__cpHold);
+    strip.__cpHold = setTimeout(function () {
+      strip.__cpHold = 0;
+      strip.classList.remove("cp-fitting");
+      settle(strip);
+    }, 140);
   }
   function fitAll() {
     var all = document.querySelectorAll(".cp-strip"), i;
@@ -75,25 +83,32 @@
     if (el.classList.contains(cls) !== on) el.classList[on ? "add" : "remove"](cls);
   }
   function clear(strip) {
-    var k = strip.querySelectorAll(".cp-shift-l, .cp-shift-r"), i;
-    for (i = 0; i < k.length; i++) { mark(k[i], "cp-shift-l", false); mark(k[i], "cp-shift-r", false); }
+    var k = strip.querySelectorAll(".cp-wide, .cp-shift-l, .cp-shift-r"), i;
+    for (i = 0; i < k.length; i++) { mark(k[i], "cp-wide", false); mark(k[i], "cp-shift-l", false); mark(k[i], "cp-shift-r", false); }
   }
   function apply(strip, chip) {
     var all = strip.querySelectorAll(SEL), top = chip.offsetTop, after = false, i, same;
     for (i = 0; i < all.length; i++) {
+      mark(all[i], "cp-wide", all[i] === chip);
       if (all[i] === chip) { after = true; mark(all[i], "cp-shift-l", false); mark(all[i], "cp-shift-r", false); continue; }
       same = all[i].offsetTop === top;
       mark(all[i], "cp-shift-r", after && same);
       mark(all[i], "cp-shift-l", !after && same);
     }
   }
+  function focused(strip) {
+    var a = document.activeElement;
+    if (!a || !a.classList || !a.classList.contains("cp-chip") || up(a, "cp-strip") !== strip) return null;
+    try { return a.matches(":focus-visible") ? a : null; } catch (err) { return null; }
+  }
   function settle(strip) {
-    var on = strip.querySelector(".cp-chip.is-menu-open") || strip.querySelector(".cp-chip:hover") || strip.querySelector(".cp-chip:focus");
+    if (strip.classList.contains("cp-fitting")) return;              /* held while the size is changing; released by unfreeze() */
+    var on = strip.querySelector(".cp-chip.is-menu-open") || strip.querySelector(".cp-chip:hover") || focused(strip);
     if (on) apply(strip, on); else clear(strip);
   }
   function enter(e) {
     var c = up(e.target, "cp-chip"), s = c && up(c, "cp-strip");
-    if (s) apply(s, c);
+    if (s && !s.classList.contains("cp-fitting")) apply(s, s.querySelector(".cp-chip.is-menu-open") || c);
   }
   function leave(e) {
     var c = up(e.target, "cp-chip"), s = c && up(c, "cp-strip");

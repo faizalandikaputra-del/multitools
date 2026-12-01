@@ -75,7 +75,7 @@
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
   transition: width 0.34s var(--cp-spring), margin-left 0.34s var(--cp-spring), margin-right 0.34s var(--cp-spring), box-shadow 0.2s ease, transform 0.34s var(--cp-spring);
 }
-.cp-root .cp-strip .cp-chip:hover, .cp-root .cp-strip .cp-chip:focus-visible, .cp-root .cp-strip .cp-chip.is-menu-open { width: var(--cp-wh); margin-left: calc(2px - var(--cp-ex) / 2); margin-right: calc(2px - var(--cp-ex) / 2); transform: none !important; }
+.cp-root .cp-strip .cp-chip.cp-wide { width: var(--cp-wh); margin-left: calc(2px - var(--cp-ex) / 2); margin-right: calc(2px - var(--cp-ex) / 2); transform: none !important; }
 .cp-root .cp-strip .cp-shift-r { transform: translateX(calc(var(--cp-ex) / 2)); }
 .cp-root .cp-strip .cp-shift-l { transform: translateX(calc(var(--cp-ex) / -2)); }
 .cp-root .cp-strip .cp-chip:active { transform: scale(0.95) !important; }
@@ -86,7 +86,7 @@
 }
 .cp-chip[data-ink="dark"] .cp-chip-hex { color: rgba(0, 0, 0, 0.72); }
 .cp-chip[data-ink="light"] .cp-chip-hex { color: rgba(255, 255, 255, 0.92); }
-.cp-strip .cp-chip:hover .cp-chip-hex, .cp-strip .cp-chip:focus-visible .cp-chip-hex, .cp-strip .cp-chip.is-menu-open .cp-chip-hex { opacity: 1; transform: none; }
+.cp-strip .cp-chip.cp-wide .cp-chip-hex { opacity: 1; transform: none; }
 
 /* round swatches (Saved / From image) */
 .cp-root .cp-grid .swatch { transition: transform 0.3s var(--cp-spring), box-shadow 0.2s ease; }

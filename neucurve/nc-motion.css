@@ -1,0 +1,70 @@
+/* NeuCurve - nc-motion.css (v1)  styles for the motion preview (nc-motion.js). Replaces nc-ball.css.
+   The panel lives inside .preview-strip-container; while it is on (html.nc-motion-on) the strip's own children (track, ball) are hidden.
+   Layout: flex + margins (no gap), min-width:0, flex-wrap so the controls drop under the stage in a narrow panel. No inset, no container queries.
+   Motion: transform + opacity only. Colour: the box takes the graph line colour (--nc-mo-c, written by the script). */
+
+html.nc-motion-on body .shell.shell .preview-strip-container > *:not(.nc-motion) { display: none !important; }
+html.nc-motion-on body .shell.shell .preview-strip-container { height: auto; min-width: 0; max-width: 100%; box-sizing: border-box; padding: 4px 2px 8px; }
+
+.nc-motion {
+  --nc-mo-c: #ffffff;
+  --mo-line: rgba(255, 255, 255, 0.1); --mo-dim: rgba(255, 255, 255, 0.5); --mo-hover: rgba(255, 255, 255, 0.08);
+  display: flex; flex-wrap: wrap; align-items: center; width: 100%; min-width: 0; box-sizing: border-box; font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+/* stage: a recessed channel. The rail is where the motion happens; dots on it mark equal time steps (Move + Trail). */
+.nc-mo-stage {
+  position: relative; flex: 1 1 120px; min-width: 0; height: 36px; margin: 0 6px 0 0; border-radius: 10px; overflow: hidden; cursor: ew-resize; outline: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.18)); box-shadow: inset 0 0 0 1px var(--mo-line);
+  touch-action: none; -webkit-user-select: none; user-select: none;
+}
+.nc-mo-stage:focus-visible { box-shadow: inset 0 0 0 1px var(--mo-line), 0 0 0 2px var(--nc-mo-c); }
+.nc-mo-rail { position: absolute; left: 10%; right: 10%; top: 50%; height: 2px; margin-top: -1px; border-radius: 2px; background: var(--mo-line); }
+.nc-mo-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--nc-mo-c); opacity: 0.55; transform-origin: 0 50%; transform: scaleX(0); }
+.nc-mo-tick { position: absolute; left: 0; top: 50%; width: 3px; height: 3px; margin-top: -1.5px; border-radius: 50%; background: var(--mo-dim); opacity: 0; transition: opacity 160ms ease; }
+
+.nc-mo-box, .nc-mo-echo {
+  position: absolute; left: 0; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 4px; background: var(--nc-mo-c); will-change: transform, opacity;
+}
+.nc-mo-box { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35), 0 0 12px -2px var(--nc-mo-c); }
+.nc-mo-echo { opacity: 0; }
+
+/* controls */
+.nc-mo-ctl { display: flex; align-items: center; flex: 0 0 auto; min-width: 0; margin: 0; }
+.nc-mo-props { display: flex; align-items: center; padding: 2px; border-radius: 9px; background: rgba(0, 0, 0, 0.22); box-shadow: inset 0 0 0 1px var(--mo-line); }
+.nc-mo-btn {
+  display: inline-flex; align-items: center; justify-content: center; height: 26px; min-width: 26px; padding: 0; margin: 0; border: 0; border-radius: 7px;
+  background: transparent; color: var(--mo-dim); cursor: pointer; font: 600 10px/1 "Inter", "Segoe UI", sans-serif; letter-spacing: 0;
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+.nc-mo-btn:hover { background: var(--mo-hover); color: #fff; }
+.nc-mo-btn:active { transform: scale(0.94); }
+.nc-mo-btn:focus-visible { outline: 2px solid var(--nc-mo-c); outline-offset: 1px; }
+.nc-mo-btn.is-on { color: var(--nc-mo-c); background: rgba(255, 255, 255, 0.1); }
+.nc-mo-play { flex: 0 0 auto; width: 30px; height: 30px; margin: 0 6px 0 0; border-radius: 9px; color: #fff; background: rgba(255, 255, 255, 0.09); box-shadow: inset 0 0 0 1px var(--mo-line); }
+.nc-mo-trail { margin-left: 4px; }
+.nc-mo-dur { margin-left: 2px; padding: 0 7px; min-width: 34px; font-variant-numeric: tabular-nums; }
+.nc-mo-btn svg { display: block; flex: 0 0 auto; }
+
+/* graph-only view: the strip is docked inside the graph box (nc-view.js). Only the stage shows; click = Preview. */
+.nc-motion.is-slim { flex-wrap: nowrap; }
+.nc-motion.is-slim .nc-mo-play, .nc-motion.is-slim .nc-mo-ctl { display: none; }
+.nc-motion.is-slim .nc-mo-stage { height: 22px; margin: 0; border-radius: 8px; cursor: pointer; background: rgba(0, 0, 0, 0.28); }
+.nc-motion.is-slim .nc-mo-box, .nc-motion.is-slim .nc-mo-echo { width: 10px; height: 10px; margin-top: -5px; border-radius: 3px; }
+
+/* narrow: the controls take their own row under the stage */
+html body .shell.shell .fl-side .nc-motion .nc-mo-ctl { flex: 1 1 100%; justify-content: flex-end; margin-top: 6px; }
+html body .shell.shell .fl-side .nc-motion .nc-mo-stage { flex-basis: 90px; }
+
+/* light panel */
+html.mt-light .nc-motion { --mo-line: rgba(0, 0, 0, 0.13); --mo-dim: rgba(0, 0, 0, 0.5); --mo-hover: rgba(0, 0, 0, 0.07); }
+html.mt-light .nc-mo-stage { background: linear-gradient(180deg, rgba(0, 0, 0, 0.07), rgba(0, 0, 0, 0.03)); }
+html.mt-light .nc-mo-props { background: rgba(0, 0, 0, 0.05); }
+html.mt-light .nc-mo-btn:hover { color: #111; }
+html.mt-light .nc-mo-btn.is-on { background: rgba(0, 0, 0, 0.08); }
+html.mt-light .nc-mo-play { color: #111; background: rgba(0, 0, 0, 0.06); }
+html.mt-light .nc-mo-box { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 0 10px -2px var(--nc-mo-c); }
+html.mt-light .nc-mo-tick { background: rgba(0, 0, 0, 0.45); }
+
+/* the box steps aside while the graph is dragged / morphs? No: it keeps running; only the script pauses its writes then. */
+html[data-reduce-motion="true"] .nc-mo-btn, html[data-reduce-motion="true"] .nc-mo-tick { transition: none; }

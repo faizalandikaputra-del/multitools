@@ -115,13 +115,7 @@
     speedGraph: function () { return byTitle("Speed Graph"); },
     /* preset keys: nc-quick.js. A target may return {__run: fn} instead of a button. */
     presetNext: function () { return window.NCQuick ? { __run: window.NCQuick.next } : null; },
-    presetPrev: function () { return window.NCQuick ? { __run: window.NCQuick.prev } : null; },
-    toggleFav: function () { return window.NCQuick ? { __run: window.NCQuick.toggleFav } : null; },
-    fav1: function () { return window.NCQuick ? { __run: function () { window.NCQuick.fav(1); } } : null; },
-    fav2: function () { return window.NCQuick ? { __run: function () { window.NCQuick.fav(2); } } : null; },
-    fav3: function () { return window.NCQuick ? { __run: function () { window.NCQuick.fav(3); } } : null; },
-    fav4: function () { return window.NCQuick ? { __run: function () { window.NCQuick.fav(4); } } : null; },
-    fav5: function () { return window.NCQuick ? { __run: function () { window.NCQuick.fav(5); } } : null; }
+    presetPrev: function () { return window.NCQuick ? { __run: window.NCQuick.prev } : null; }
   };
   function press(action) {
     var f = TARGET[action], b = f ? f() : null;
@@ -133,7 +127,7 @@
     return true;
   }
   /* Triggered while another Multi Tool tab is showing: the button flash is invisible there, so say it with the panel toast. */
-  var HK_LABEL = { apply: "Apply", ease: "Ease", easeIn: "Ease In", easeOut: "Ease Out", invert: "Invert", preview: "Preview", readAE: "Read from AE", savePreset: "Save preset", removeExpr: "Remove expressions", speedGraph: "Speed graph", presetNext: "Next preset", presetPrev: "Previous preset", toggleFav: "Toggle favorite" };
+  var HK_LABEL = { apply: "Apply", ease: "Ease", easeIn: "Ease In", easeOut: "Ease Out", invert: "Invert", preview: "Preview", readAE: "Read from AE", savePreset: "Save preset", removeExpr: "Remove expressions", speedGraph: "Speed graph", presetNext: "Next preset", presetPrev: "Previous preset" };
   function notifyOutside(a, ok) {
     try {
       var fe = window.frameElement, pane = fe && fe.closest ? fe.closest(".curve-pane") : null, mt = window.parent && window.parent.__MT;

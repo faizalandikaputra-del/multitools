@@ -30,7 +30,6 @@ html[data-reduce-motion="true"] .curve-svg > path[fill]:not([fill="none"]):not([
    toggling the class restyles one subtree, not the whole document. */
 .curve-svg.nc-morphing > g.nc-glow,
 .curve-svg.nc-morphing .nc-hglow { display: none; }
-.curve-svg.nc-morphing > g.nc-ball { visibility: hidden; }
 @keyframes nc-glow-in { from { opacity: 0; } }
 .curve-svg.nc-morph-out > g.nc-glow { animation: nc-glow-in .3s ease-out both; }
 html[data-reduce-motion="true"] .curve-svg.nc-morph-out > g.nc-glow { animation: none; }

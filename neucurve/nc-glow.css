@@ -8,7 +8,6 @@ html.nc-graph-drag .curve-svg > g.nc-glow, html.nc-graph-drag .curve-svg > g.nc-
 html.nc-graph-drag .curve-svg .nc-hglow { display: none; }
 
 /* v26: the live-preview ball and its tail step aside while the graph is being dragged (nc-ball.js stops writing then). */
-html.nc-graph-drag .curve-svg > g.nc-ball { visibility: hidden; }
 
 /* v5: Settings > Curve Line > Glow (g.nc-uglow) and Handle Glow (circle.nc-hglow-u, stays visible while dragging: it is one cheap circle per handle).
    Both are hidden while the curve morphs, like the built-in glow (see nc-morph.css). */

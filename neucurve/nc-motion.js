@@ -11,8 +11,9 @@
    Where it lives: INSIDE .preview-strip-container, so nc-flow.js / nc-view.js keep placing it exactly like the old strip. The strip's own
    children (track, ball) are hidden by nc-motion.css. In "Hide Preset Graphs" view the strip docks inside the graph box: there the panel
    shows only the stage (slim), click = Preview.
-   Settings > Behavior > "Motion preview" (localStorage neucurve_liveBall, default "1"; same key as the old Live Preview Ball).
-   OFF = the panel is removed and the old strip is back. Choices are stored in "neucurve_motion" = {prop, trail, dur}.
+   Settings > Behavior > "Motion preview" (localStorage neucurve_motionPreview, default "1"; the old neucurve_liveBall is ignored, so a ball that was switched OFF in the past
+   cannot keep the old strip alive).
+   OFF = the panel is removed and the strip stays hidden (the old strip with its white ball is gone for good). Choices are stored in "neucurve_motion" = {prop, trail, dur}.
    Runs on requestAnimationFrame only while visible; never calls the host. Writes transform / opacity only. Plain ES5. */
 (function () {
   "use strict";
@@ -27,7 +28,7 @@
   var xs = [], ys = [], curD = null, v0 = 0, vSpan = 1, colorAt = 0, lastColor = "", lastW = -1;
   var last = { box: "", boxO: "", e: [], eo: [], tick: "", pg: "" };
 
-  function on() { try { return localStorage.getItem("neucurve_liveBall") !== "0"; } catch (e) { return true; } }
+  function on() { try { return localStorage.getItem("neucurve_motionPreview") !== "0"; } catch (e) { return true; } }
   function still() { return root.getAttribute("data-reduce-motion") === "true"; }
   function load() {
     var o = null, i, ok;
@@ -301,8 +302,14 @@
     }
   }
   function frame(now) {
-    var svg, path, d, run, cycle, t, p, o, L, i, tt, pe, le, a11y;
     raf = 0;
+    try { draw(now); } catch (err) {
+      try { root.setAttribute("data-nc-motion-err", String(err && err.message || err).slice(0, 120)); } catch (e2) { }
+      if (on()) { raf = requestAnimationFrame(frame); }
+    }
+  }
+  function draw(now) {
+    var svg, path, d, run, cycle, t, p, o, L, i, tt, pe, le, a11y;
     if (!on()) { detach(); return; }
     if (!panel || !panel.parentNode || frameN % 15 === 0) { if (!attach()) { frameN++; raf = requestAnimationFrame(frame); return; } }
     if (document.hidden || !shown) { raf = requestAnimationFrame(frame); frameN++; if (frameN % 20 === 0) { measure(); } return; }
@@ -340,6 +347,7 @@
   var wasOn = null;
   function refresh() {
     var now = on();
+    root.classList.toggle("nc-motion-off", !now);
     if (now) { start(); }
     else { if (raf) { cancelAnimationFrame(raf); raf = 0; } detach(); }
     if (wasOn !== null && wasOn !== now) {   /* the strip changes height: the bundle re-measures the graph on resize */
@@ -353,13 +361,13 @@
     var b = e.target && e.target.closest && e.target.closest('[title="Preview"],[data-ncp="Preview"]');
     if (b && panel) { restart(); }
   }, true);
-  window.addEventListener("storage", function (e) { if (!e.key || e.key === "neucurve_liveBall" || e.key === KEY) { if (e.key === KEY) { load(); if (panel) { paintControls(); resetLast(); } } refresh(); } });
+  window.addEventListener("storage", function (e) { if (!e.key || e.key === "neucurve_motionPreview" || e.key === KEY) { if (e.key === KEY) { load(); if (panel) { paintControls(); resetLast(); } } refresh(); } });
   try {
     if (window.CSInterface) {
       new window.CSInterface().addEventListener("com.neucurve.sync", function (ev) {
         try {
           var d = ev && ev.data; if (typeof d === "string") { d = JSON.parse(d); }
-          if (d && d.key === "liveBall") { localStorage.setItem("neucurve_liveBall", String(d.val)); refresh(); }
+          if (d && d.key === "motionPreview") { localStorage.setItem("neucurve_motionPreview", String(d.val)); refresh(); }
         } catch (e) { }
       });
     }

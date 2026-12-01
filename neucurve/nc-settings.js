@@ -10,7 +10,7 @@
   var APP_ID = "nc-settings";
   var DEF = {
     uiColor: "#FFFFFF", graphLineColor: "#FFFFFF", handleColor: "#FFFFFF", graphSolid: "",
-    autoApply: "false", overshoot: "true", liveBall: "1", layoutMode: "auto",
+    autoApply: "false", overshoot: "true", motionPreview: "1", layoutMode: "auto",
     bgImagePath: "", bgOpacity: "1",
     gradOn: "0", gradC1: "#000000", gradC2: "#ffffff", gradGlow: "#ffffff", gradDir: "160", gradInt: "100", gradArea: "panel", gradP: "bw",
     wgDir: "90", wgInt: "45", wgSize: "55", wgColor: "#ffffff", lineGlowColor: "", hGlowColor: "",
@@ -447,7 +447,7 @@
     }
     toggle("settingsAutoApply", "autoApply", "true", "false", function () { return readBool("autoApply"); });
     toggle("settingsOvershoot", "overshoot", "true", "false", function () { return read("overshoot") !== "false"; });
-    toggle("settingsLiveBall", "liveBall", "1", "0", function () { return read("liveBall") !== "0"; });
+    toggle("settingsLiveBall", "motionPreview", "1", "0", function () { return read("motionPreview") !== "0"; });
     /* panel view: the two toggles exclude each other, so the Curve tab is never left empty */
     toggle("settingsHidePresets", "hidePresets", "true", "false", function () { return readBool("hidePresets"); });
     toggle("settingsHideGraph", "hideGraph", "true", "false", function () { return readBool("hideGraph"); });

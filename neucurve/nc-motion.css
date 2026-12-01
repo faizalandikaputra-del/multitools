@@ -1,10 +1,13 @@
 /* NeuCurve - nc-motion.css (v1)  styles for the motion preview (nc-motion.js). Replaces nc-ball.css.
-   The panel lives inside .preview-strip-container; while it is on (html.nc-motion-on) the strip's own children (track, ball) are hidden.
+   The panel lives inside .preview-strip-container; the strip's own children (track, ball) are always hidden.
    Layout: flex + margins (no gap), min-width:0, flex-wrap so the controls drop under the stage in a narrow panel. No inset, no container queries.
    Motion: transform + opacity only. Colour: the box takes the graph line colour (--nc-mo-c, written by the script). */
 
-html.nc-motion-on body .shell.shell .preview-strip-container > *:not(.nc-motion) { display: none !important; }
-html.nc-motion-on body .shell.shell .preview-strip-container { height: auto; min-width: 0; max-width: 100%; box-sizing: border-box; padding: 4px 2px 8px; }
+/* the old strip (track, white progress fill, white ball) is never shown again: hidden from the first paint, with or without the script.
+   Motion preview OFF hides the whole strip (html.nc-motion-off, set by nc-motion.js). */
+html body .shell.shell .preview-strip-container > *:not(.nc-motion) { display: none !important; }
+html body .shell.shell .preview-strip-container { height: auto; min-width: 0; max-width: 100%; box-sizing: border-box; padding: 4px 2px 8px; }
+html.nc-motion-off body .shell.shell .preview-strip-container { display: none !important; }
 
 .nc-motion {
   --nc-mo-c: #ffffff;

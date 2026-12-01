@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.273",
-    "changelog":  "- Update 1.8.273",
+    "latest_version":  "1.8.274",
+    "changelog":  "- Update 1.8.274",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -496,7 +496,7 @@
                   },
                   {
                       "path":  "neucurve/index.html",
-                      "sha256":  "2cfa5f2fb5de86ed294c16f46d63a439a90049b4a5d72860decc54ee6d5ab10c"
+                      "sha256":  "9540a37ef1fcf9152fcf2c67b66bb94a2444235d66062b86e3821d95363990f7"
                   },
                   {
                       "path":  "neucurve/nc-apply-glow.css",
@@ -684,11 +684,11 @@
                   },
                   {
                       "path":  "neucurve/nc-motion.css",
-                      "sha256":  "2a350a0d7876f5007c5f406e89be59de6f29a3d1d4075568fd39dd93b0e1170d"
+                      "sha256":  "bd83bf082ca326358a12577f3fd425665080b01672f318f5a4c0519d5fce7db0"
                   },
                   {
                       "path":  "neucurve/nc-motion.js",
-                      "sha256":  "ab79efa4806f00d3b2f5dc14225cd483df9b40c30735ffae15e5253ec1dce2d9"
+                      "sha256":  "c3314e12bc49b0c27cc26409291d4afc7fcf9982ce072fc5f50fb0b6d502ea51"
                   },
                   {
                       "path":  "neucurve/nc-overshoot-fx.css",
@@ -720,7 +720,7 @@
                   },
                   {
                       "path":  "neucurve/nc-pro-settings.js",
-                      "sha256":  "06a53d6a138ada60f50f567b17aac774844bf73be25bc82c9544a60597b2f7a7"
+                      "sha256":  "6468309065d4d236b929b5ca9e6b6db76402b973cdff343f0f1f9850d97e955e"
                   },
                   {
                       "path":  "neucurve/nc-quick.js",
@@ -736,7 +736,7 @@
                   },
                   {
                       "path":  "neucurve/nc-settings.js",
-                      "sha256":  "87b37fdaf8db74a7920d8c21fe9b8ba6599b670c619ad6ce4c38bff50516c5d9"
+                      "sha256":  "76894b27b8df6c5d52f80c5f4759ccaecfe44ed904007c43c804455b0ed35aac"
                   },
                   {
                       "path":  "neucurve/nc-settings-controls.css",
@@ -808,11 +808,11 @@
                   },
                   {
                       "path":  "neucurve/settings.html",
-                      "sha256":  "0a83f99f0ffd442622622649ee86da9bd993c0ed7b124457ff365196329cd1c5"
+                      "sha256":  "025324369d6dcf641ad1832785060889aca186c3311c8eb510ed9fe97e83db8d"
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "b2ca01adbb0a65990b801465e466c4f1ff82c8d22f97c86333d1e1f4f8798725"
+                      "sha256":  "8431e29dcdced6dabb3c7a2ae11ad11884aa49f9bb7a65102e0f6b826c7b6bee"
                   }
               ]
 }

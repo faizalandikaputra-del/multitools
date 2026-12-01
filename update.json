@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.277",
-    "changelog":  "- Update 1.8.277",
+    "latest_version":  "1.8.278",
+    "changelog":  "- Update 1.8.278",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -496,7 +496,7 @@
                   },
                   {
                       "path":  "neucurve/index.html",
-                      "sha256":  "65c73a467df4b76d402e10e3942c72cd2399654f1f3d61adb2c7f46b946f5788"
+                      "sha256":  "4017b1c662ff75c08a0b2ef1b7fbbd38a41faad96a827207a52120817528d55f"
                   },
                   {
                       "path":  "neucurve/nc-apply-glow.css",
@@ -504,7 +504,7 @@
                   },
                   {
                       "path":  "neucurve/nc-apply-glow.js",
-                      "sha256":  "a14ce6f78d549a46820e4bf427c0ad2d991fb5d42b4150d6bd983c203dd8c601"
+                      "sha256":  "50136f94913d3d37d87df0849951eaed4e7fea10da69c605253da22e97f072a3"
                   },
                   {
                       "path":  "neucurve/nc-away.css",
@@ -596,7 +596,7 @@
                   },
                   {
                       "path":  "neucurve/nc-flow.js",
-                      "sha256":  "424e545724993cb9a8a712d0cbfe07dd7a08394eca81e2320c92d14fb1a7ded0"
+                      "sha256":  "9fe0758573438b483a1a7b39dcf24f3cacb436f88357333ce5236f92fee1e502"
                   },
                   {
                       "path":  "neucurve/nc-flowfx.css",
@@ -820,7 +820,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "458f7dd47030ff6d39044d4b7ad2c3168d0097b86c3c87b0f218e2d78d4e60f2"
+                      "sha256":  "e42f261e883d257ebfb2e685c73a64bc771c846425a0d424745523326c8005af"
                   }
               ]
 }

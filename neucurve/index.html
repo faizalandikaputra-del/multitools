@@ -22,6 +22,9 @@
   <!-- Global error handler for debugging (catches JS errors in older CEF) -->
   <script>
     window.onerror = function(msg, url, line, col, error) {
+      /* the browser reports "ResizeObserver loop limit exceeded" (or "... completed with undelivered notifications") as an error event even though nothing broke:
+         it must never wipe the app, so it is ignored here (the loop sources in nc-flow.js and nc-apply-glow.js are also fixed) */
+      if (/ResizeObserver/i.test(String(msg))) { return true; }
       var el = document.getElementById('app');
       if (el) {
         el.innerHTML = '<div style="color:#ff5555;font-family:monospace;font-size:11px;padding:16px;word-break:break-all;">' +
@@ -153,10 +156,10 @@
   <script src="./nc-live.js?v=4"></script>
   <script src="./nc-glow.js?v=6"></script>
   <script src="./nc-particles.js?v=10"></script>
-  <script src="./nc-apply-glow.js?v=3"></script>
+  <script src="./nc-apply-glow.js?v=4"></script>
   <script src="./nc-gsize.js?v=16"></script>
   <script src="./nc-gfill.js?v=2"></script>
-  <script src="./nc-flow.js?v=28"></script>
+  <script src="./nc-flow.js?v=29"></script>
   <script src="./nc-modes.js?v=2"></script>
   <script src="./nc-view.js?v=6"></script>
   <script src="./nc-handle.js?v=1"></script>

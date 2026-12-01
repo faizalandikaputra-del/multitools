@@ -289,14 +289,17 @@
     fitBar();
   }
   /* v23: "AUTO APPLY" does not fit a narrow button -> html.nc-apply-narrow makes the gray state read "APPLY" (see nc-flow.css) */
-  var fitRO = null, fitBtn = null;
+  var fitRO = null, fitBtn = null, fitQ = 0;
+  /* v29: ResizeObserver callbacks only SCHEDULE the work (next frame). Changing a class inside the callback re-lays out the observed box in the same frame
+     and made the browser throw "ResizeObserver loop limit exceeded". */
+  function schedFit() { if (fitQ) { return; } fitQ = (window.requestAnimationFrame || window.setTimeout)(function () { fitQ = 0; fitApply(); fitBar(); }, 16); }
   function fitApply() {
     var b = q(".apply-btn"), r = document.documentElement;
     if (!b) { return; }
     if (window.ResizeObserver && fitBtn !== b) {
-      try { if (fitRO) { fitRO.disconnect(); } fitRO = new window.ResizeObserver(function () { fitApply(); }); fitRO.observe(b); fitBtn = b; } catch (e) { }
+      try { if (fitRO) { fitRO.disconnect(); } fitRO = new window.ResizeObserver(function () { schedFit(); }); fitRO.observe(b); fitBtn = b; } catch (e) { }
     }
-    var w = b.clientWidth, narrow = w > 0 && w < 96, has = r.className.indexOf("nc-apply-narrow") >= 0;
+    var w = b.clientWidth, has = r.className.indexOf("nc-apply-narrow") >= 0, narrow = w > 0 && w < (has ? 104 : 96);   /* v29: hysteresis, no flip-flop at the edge */
     if (narrow && !has) { r.className += " nc-apply-narrow"; }
     else if (!narrow && has) { r.className = r.className.replace(/\s*nc-apply-narrow/g, ""); }
   }
@@ -307,9 +310,9 @@
     var bar = q(".fl-bar");
     if (!bar) { return; }
     if (window.ResizeObserver && barEl !== bar) {
-      try { if (barRO) { barRO.disconnect(); } barRO = new window.ResizeObserver(function () { fitBar(); }); barRO.observe(bar); barEl = bar; } catch (e) { }
+      try { if (barRO) { barRO.disconnect(); } barRO = new window.ResizeObserver(function () { schedFit(); }); barRO.observe(bar); barEl = bar; } catch (e) { }
     }
-    var w = bar.clientWidth, compact = w > 0 && w < 232, has = bar.className.indexOf("fl-compact") >= 0;
+    var w = bar.clientWidth, has = bar.className.indexOf("fl-compact") >= 0, compact = w > 0 && w < (has ? 244 : 232);   /* v29: hysteresis, no flip-flop at the edge */
     if (compact && !has) { bar.className += " fl-compact"; }
     else if (!compact && has) { bar.className = bar.className.replace(/\s*fl-compact/g, ""); }
   }

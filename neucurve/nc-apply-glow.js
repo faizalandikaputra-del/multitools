@@ -186,7 +186,8 @@
     sync();
     resyncFns.push(sync);
     if (typeof ResizeObserver !== "undefined") {
-      new ResizeObserver(sync).observe(btn);
+      var syncQ = 0;   /* v4: draw on the next frame, not inside the observer callback (ResizeObserver loop error) */
+      new ResizeObserver(function () { if (syncQ) { return; } syncQ = (window.requestAnimationFrame || window.setTimeout)(function () { syncQ = 0; sync(); }, 16); }).observe(btn);
     } else {
       window.addEventListener("resize", sync);
     }

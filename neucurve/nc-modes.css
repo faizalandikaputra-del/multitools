@@ -1,0 +1,68 @@
+/* NeuCurve - nc-modes.css (v1)  GRAPH MODE RAIL redesign (Bezier / Custom / Elastic / Bounce / Wave / Steps), driven by nc-modes.js.
+   One recessed track, one thumb that glides to the active tab (transform only), the active tab in the accent colour and, when the bar is
+   wide enough (.fl-modes-lbl), its name next to the icon. Replaces the old per-tab box + underline + blur glow.
+   Chromium 74 safe: no gap on flex, no inset, no container queries. Animation: transform and opacity only. */
+html body .shell.shell .model-tabs-horizontal,
+html body .shell.shell .fixed-section > .model-nav-strip.fl-modes {
+  position: relative; box-sizing: border-box; padding: 4px; margin: 8px 8px 8px;
+  background: rgba(0, 0, 0, .34) !important; border: 1px solid rgba(255, 255, 255, .07) !important; border-radius: 14px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .45);
+}
+html body .shell.shell .model-tabs-horizontal .fl-thumb,
+html body .shell.shell .fixed-section > .model-nav-strip.fl-modes .fl-thumb {
+  position: absolute; left: 0; top: 4px; bottom: 4px; width: 0; box-sizing: border-box; z-index: 0; pointer-events: none;
+  border-radius: 10px; opacity: 0; will-change: transform;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .06));
+  border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .1);
+}
+html body .shell.shell .fl-thumb.is-ready { transition: transform .32s cubic-bezier(.3, .7, .2, 1), opacity .2s; }
+html body .shell.shell .fl-thumb::after {   /* accent tick on the lower edge, the one memorable detail */
+  content: ""; position: absolute; left: 50%; bottom: -1px; width: 16px; height: 3px; margin-left: -8px; border-radius: 3px;
+  background: var(--fl-accent); box-shadow: 0 0 10px 1px var(--fl-accent);
+}
+
+html body .shell.shell .model-tabs-horizontal .mtab,
+html body .shell.shell .fl-modes .nav-tab {
+  position: relative; z-index: 1; flex: 1 1 0; min-width: 0; height: 30px; padding: 0 4px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: transparent !important; border: 1px solid transparent !important; box-shadow: none !important; border-radius: 10px;
+  color: #77736c; transition: color .18s;
+}
+html body .shell.shell .model-tabs-horizontal .mtab:hover:not(.active),
+html body .shell.shell .fl-modes .nav-tab:hover:not(.active) { color: #d8d4cc; background: transparent !important; transform: none; }
+html body .shell.shell .model-tabs-horizontal .mtab.active,
+html body .shell.shell .fl-modes .nav-tab.active { color: var(--fl-accent); background: transparent !important; }
+html body .shell.shell .fl-modes .nav-tab.active::after { display: none; }   /* old blur glow: the thumb carries it now */
+html body .shell.shell .model-tabs-horizontal .mtab svg,
+html body .shell.shell .fl-modes .nav-tab svg { flex: 0 0 auto; width: 17px; height: 17px; }
+
+/* name of the active mode, only when there is room */
+html body .shell.shell .fl-modes-lbl .mtab.active,
+html body .shell.shell .fl-modes-lbl .nav-tab.active { flex: 3 1 0; }
+html body .shell.shell .fl-modes-lbl .mtab.active::before,
+html body .shell.shell .fl-modes-lbl .nav-tab.active::before {
+  content: attr(data-name); order: 2; margin-left: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 600 11.5px/1 "Inter", "Segoe UI", sans-serif; letter-spacing: .1px; color: #f4efe8;
+}
+html body .shell.shell .model-tabs-horizontal .mtab:focus-visible,
+html body .shell.shell .fl-modes .nav-tab:focus-visible { outline: 2px solid var(--fl-accent); outline-offset: -2px; }
+
+/* very narrow bar (graph column beside the presets): no thumb box, only the accent tick, tabs lose their side padding */
+html body .shell.shell .fl-modes-xs .mtab, html body .shell.shell .fl-modes-xs .nav-tab { padding: 0; }
+html body .shell.shell .fl-modes-xs .mtab svg, html body .shell.shell .fl-modes-xs .nav-tab svg { width: 15px; height: 15px; }
+html body .shell.shell .fl-modes-xs.fl-modes-xs .fl-thumb.fl-thumb { background: transparent; border-color: transparent; box-shadow: none; }
+
+/* light theme */
+html.mt-light body .shell.shell .model-tabs-horizontal,
+html.mt-light body .shell.shell .fixed-section > .model-nav-strip.fl-modes { background: rgba(0, 0, 0, .06) !important; border-color: rgba(0, 0, 0, .1) !important; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .12); }
+html.mt-light body .shell.shell .fl-thumb { background: #fff; border-color: rgba(0, 0, 0, .12); box-shadow: 0 4px 10px -6px rgba(0, 0, 0, .35); }
+html.mt-light body .shell.shell .model-tabs-horizontal .mtab,
+html.mt-light body .shell.shell .fl-modes .nav-tab { color: #8a8a8a !important; background: transparent !important; }
+html.mt-light body .shell.shell .model-tabs-horizontal .mtab.active,
+html.mt-light body .shell.shell .fl-modes .nav-tab.active { color: #1d1d1d !important; }
+html.mt-light body .shell.shell .fl-modes-lbl .mtab.active::before,
+html.mt-light body .shell.shell .fl-modes-lbl .nav-tab.active::before { color: #1d1d1d; }
+
+/* reduced motion: Settings > Animations off */
+html[data-reduce-motion="true"] .shell.shell .fl-thumb.is-ready { transition: none; }

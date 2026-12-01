@@ -1,28 +1,40 @@
-/* NeuCurve - nc-fix23.css (v1)  LANDSCAPE: the tool rows under the graph no longer spill out of the graph column.
-   In a narrow graph column (side-by-side layout) the first row (eraser, invert, download, speed graph, value pill, save)
-   needed ~200px and the second row (back / middle / forward, Apply, gear) never had room: the save icon was pushed over the
-   column divider into the preset column, the value pill was squeezed into a tall capsule showing just "0", Apply collapsed
-   to 0px wide and the gear hung outside the column.
-   Now both rows WRAP: icons shrink a little (24-30px), the value pill and Apply keep a minimum width and drop to their own
-   line when the column is narrow. Wide columns keep the old single-line rows. Portrait is untouched.
-   Chromium 74 safe: wrapping uses margins, not flex gap. */
+/* NeuCurve - nc-fix23.css (v2)  LANDSCAPE: tidy tool rows under the graph.
+   v1 let both rows wrap freely: in a narrow graph column the save icon and the gear were left alone on a line of their own and
+   the value pill / Apply dropped under the icons in a ragged way (screenshots 2026-12-01).
+   v2 has exactly two shapes, picked by nc-flow.js from the real width of the bar (class .fl-compact on .fl-bar, layout only):
+     wide    (bar >= 232px)  each row is ONE line. Icons shrink 30 -> 24px, the value pill and Apply take the space that is left.
+     compact (bar <  232px)  each row is TWO tidy lines:
+                               row 1:  icon icon icon icon  star        (spread over the full width)
+                                       [        value pill            ]
+                               row 2:  back  middle  forward  gear      (spread over the full width)
+                                       [            APPLY             ]
+   Nothing is ever orphaned on a line by itself. Portrait is untouched.
+   Chromium 74 safe: margins instead of flex gap, no container queries, no inset. */
 html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-row {
-  flex-wrap: wrap; margin-left: -3px; margin-right: -3px; margin-top: 0; margin-bottom: 0;
+  flex-wrap: nowrap; margin-left: 0; margin-right: 0; margin-top: 0; margin-bottom: 0; min-width: 0;
 }
-html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-row > * {
-  margin: 0 3px 6px !important;
-}
-html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-row + .fl-row { margin-top: 2px; }
+html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-row > * { margin-top: 0; margin-bottom: 0; }
+html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-row + .fl-row { margin-top: 8px; }
 
-/* row 1: the five icon buttons share the line, shrinking from 30px down to 24px */
-html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-row1 > .fl-ico {
-  flex: 1 1 24px; min-width: 24px; max-width: 30px;
+/* ---- wide: one line per row ---- */
+html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-row1 > .fl-ico { flex: 0 1 30px; min-width: 24px; max-width: 30px; }
+html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-row1 > .fl-star { flex: 0 1 30px; min-width: 24px; }
+html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-row1 > .fl-pill { flex: 1 1 0; min-width: 56px; width: auto; }
+html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-row2 > .fl-sq { flex: 0 1 38px; min-width: 28px; }
+html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-row2 > .fl-ico { flex: 0 1 30px; min-width: 24px; }
+html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-row2 > .apply-btn { flex: 1 1 0; min-width: 64px; width: auto; }
+
+/* ---- compact: two tidy lines per row ---- */
+html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-bar.fl-compact .fl-row {
+  flex-wrap: wrap; justify-content: space-between; align-items: center;
 }
-html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-row1 > .fl-star { flex: 0 0 30px; max-width: none; }
-html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-row1 > .fl-pill {
-  flex: 1 1 96px; min-width: 96px; width: auto;
+html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-bar.fl-compact .fl-row > * { margin-left: 0; margin-right: 0; margin-bottom: 6px; }
+html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-bar.fl-compact .fl-row1 > .fl-ico { flex: 1 1 18px; max-width: 30px; min-width: 18px; }
+html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-bar.fl-compact .fl-row1 > .fl-star { flex: 1 1 18px; max-width: 30px; min-width: 18px; }
+html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-bar.fl-compact .fl-row2 > .fl-ico { flex: 1 1 22px; max-width: 30px; min-width: 22px; }
+html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-bar.fl-compact .fl-row2 > .fl-sq { flex: 1 1 26px; max-width: 38px; min-width: 26px; }
+html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-bar.fl-compact .fl-row1 > .fl-pill,
+html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-bar.fl-compact .fl-row2 > .apply-btn {
+  order: 2; flex: 1 0 100%; min-width: 0; max-width: 100%; margin-left: 0; margin-right: 0; margin-bottom: 0;
 }
-/* row 2: Apply keeps a usable width (wraps to its own line next to the gear when the column is narrow) */
-html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-row2 > .apply-btn {
-  flex: 1 1 90px; min-width: 90px; width: auto;
-}
+html body .shell.shell .content-wrapper.is-landscape .fixed-section .fl-bar.fl-compact .fl-row + .fl-row { margin-top: 10px; }

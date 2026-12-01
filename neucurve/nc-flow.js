@@ -286,6 +286,7 @@
       if ((b.title || b.__mtTitle || "") !== tt) { b.title = tt; }
     }
     fitApply();
+    fitBar();
   }
   /* v23: "AUTO APPLY" does not fit a narrow button -> html.nc-apply-narrow makes the gray state read "APPLY" (see nc-flow.css) */
   var fitRO = null, fitBtn = null;
@@ -299,6 +300,20 @@
     if (narrow && !has) { r.className += " nc-apply-narrow"; }
     else if (!narrow && has) { r.className = r.className.replace(/\s*nc-apply-narrow/g, ""); }
   }
+  /* v28: landscape rows (nc-fix23.css) have two shapes: one line per row, or two tidy lines per row when the bar is narrow. The class is set
+     from the bar's real width (layout only: no host call, no timer). */
+  var barRO = null, barEl = null;
+  function fitBar() {
+    var bar = q(".fl-bar");
+    if (!bar) { return; }
+    if (window.ResizeObserver && barEl !== bar) {
+      try { if (barRO) { barRO.disconnect(); } barRO = new window.ResizeObserver(function () { fitBar(); }); barRO.observe(bar); barEl = bar; } catch (e) { }
+    }
+    var w = bar.clientWidth, compact = w > 0 && w < 232, has = bar.className.indexOf("fl-compact") >= 0;
+    if (compact && !has) { bar.className += " fl-compact"; }
+    else if (!compact && has) { bar.className = bar.className.replace(/\s*fl-compact/g, ""); }
+  }
+  window.addEventListener("resize", fitBar);
   window.addEventListener("resize", fitApply);
   window.addEventListener("storage", syncAuto);
   window.addEventListener("focus", syncAuto);

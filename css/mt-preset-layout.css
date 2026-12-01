@@ -12,7 +12,7 @@
 .pz [hidden] { display: none !important; }
 
 /* ---------- Header row: folder button + Refresh + More ---------- */
-.pz-head { display: flex; align-items: center; position: relative; z-index: 6; }
+.pz-head { display: flex; align-items: center; position: relative; z-index: 40; }
 .pz-folder {
   flex: 1 1 auto; min-width: 0; height: 2.5rem; box-sizing: border-box; padding: 0 0.7rem;
   display: flex; align-items: center; border: 0; border-radius: 0.85rem; cursor: pointer; text-align: left;
@@ -20,7 +20,7 @@
   transition: background var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 .pz-folder:hover { background: var(--surface-hover); }
-.pz-folder:focus-visible, .pz-ib:focus-visible, .pz-ddb:focus-visible, .pz-ddo:focus-visible, .pz-apply:focus-visible, .pz-menu button:focus-visible, .pz-row:focus-visible {
+.pz-folder:focus-visible, .pz-ib:focus-visible, .pz-ddb:focus-visible, .pz-ddo:focus-visible, .pz-apply:focus-visible, .pz-menu button:focus-visible {
   outline: 2px solid var(--accent); outline-offset: 2px;
 }
 .pz-folder svg { width: 1rem; height: 1rem; flex: none; margin-right: 0.5rem; fill: none; stroke: var(--accent-strong); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -144,12 +144,13 @@
   transition: background var(--dur-fast) ease; box-shadow: none; -webkit-user-select: none; user-select: none;
 }
 .pz-row:hover { background: var(--surface); }
+.pz-row, .pz-row:focus, .pz-row:focus-visible, .pz-row:active { outline: 0; }   /* no white/accent outline on click */
+.pz-row:focus-visible { background: var(--surface); }
 .pz-row.is-filtered { display: none; }
 .pz-row > * { position: relative; }
 .pz-row::before {                                         /* the pick: accent tint + hairline ring, pops in */
   content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 0.9rem; pointer-events: none; opacity: 0;
-  background: rgba(var(--accent-rgb), 0.14); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.55);
-}
+  background: rgba(var(--accent-rgb), 0.14); }
 .pz-row.is-selected::before { opacity: 1; animation: pz-sel 0.26s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
 @keyframes pz-sel { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
 .pz-row.is-pressing { background: var(--surface-hover); }

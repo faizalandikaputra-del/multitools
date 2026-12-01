@@ -3101,3 +3101,15 @@ neucurve-grid-columns-fix (NeuCurve: slider Card Size / Grid Columns tidak beref
   - Perbaikan: nc-sidefit.css ?v=2: area slider 20 px, garis tipis 3 px, jempol 14 px putih. assets/index.js ?v=20: nilai awal dibaca dari localStorage neucurve_gridCols (3 sampai 8, selain itu 5) dan disimpan tiap slider digeser (dua string diganti, node --check lolos). Tanpa panggilan host, tanpa timer.
   - Uji (Chromium, CEP tiruan, Landscape 460): slider dipegang 7 px di atas atau bawah garis: 5 menjadi 3 dan 8; setelah reload tetap 8; setelah klik panah library dua kali tetap 8; slider menampilkan 8; tanpa error halaman. Belum diuji di After Effects asli.
   - Bila yang dimaksud user bukan slider ini (misalnya kolom tidak ikut melebar saat panel diubah ukurannya), user bilang: Landscape memakai jumlah kolom tetap sesuai slider (nc-fix22.css), Portrait memakai auto-fill (nc-fix24.css).
+
+
+presets-menu-over-folder (Animation Presets: tombol Save as preset di menu More tertimpa baris Folder)
+  - Laporan user (screenshot): menu More (tiga titik) menampilkan Select folder, Import, Check support; item Save as preset tertutup tombol Folder (dropdown).
+  - Penyebab: .pz-head (z-index 6) berisi menu More; .pz-chips (z-index 20) berisi dropdown Folder. Lapisan header di bawah baris chip, jadi menu yang jatuh ke bawah ditimpa.
+  - Perbaikan: css/mt-preset-layout.css ?v=3 (html/index.html): .pz-head z-index 40, di atas chip (20) dan bar Apply (25). Tidak ada perubahan JS, tanpa panggilan host.
+  - Uji (Chromium, halaman uji dengan CSS asli, tumpang tindih dipaksa): sebelum perbaikan baris Folder menghalangi klik di area menu/tombol header; sesudah perbaikan klik ke tombol More dan item Save as preset berjalan. Belum diuji di After Effects asli.
+
+presets-row-no-outline (Animation Presets: garis outline putih/aksen di baris preset saat diklik dihapus)
+  - Laporan user (screenshot baris "Scanlines 1" terpilih): ada garis outline terang di luar baris dan cincin tipis di dalamnya saat baris diklik.
+  - Penyebab: .pz-row:focus-visible (outline 2px aksen, offset 2px) dan cincin tipis inset di .pz-row::before (kartu terpilih).
+  - Perbaikan: css/mt-preset-layout.css ?v=4 (html/index.html): outline baris dimatikan (focus, focus-visible, active), cincin tipis inset dihapus; pilihan tetap terlihat lewat tint aksen 14 persen dan kotak nama yang berwarna. Fokus keyboard memberi latar halus. Cincin tipis is-just-added dan is-drop-target tidak diubah. Tanpa perubahan JS, tanpa panggilan host.

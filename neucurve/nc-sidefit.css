@@ -60,3 +60,19 @@ html body .shell.shell .fl-side .nc-motion .nc-mo-ctl > .nc-mo-dur { margin-top:
 @media (max-width: 359px) {
   html body .shell.shell .fl-side .nc-motion .nc-mo-props { flex: 1 1 100%; margin-bottom: 6px; }
 }
+
+/* ---------- Card Size slider (Preset Options menu, title "Grid Columns") ----------
+   v2: the range input was 2px tall with an 8px thumb, almost impossible to grab, so dragging it seemed to do nothing. The input is now a 20px tall
+   hit area; the visible track stays thin and the thumb is 14px. (The chosen value is also remembered now: localStorage neucurve_gridCols, patched in assets/index.js.) */
+html body .shell.shell .options-dropdown-panel .dropdown-zoom-slider {
+  display: block; width: 100%; height: 20px; margin: 2px 0 0; padding: 0; background: transparent; box-sizing: border-box; cursor: pointer;
+  -webkit-appearance: none; appearance: none; outline: none;
+}
+html body .shell.shell .options-dropdown-panel .dropdown-zoom-slider::-webkit-slider-runnable-track {
+  height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.22);
+}
+html body .shell.shell .options-dropdown-panel .dropdown-zoom-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 14px; height: 14px; margin-top: -5.5px; border-radius: 50%; background: #fff; border: 0;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.35); cursor: pointer;
+}
+html body .shell.shell .options-dropdown-panel .dropdown-zoom-slider:focus::-webkit-slider-thumb { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3); }

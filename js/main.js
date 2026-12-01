@@ -6463,6 +6463,7 @@
           '<button class="pz-folder" id="preset-select" type="button" aria-label="Change preset folder">' + ICON_FOLDER_SVG +
             '<span class="pz-fname" id="preset-fname"></span><em class="pz-fcount" id="preset-fcount"></em></button>' +
           '<button class="pz-ib" id="preset-refresh" type="button" title="Refresh presets" aria-label="Refresh presets">' + ICON_REFRESH_SVG + "</button>" +
+          '<button class="pz-ib pz-ib--add" id="preset-add" type="button" title="Save as preset" aria-label="Save as preset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>' +
           '<div class="pz-mw">' +
             '<button class="pz-ib pz-ib--dots" id="preset-menu-btn" type="button" aria-haspopup="true" aria-expanded="false" title="More actions" aria-label="More actions">' + ICON_MORE_SVG + "</button>" +
             '<div class="pz-menu" id="preset-menu" role="menu">' +
@@ -6509,6 +6510,7 @@
       var mSelectBtn = wrap.querySelector("#preset-m-select");
       var refreshBtn = wrap.querySelector("#preset-refresh");
       var saveBtn = wrap.querySelector("#preset-save");
+      var addBtn = wrap.querySelector("#preset-add");          // "+" next to Refresh: same action as More > Save as preset
       var importBtn = wrap.querySelector("#preset-import");
       var searchEl = wrap.querySelector("#preset-search");
       var searchClearBtn = wrap.querySelector("#preset-search-clear");
@@ -6705,6 +6707,7 @@
         pathEl.classList.toggle("is-empty", !f);
         refreshBtn.disabled = !f;
         saveBtn.disabled = !f;
+        addBtn.disabled = !f;
         importBtn.disabled = !f;
         supportBtn.disabled = !f;
         setFolderCount();
@@ -7088,10 +7091,13 @@
         refreshBtn.click();                                // same handler, same toast
       });
 
-      saveBtn.addEventListener("click", function () {
+      var presetSaving = false;                                // one save at a time, whichever button started it
+      function savePreset(btn) {
         var folder = self.folder();
-        if (!folder) { return; }
-        busyResult(saveBtn, Bridge.call("PRE_saveSelection", [folder]), function (res) {
+        if (!folder || presetSaving) { return; }
+        presetSaving = true;
+        busyResult(btn, Bridge.call("PRE_saveSelection", [folder]), function (res) {
+          presetSaving = false;
           if (res.data && res.data.presets) { showList(res.data.presets); }   // list updates right away
           // Requirement 1: copy every newly-written .ffx straight into the Documents backup
           // folder too. Best-effort and silent - a failed backup never blocks the real save.
@@ -7100,7 +7106,9 @@
           }
           toast(res.message || (res.ok ? "Done." : "Something went wrong."), !res.ok);
         });
-      });
+      }
+      saveBtn.addEventListener("click", function () { savePreset(saveBtn); });
+      addBtn.addEventListener("click", function () { savePreset(addBtn); });
 
       // Live search: re-render the list from the cached scan on every keystroke (no host round-trip).
       searchEl.addEventListener("input", function () {

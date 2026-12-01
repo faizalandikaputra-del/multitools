@@ -113,3 +113,8 @@ html.mt-bg-themed:not(.mt-light) body .shell.shell .fl-gtools {
    island instead of a separate black band. Standalone windows never get the variable: 0px = no change. */
 html body { padding-top: var(--mt-top-inset, 0px); box-sizing: border-box; }
 
+
+/* v-view-fix: the bundle sets .main-container to height:100vh, so with the island inset above (body padding-top) the page was
+   inset + 100vh tall and the bottom of the panel (tool row / Apply bar / gear) was cut off, most visibly with "Hide Preset Graphs"
+   where the graph box fills the whole height. The container now gives the inset back. 0px inset (standalone) = no change. */
+html body .shell.shell .main-container.main-container.main-container { height: calc(100vh - var(--mt-top-inset, 0px)); }

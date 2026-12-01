@@ -28,6 +28,11 @@
 .preset-fab.is-loading { pointer-events: none; }
 .preset-fab.is-loading svg { animation: preset-fab-spin 0.8s linear infinite; }
 @keyframes preset-fab-spin { to { transform: rotate(360deg); } }
+/* "+" = Save as preset, left of the floating Refresh */
+.preset-fab--add { right: 2.8rem; }
+.preset-fab--add.is-shown.is-pending { opacity: 0.55; pointer-events: none; }
+.preset-fab--add.is-shown.is-success { background: var(--surface-hover); box-shadow: inset 0 0 0 1.5px var(--accent), 0 6px 18px rgba(0, 0, 0, 0.38); }
+.preset-fab--add.is-shown.is-error { color: var(--danger, #ff6b7a); box-shadow: inset 0 0 0 1.5px var(--danger, #ff6b7a), 0 6px 18px rgba(0, 0, 0, 0.38); }
 .preset-fab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 :root[data-reduce-motion="true"] .preset-fab { transition: none; transform: none; }

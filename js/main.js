@@ -7045,8 +7045,10 @@
       // it disappears with the tab (the panel is emptied on every tab switch), so nothing is left behind.
       var fabDock = document.createElement("div");
       fabDock.className = "preset-fab-dock";
-      fabDock.innerHTML = '<button class="preset-fab" id="preset-fab-refresh" type="button" title="Refresh presets" aria-label="Refresh presets" tabindex="-1">' + ICON_REFRESH_SVG + "</button>";
+      fabDock.innerHTML = '<button class="preset-fab" id="preset-fab-refresh" type="button" title="Refresh presets" aria-label="Refresh presets" tabindex="-1">' + ICON_REFRESH_SVG + "</button>" +
+        '<button class="preset-fab preset-fab--add" id="preset-fab-add" type="button" title="Save as preset" aria-label="Save as preset" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
       var fabBtn = fabDock.firstChild;
+      var fabAdd = fabDock.lastChild;                           // "+" beside the floating Refresh: Save as preset
       var fabRaf = 0;
 
       function updateFab() {
@@ -7061,6 +7063,8 @@
         var out = (r.width === 0 && r.height === 0) ? m.scrollTop > 120 : r.bottom < mr.top + 4;
         fabBtn.classList.toggle("is-shown", out && !!self.folder());
         fabBtn.tabIndex = fabBtn.classList.contains("is-shown") ? 0 : -1;
+        fabAdd.classList.toggle("is-shown", fabBtn.classList.contains("is-shown"));
+        fabAdd.tabIndex = fabAdd.classList.contains("is-shown") ? 0 : -1;
       }
       function onFabScroll() { if (!fabRaf) { fabRaf = requestAnimationFrame(updateFab); } }
 
@@ -7109,6 +7113,7 @@
       }
       saveBtn.addEventListener("click", function () { savePreset(saveBtn); });
       addBtn.addEventListener("click", function () { savePreset(addBtn); });
+      fabAdd.addEventListener("click", function () { savePreset(fabAdd); });
 
       // Live search: re-render the list from the cached scan on every keystroke (no host round-trip).
       searchEl.addEventListener("input", function () {

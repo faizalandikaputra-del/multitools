@@ -3131,3 +3131,9 @@ presets-add-button (Animation Presets: tombol + di sebelah Refresh untuk Save as
   - Hasil: tombol + (id preset-add) di header, tepat setelah Refresh dan sebelum menu tiga titik. Menjalankan aksi yang sama dengan More > Save as preset (PRE_saveSelection ke folder terpilih, daftar langsung diperbarui, salinan cadangan, toast). Nonaktif bila belum ada folder preset. Satu simpan sekali jalan, dari tombol mana pun (flag presetSaving); keadaan berhasil/gagal berkedip di tombol yang ditekan.
   - File: js/main.js ?v=114 (markup, addBtn, syncToolbar, fungsi savePreset dipakai bersama), css/mt-preset-layout.css ?v=5 (gaya .pz-ib--add), html/index.html. Tidak ada panggilan host baru.
   - Uji: Chromium (halaman uji dengan CSS asli): header 400, 300, 240 px, empat tombol terlihat, tanpa scroll samping. Alur simpan lewat host belum diuji di After Effects asli.
+
+presets-fab-add-button (Animation Presets: tombol + di sebelah Refresh mengambang di bawah)
+  - Permintaan user (screenshot tombol Refresh bulat di bawah): di sebelah tombol refresh di bawah tambahkan juga.
+  - Hasil: tombol + (id preset-fab-add) di sebelah kiri Refresh mengambang. Muncul dan hilang bersama Refresh (saat tombol header keluar dari layar, dan hanya bila folder dipilih), ikut naik bersama bar Apply (is-lifted), fokus keyboard ikut. Klik = Save as preset, fungsi savePreset yang sama dengan tombol + di header dan More > Save as preset (satu simpan sekali jalan).
+  - File: js/main.js ?v=115, css/mt-preset-fab.css ?v=2 (.preset-fab--add), html/index.html. Tanpa panggilan host baru.
+  - Uji (Chromium, CSS asli): dua tombol bersebelahan, jarak 8 px, tidak tumpang tindih. Alur simpan lewat host belum diuji di After Effects asli.

@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.278",
-    "changelog":  "- Update 1.8.278",
+    "latest_version":  "1.8.279",
+    "changelog":  "- Update 1.8.279",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -496,7 +496,7 @@
                   },
                   {
                       "path":  "neucurve/index.html",
-                      "sha256":  "4017b1c662ff75c08a0b2ef1b7fbbd38a41faad96a827207a52120817528d55f"
+                      "sha256":  "7c3cacefee1e67fd0c3647547ade2a5edf7686bd87d4ae7f96a70b4865bcabe6"
                   },
                   {
                       "path":  "neucurve/nc-apply-glow.css",
@@ -596,7 +596,7 @@
                   },
                   {
                       "path":  "neucurve/nc-flow.js",
-                      "sha256":  "9fe0758573438b483a1a7b39dcf24f3cacb436f88357333ce5236f92fee1e502"
+                      "sha256":  "b8ffc25cc1f6f5fb30a5104cc60a443b0e085bc609944b894ef7ed98de885dfb"
                   },
                   {
                       "path":  "neucurve/nc-flowfx.css",
@@ -767,6 +767,10 @@
                       "sha256":  "4c054668b50e4816b8a739361395993f945df0ae20405ff724c28af2edd19fd1"
                   },
                   {
+                      "path":  "neucurve/nc-sidefit.css",
+                      "sha256":  "2a417fb5514200cd19523111bd72fbe43b9eb42ef28f78a658c729e586c31435"
+                  },
+                  {
                       "path":  "neucurve/nc-spinbox.css",
                       "sha256":  "fe207f1a942ed75cc6aa460b63c284073238096bfcdfaa112de09b7f94a163b9"
                   },
@@ -820,7 +824,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "e42f261e883d257ebfb2e685c73a64bc771c846425a0d424745523326c8005af"
+                      "sha256":  "c93d295c13fff69b5cb6e6f2028edfce32f2e334ed1094d182a5b0849affc6df"
                   }
               ]
 }

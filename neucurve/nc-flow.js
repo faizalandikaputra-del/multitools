@@ -257,10 +257,21 @@
       if (!trow) { trow = el("div", "fl-toolrow"); head.appendChild(trow); }
       place(btnByTitle("Expression Templates"), trow, "fl-tool", ICON.book);
       place(btnByTitle("Expression Mode"), trow, "fl-tool", ICON.code);
-      place(btnByTitle("Preview"), trow, "fl-tool", ICON.play);
+      /* v30: the Preview (play) icon is no longer put in the tool row: the Motion preview panel has its own Play button. The original button stays
+         in the hidden old control row, so the Preview hotkey (click on it) still restarts the motion preview (nc-motion.js listens for that click). */
       place(q('button[title^="Bake to Keyframes"]'), trow, "fl-tool", ICON.bake);
       place(btnByTitle("Live Playhead"), trow, "fl-tool", ICON.live);
-      var optBox = q(".options-menu-container", head);
+      /* v30: the chevron (collapse / expand the library) makes Svelte destroy and rebuild .lib-actions, with a FRESH Preset Options button
+         inside. The button this file moved into the tool row earlier is then a dead copy (no click handler), and because it sat first in
+         the row the fresh one was never moved: two three-dot buttons, the working one alone under the row. The fresh one lives inside
+         .lib-actions: keep that one, drop every other copy, and (landscape) move it into the tool row. */
+      var opts = qa(".options-menu-container", head), optBox = null, oi;
+      for (oi = 0; oi < opts.length; oi++) {
+        if (opts[oi].parentNode && String(opts[oi].parentNode.className).indexOf("lib-actions") >= 0) { optBox = opts[oi]; }
+      }
+      if (optBox) {
+        for (oi = 0; oi < opts.length; oi++) { if (opts[oi] !== optBox && opts[oi].parentNode) { opts[oi].parentNode.removeChild(opts[oi]); } }
+      } else if (opts.length) { optBox = opts[0]; for (oi = 1; oi < opts.length; oi++) { if (opts[oi].parentNode) { opts[oi].parentNode.removeChild(opts[oi]); } } }
       if (land && optBox && optBox.parentNode !== trow) { trow.appendChild(optBox); }
     }
 

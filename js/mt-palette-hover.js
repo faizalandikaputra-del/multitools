@@ -6,7 +6,9 @@
 (function () {
   "use strict";
   var SEL = ".cp-chip, .cp-chip-ghost, .cp-add-chip";
-  var GAP = 4, MIN_W = 32, MAX_W = 48, WANT_W = 44;
+  var GAP = 4, MIN_W = 32, FIX_MIN = 16;
+  var SZ = { s: { want: 36, max: 40 }, m: { want: 44, max: 48 }, l: { want: 60, max: 72 } };   /* Auto columns: resting chip size by the Grid "Size" option */
+  var FIX_MAX = { s: 44, m: 64, l: 110 };                                                     /* fixed columns: the chips fill the row up to this size */
   function up(el, cls) {
     while (el && el !== document) {
       if (el.classList && el.classList.contains(cls)) return el;
@@ -26,19 +28,32 @@
   function fit(strip) {
     var W = strip.clientWidth, count = strip.querySelectorAll(SEL).length;
     if (!W || !count) return;
-    var moved = strip.__cpW !== W;                                     /* the strip width changed: rows re-wrap even when the chip size stays */
-    strip.__cpW = W;
+    /* Grid options (js/mt-palette-grid.js): data-cp-cols (0 = Auto), data-cp-size, data-cp-gap on .cp-root */
+    var root = up(strip, "cp-root"), cols = root ? parseInt(root.getAttribute("data-cp-cols"), 10) || 0 : 0;
+    var size = root && SZ[root.getAttribute("data-cp-size")] ? root.getAttribute("data-cp-size") : "m";
+    var gap = root ? parseInt(root.getAttribute("data-cp-gap-px"), 10) || GAP : GAP;
+    var sig = cols + "|" + size + "|" + gap;
+    var moved = strip.__cpW !== W || strip.__cpSig !== sig;           /* the strip width or the options changed: rows re-wrap even when the chip size stays */
+    strip.__cpW = W; strip.__cpSig = sig;
     var k = strip.classList.contains("cp-strip-lab") ? 1.4 : 0.9;     /* hover growth as a share of the chip width */
-    var best = null, n, w, score, even;
-    for (n = Math.min(count, 12); n >= 1; n--) {
-      w = (W - GAP * n) / (n + k);
-      if (w < MIN_W) continue;
-      if (w > MAX_W) w = MAX_W;
-      even = count % n === 0 ? 0 : 1000;                              /* prefer rows that fill evenly */
-      score = even + Math.abs(w - WANT_W);
-      if (!best || score < best.score) best = { score: score, w: w };
+    var best = null, n, w, score, even, maxW = SZ[size].max, wantW = SZ[size].want;
+    if (cols > 0) {
+      for (n = Math.min(cols, count); n >= 1; n--) {
+        w = (W - gap * n) / (n + k);
+        if (w >= FIX_MIN || n === 1) break;
+      }
+      best = { w: Math.min(Math.max(w, 8), FIX_MAX[size]) };
+    } else {
+      for (n = Math.min(count, 12); n >= 1; n--) {
+        w = (W - gap * n) / (n + k);
+        if (w < MIN_W) continue;
+        if (w > maxW) w = maxW;
+        even = count % n === 0 ? 0 : 1000;                              /* prefer rows that fill evenly */
+        score = even + Math.abs(w - wantW);
+        if (!best || score < best.score) best = { score: score, w: w };
+      }
+      if (!best) best = { w: Math.max(16, (W - gap * 2) / (2 + k)) };   /* very narrow: 2 per row */
     }
-    if (!best) best = { w: Math.max(16, (W - GAP * 2) / (2 + k)) };   /* very narrow: 2 per row */
     var w1 = Math.floor(best.w * 10) / 10, wh = Math.round((w1 * (1 + k)) * 10) / 10;
     var a = w1 + "px", b = wh + "px";
     /* A new resting size must apply at once. The chips' width / margin transition is for the hover only: if it also ran here, the chips

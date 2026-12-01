@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.282",
-    "changelog":  "- Update 1.8.282",
+    "latest_version":  "1.8.283",
+    "changelog":  "- Update 1.8.283",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -139,8 +139,12 @@
                       "sha256":  "348e4a2dcedc53c3ddde23a49d159f68a3f82765e1f80abb3389f4e89f48d9a4"
                   },
                   {
+                      "path":  "css/mt-palette-grid.css",
+                      "sha256":  "82df94a0278ca1b1c69a3a8b8ea574a65b867004a3ef71d794718a6f8683df14"
+                  },
+                  {
                       "path":  "css/mt-palette-ui.css",
-                      "sha256":  "37b15880cbab1fb91ec1857aad5ee091cb3aacd3505706167ab498b6194aa2c8"
+                      "sha256":  "c6f54b3d43d04933203a126444387548205aed1c2dfef86f3450ca8de0e8fa17"
                   },
                   {
                       "path":  "css/mt-preset-actions.css",
@@ -280,7 +284,7 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "5c4d7289361cf04bf1f943d7445e8eacdd574851a1b3c89ee1665e054df03d69"
+                      "sha256":  "be2991f79b0cb54627239f36604f49cc0d0d4f7c7c44d00c42dc416699782d78"
                   },
                   {
                       "path":  "html/settings.html",
@@ -383,8 +387,12 @@
                       "sha256":  "50dc0682ed1d26ae747ffbdb6fd538eb9510194b79a454c38056f1a771125537"
                   },
                   {
+                      "path":  "js/mt-palette-grid.js",
+                      "sha256":  "99e56036dca95695cbec4eb0396c5ba39dcc9b280d40f52766604baf6ea8d8f0"
+                  },
+                  {
                       "path":  "js/mt-palette-hover.js",
-                      "sha256":  "9245831d38765fb6f74d0d2ab1e0c7b57bf225b72d53da86baa698b12545a9ef"
+                      "sha256":  "b26a21bd2b942c97dd854293c4ad23b6f81a5dbd07887378df8f9ac3b7392aa4"
                   },
                   {
                       "path":  "js/mt-persist.js",
@@ -824,7 +832,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "e41dd7c5a500dd145b3e42996973282454ec27227cbee6fc9f7b9125be6f8d71"
+                      "sha256":  "b29574882025faeed0091c127747a61e978d3e4419817a23a53509e982048082"
                   }
               ]
 }

@@ -1,0 +1,71 @@
+/* Multi Tool - mt-palette-grid.css
+   Color Palette tab > Grid options (js/mt-palette-grid.js): box shape + gap through variables on .cp-root, the slim Grid bar and its options panel.
+   Chip size per row is set by js/mt-palette-hover.js. CEF 74 safe: no flex-gap, inset shorthand or aspect-ratio. */
+
+/* ---------- shape and gap (read by css/mt-palette-ui.css) ---------- */
+.cp-root[data-cp-shape="square"] { --cp-rad: 3px; }
+.cp-root[data-cp-shape="round"] { --cp-rad: 9px; }
+.cp-root[data-cp-shape="circle"] { --cp-rad: 999px; }
+.cp-root[data-cp-gap="tight"] { --cp-gap: 2px; }
+.cp-root[data-cp-gap="normal"] { --cp-gap: 4px; }
+.cp-root[data-cp-gap="loose"] { --cp-gap: 8px; }
+.cp-root[data-cp-shape="circle"] .cp-strip .cp-chip { align-items: center; padding: 0; }
+.cp-root[data-cp-shape="circle"] .cp-chip-hex { transform: none; }
+
+/* ---------- the Grid bar ---------- */
+.cp-gridbar { display: block; min-width: 0; }
+.cp-gridbtn {
+  display: flex; align-items: center; width: 100%; box-sizing: border-box; padding: 0.38rem 0.6rem; border: 0; border-radius: 10px;
+  font: inherit; font-size: 0.72rem; color: var(--text-dim); background: rgba(255, 255, 255, 0.05); cursor: pointer; text-align: left;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.3s var(--cp-spring);
+}
+.cp-gridbtn:hover { color: var(--text); background: rgba(255, 255, 255, 0.1); }
+.cp-gridbtn:active { transform: scale(0.985); }
+.cp-gridbtn svg { width: 0.95rem; height: 0.95rem; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cp-gridbtn-t { margin-left: 0.45rem; font-weight: 600; color: var(--text); }
+.cp-gridbtn-s { flex: 1 1 auto; min-width: 0; margin: 0 0.4rem 0 0.5rem; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.cp-gridbtn-ch { display: block; flex: 0 0 auto; width: 0.95rem; height: 0.95rem; transition: transform 0.34s var(--cp-spring); }
+.cp-gridbar.is-open .cp-gridbtn-ch { transform: rotate(180deg); }
+
+.cp-gridpanel {
+  max-height: 0; opacity: 0; visibility: hidden; overflow: hidden;
+  transition: max-height 0.34s var(--cp-soft), opacity 0.18s ease, visibility 0s linear 0.34s;
+}
+.cp-gridbar.is-open .cp-gridpanel { max-height: 24rem; opacity: 1; visibility: visible; transition: max-height 0.38s var(--cp-soft), opacity 0.26s ease 0.06s, visibility 0s; }
+.cp-gridpanel-in { padding: 0.55rem 0.1rem 0.05rem; }
+.cp-gridrow { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 0.45rem; }
+.cp-gridlab { flex: 0 0 3.3rem; margin-right: 0.35rem; font-size: 0.68rem; font-weight: 600; color: var(--text-dim); }
+.cp-gridseg {
+  flex: 1 1 8rem; min-width: 0; display: flex; box-sizing: border-box; padding: 2px; border-radius: 9px;
+  background: rgba(0, 0, 0, 0.28); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.cp-gridopt {
+  flex: 1 1 0; min-width: 0; margin: 0; border: 0; border-radius: 7px; padding: 0.3rem 0.1rem; font: inherit; font-size: 0.7rem; font-weight: 500;
+  color: var(--text-dim); background: transparent; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.28s var(--cp-spring), box-shadow 0.16s ease;
+}
+.cp-gridopt:hover { color: var(--text); }
+.cp-gridopt:active { transform: scale(0.94); }
+.cp-gridopt.is-active { background: var(--text, #fff); color: var(--bg, #16161a); font-weight: 600; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3); }
+.cp-gridrow-end { justify-content: flex-end; margin-bottom: 0.1rem; }
+.cp-gridreset {
+  border: 0; border-radius: 8px; padding: 0.28rem 0.7rem; font: inherit; font-size: 0.68rem; font-weight: 600; cursor: pointer;
+  color: var(--text-dim); background: rgba(255, 255, 255, 0.06); transition: background-color 0.16s ease, color 0.16s ease, transform 0.28s var(--cp-spring);
+}
+.cp-gridreset:hover { color: var(--text); background: rgba(255, 255, 255, 0.12); }
+.cp-gridreset:active { transform: scale(0.94); }
+.cp-gridbtn:focus-visible, .cp-gridopt:focus-visible, .cp-gridreset:focus-visible { outline: 2px solid var(--accent-strong, var(--accent, #fff)); outline-offset: 1px; }
+
+/* ---------- light and Material You ---------- */
+:root[data-theme="light"] .cp-gridbtn { background: rgba(0, 0, 0, 0.05); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05); }
+:root[data-theme="light"] .cp-gridbtn:hover { background: rgba(0, 0, 0, 0.1); }
+:root[data-theme="light"] .cp-gridseg { background: rgba(0, 0, 0, 0.08); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05); }
+:root[data-theme="light"] .cp-gridreset { background: rgba(0, 0, 0, 0.06); }
+:root[data-theme="light"] .cp-gridreset:hover { background: rgba(0, 0, 0, 0.12); }
+:root[data-ui-theme="material"][data-theme] body .cp-gridbtn { background: var(--md-surface-high, rgba(255, 255, 255, 0.08)); box-shadow: none; border-radius: 16px; color: var(--md-on-surface-variant, var(--text-dim)); }
+:root[data-ui-theme="material"][data-theme] body .cp-gridbtn-t { color: var(--md-on-surface, var(--text)); }
+:root[data-ui-theme="material"][data-theme] body .cp-gridseg { background: var(--md-surface-low, rgba(0, 0, 0, 0.2)); box-shadow: none; border-radius: 14px; }
+:root[data-ui-theme="material"][data-theme] body .cp-gridopt { border-radius: 12px; }
+:root[data-ui-theme="material"][data-theme] body .cp-gridopt.is-active { background: var(--md-secondary-container, var(--text)); color: var(--md-on-secondary-container, var(--bg)); box-shadow: none; }
+:root[data-ui-theme="material"][data-theme] body .cp-gridreset { background: var(--md-surface-highest, rgba(255, 255, 255, 0.1)); color: var(--md-on-surface-variant, var(--text-dim)); border-radius: 14px; }

@@ -64,10 +64,10 @@
    from the strip width (fallback sizes below if the script is missing). The hovered chip widens by --cp-ex, half to each side:
    it cancels that width with negative side margins (layout never changes), chips before it slide left by half, chips after it slide right by half (transform).
    The strip keeps half of --cp-ex free on each side, so the row stays centered and never re-wraps or leaves the panel. */
-.cp-strip { --cp-w: 2.6rem; --cp-wh: 5rem; --cp-ex: calc(var(--cp-wh) - var(--cp-w)); display: flex; flex-wrap: wrap; justify-content: center; margin: 0 -2px -4px; padding: 0 calc(var(--cp-ex) / 2); }
+.cp-strip { --cp-w: 2.6rem; --cp-wh: 5rem; --cp-ex: calc(var(--cp-wh) - var(--cp-w)); display: flex; flex-wrap: wrap; justify-content: center; margin: 0 calc(var(--cp-gap, 4px) / -2) calc(var(--cp-gap, 4px) * -1); padding: 0 calc(var(--cp-ex) / 2); }
 .cp-strip.cp-strip-lab { --cp-wh: 6.4rem; }
 .cp-root .cp-strip .cp-chip, .cp-chip-ghost, .cp-root .cp-strip .cp-add-chip {
-  flex: 0 0 auto; width: var(--cp-w); min-width: 0; max-width: none; height: var(--cp-w); margin: 0 2px 4px; box-sizing: border-box; border-radius: 9px;
+  flex: 0 0 auto; width: var(--cp-w); min-width: 0; max-width: none; height: var(--cp-w); margin: 0 calc(var(--cp-gap, 4px) / 2) var(--cp-gap, 4px); box-sizing: border-box; border-radius: var(--cp-rad, 9px);
 }
 .cp-root .cp-strip .cp-chip {
   padding: 0 0 0.2rem; border: 0;
@@ -75,7 +75,7 @@
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
   transition: width 0.34s var(--cp-spring), margin-left 0.34s var(--cp-spring), margin-right 0.34s var(--cp-spring), box-shadow 0.2s ease, transform 0.34s var(--cp-spring);
 }
-.cp-root .cp-strip .cp-chip.cp-wide { width: var(--cp-wh); margin-left: calc(2px - var(--cp-ex) / 2); margin-right: calc(2px - var(--cp-ex) / 2); transform: none !important; }
+.cp-root .cp-strip .cp-chip.cp-wide { width: var(--cp-wh); margin-left: calc(var(--cp-gap, 4px) / 2 - var(--cp-ex) / 2); margin-right: calc(var(--cp-gap, 4px) / 2 - var(--cp-ex) / 2); transform: none !important; }
 .cp-root .cp-strip .cp-shift-r { transform: translateX(calc(var(--cp-ex) / 2)); }
 .cp-root .cp-strip .cp-shift-l { transform: translateX(calc(var(--cp-ex) / -2)); }
 .cp-root .cp-strip .cp-chip:active { transform: scale(0.95) !important; }

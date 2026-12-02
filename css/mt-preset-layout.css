@@ -1,6 +1,6 @@
-/* Multi Tool - mt-preset-layout.css (v1)
+/* Multi Tool - mt-preset-layout.css (v2: same layout language as the Expression Code tab)
    Animation Presets tab, new layout (js/main.js -> Presets.render):
-     folder row + Refresh + More  /  search  /  ONE folder dropdown (find box, scrolls up and down, no sideways scrolling)  /  ONE flat list  /  floating Apply bar.
+     search + "+"  /  folder dropdown + change folder + Refresh + More  /  list of solid rows (star, name, file, play; the picked row opens)  /  bottom dock with Apply.
    Layout managers only: flex columns and rows, margins for spacing, min-width: 0 on everything that holds text, so the tab
    survives any panel width (docked next to other panels, 200 px and up) and any height. The list scrolls with the panel.
    Chromium 74 safe (AE 2021): no inset, no flex/grid gap, no optional chaining, no container queries. Animations: transform + opacity.
@@ -9,46 +9,70 @@
 .pz { display: flex; flex-direction: column; min-width: 0; max-width: 100%; box-sizing: border-box; }
 .pz > * { flex: none; min-width: 0; }
 .pz > * + * { margin-top: 0.6rem; }
+.pz, .pz-bardock {
+  --pz-ease: var(--smooth, cubic-bezier(0.22, 1, 0.36, 1));
+  --pz-mono: Consolas, "SF Mono", "Cascadia Mono", Menlo, monospace;
+  --pz-field: var(--surface-sunken, #121216); --pz-solid: var(--surface-solid, #1e1e24);
+  --pz-solid-hover: var(--surface-hover-solid, #272730); --pz-line: var(--border, #333333);
+}
 .pz [hidden] { display: none !important; }
 
-/* ---------- Header row: folder button + Refresh + More ---------- */
-.pz-head { display: flex; align-items: center; position: relative; z-index: 40; }
-.pz-folder {
-  flex: 1 1 auto; min-width: 0; height: 2.5rem; box-sizing: border-box; padding: 0 0.7rem;
-  display: flex; align-items: center; border: 0; border-radius: 0.85rem; cursor: pointer; text-align: left;
-  background: var(--surface); color: var(--text-dim); font: inherit; font-size: 0.72rem;
-  transition: background var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+/* ---------- Top: search + "+" (Save as preset) ---------- */
+.pz-top { display: flex; align-items: center; min-width: 0; }
+.pz-search {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; height: 2.2rem; box-sizing: border-box; padding: 0 0.35rem 0 0.75rem; border-radius: 10px;
+  background: var(--pz-field); border: 1px solid var(--pz-line); color: var(--text-dim); transition: box-shadow 0.22s var(--pz-ease);
 }
-.pz-folder:hover { background: var(--surface-hover); }
-.pz-folder:focus-visible, .pz-ib:focus-visible, .pz-ddb:focus-visible, .pz-ddo:focus-visible, .pz-apply:focus-visible, .pz-menu button:focus-visible {
-  outline: 2px solid var(--accent); outline-offset: 2px;
+.pz-search:focus-within { box-shadow: 0 0 0 1px var(--accent-strong) inset; color: var(--text); }
+.pz-search > svg { width: 0.95rem; height: 0.95rem; flex: none; margin-right: 0.5rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pz-search-input { flex: 1 1 auto; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--text); font: inherit; font-size: 0.78rem; -webkit-user-select: text; user-select: text; }
+.pz .pz-search .pz-search-input { background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+.pz-search-input::placeholder { color: var(--text-faint, var(--text-dim)); }
+.pz-clear { flex: none; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; border-radius: 6px; display: grid; place-items: center; background: none; color: var(--text-dim); cursor: pointer; }
+.pz-clear:hover { color: var(--text); background: var(--surface-hover); }
+.pz-clear svg { width: 0.8rem; height: 0.8rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.pz-new {
+  flex: none; width: 2.2rem; height: 2.2rem; margin-left: 0.5rem; padding: 0; border: 0; border-radius: 10px; display: grid; place-items: center; cursor: pointer;
+  background: var(--accent-strong); color: var(--on-accent, #111114); transition: transform 0.2s var(--pz-ease), filter 0.16s ease, opacity 0.16s ease;
 }
-.pz-folder svg { width: 1rem; height: 1rem; flex: none; margin-right: 0.5rem; fill: none; stroke: var(--accent-strong); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.pz-fname { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-weight: 600; font-size: 0.78rem; }
-.pz-folder.is-empty .pz-fname { color: var(--text-dim); font-weight: 500; }
-.pz-fcount { flex: none; margin-left: 0.5rem; font-style: normal; font-size: 0.66rem; white-space: nowrap; }
-.pz-fcount:empty { display: none; }
-.pz-folder.is-pending { opacity: 0.6; }
-.pz-folder.is-success { box-shadow: 0 0 0 1.5px var(--accent); }
-.pz-folder.is-error { box-shadow: 0 0 0 1.5px var(--danger, #ff6b7a); }
+.pz-new svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.pz-new:hover:not(:disabled) { filter: brightness(1.08); }
+.pz-new:active:not(:disabled) { transform: scale(0.92); }
+.pz-new:disabled { opacity: 0.4; cursor: default; }
+.pz-new.is-pending { opacity: 0.55; pointer-events: none; }
+.pz-new.is-success { box-shadow: 0 0 0 2px var(--surface-sunken), 0 0 0 4px var(--accent); }
+.pz-new.is-error { background: var(--danger, #ff6b7a); color: #fff; }
 
-.pz-ib {
-  flex: none; width: 2.5rem; height: 2.5rem; margin-left: 0.2rem; padding: 0; border: 0; border-radius: 0.85rem;
-  display: grid; place-items: center; cursor: pointer; background: none; color: var(--text-dim);
-  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+/* ---------- Folder row: dropdown + change folder + Refresh + More ---------- */
+.pz-head { display: flex; align-items: center; position: relative; z-index: 40; }
+.pz-head > * + * { margin-left: 0.3rem; }
+.pz-chips { flex: 1 1 auto; min-width: 0; }
+.pz-folder, .pz-ib {
+  height: 2rem; box-sizing: border-box; border: 1px solid var(--pz-line); border-radius: 10px; cursor: pointer; background: var(--pz-solid); color: var(--text-dim); font: inherit;
+  transition: background 0.2s var(--pz-ease), color 0.2s var(--pz-ease), transform 0.16s var(--pz-ease);
 }
-.pz-ib:hover:not(:disabled) { background: var(--surface); color: var(--text); }
+.pz-folder { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; padding: 0 0.6rem; text-align: left; font-size: 0.72rem; background: var(--pz-field); }
+.pz-folder svg { width: 0.95rem; height: 0.95rem; flex: none; margin-right: 0.5rem; fill: none; stroke: var(--accent-strong); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.pz-fname { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-weight: 600; font-size: 0.76rem; }
+.pz-folder.is-empty .pz-fname { color: var(--text-dim); font-weight: 500; }
+.pz-fcount { flex: none; margin-left: 0.5rem; font-style: normal; font-size: 0.65rem; white-space: nowrap; }
+.pz-fcount:empty { display: none; }
+/* with a folder dropdown on screen, "change folder" shrinks to a square button (folder path stays in its tooltip) */
+.pz-chips:not([hidden]) + .pz-folder { flex: none; width: 2rem; padding: 0; justify-content: center; background: var(--pz-solid); }
+.pz-chips:not([hidden]) + .pz-folder svg { margin: 0; stroke: currentColor; }
+.pz-chips:not([hidden]) + .pz-folder span, .pz-chips:not([hidden]) + .pz-folder em { display: none; }
+.pz-folder:hover, .pz-ib:hover:not(:disabled) { background: var(--pz-solid-hover); color: var(--text); }
+.pz-folder:active, .pz-ib:active:not(:disabled) { transform: scale(0.94); }
+.pz-folder.is-pending { opacity: 0.6; }
+.pz-folder.is-success { border-color: var(--accent); }
+.pz-folder.is-error { border-color: var(--danger, #ff6b7a); }
+.pz-ib { flex: none; width: 2rem; padding: 0; display: grid; place-items: center; }
 .pz-ib:disabled { opacity: 0.4; cursor: default; }
-.pz-ib svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pz-ib svg { width: 0.9rem; height: 0.9rem; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .pz-ib--dots svg { fill: currentColor; stroke: none; }
-/* "+" next to Refresh = Save as preset (same action as More > Save as preset) */
-.pz-ib--add svg { stroke-width: 2.1; }
-.pz-ib--add:hover:not(:disabled) { color: var(--accent); }
-.pz-ib--add:active:not(:disabled) { transform: scale(0.92); }
-.pz-ib--add.is-pending { opacity: 0.55; pointer-events: none; }
-.pz-ib--add.is-success { color: var(--accent); background: var(--surface); }
-.pz-ib--add.is-error { color: var(--danger, #ff6b7a); }
 .pz-ib.is-loading svg { animation: pz-spin 0.8s linear infinite; }
+.pz-folder:focus-visible, .pz-ib:focus-visible, .pz-new:focus-visible, .pz-ddb:focus-visible, .pz-ddo:focus-visible, .pz-apply:focus-visible, .pz-menu button:focus-visible,
+.pz-star:focus-visible, .pz-run:focus-visible, .pz-btn:focus-visible, .pz-close:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
 @keyframes pz-spin { to { transform: rotate(360deg); } }
 
 /* More menu: opens on click, scale + fade from the top right corner. */
@@ -69,37 +93,17 @@
 .pz-menu button:disabled { opacity: 0.4; cursor: default; }
 .pz-menu button[aria-pressed="true"]::after { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent-strong); }
 
-/* ---------- Search ---------- */
-.pz-search {
-  display: flex; align-items: center; height: 2.6rem; box-sizing: border-box; padding: 0 0.4rem 0 0.8rem; border-radius: 0.9rem;
-  background: var(--surface-sunken); border: 1px solid var(--border-soft); color: var(--text-dim);
-  transition: box-shadow var(--dur-fast) ease;
-}
-.pz-search:focus-within { box-shadow: 0 0 0 1.5px var(--accent); }
-.pz-search > svg { width: 1.05rem; height: 1.05rem; flex: none; margin-right: 0.55rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.pz-search-input {
-  flex: 1 1 auto; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--text); font: inherit; font-size: 0.8rem;
-  -webkit-user-select: text; user-select: text;
-}
-.pz .pz-search .pz-search-input { background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
-.pz-search-input::placeholder { color: var(--text-faint, var(--text-dim)); }
-.pz-clear { flex: none; width: 1.9rem; height: 1.9rem; padding: 0; border: 0; border-radius: 0.6rem; display: grid; place-items: center; background: none; color: var(--text-dim); cursor: pointer; }
-.pz-clear:hover { background: var(--surface); color: var(--text); }
-.pz-clear svg { width: 0.9rem; height: 0.9rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-
-/* ---------- Folder dropdown: one button "Folder | name | count | chevron" that opens a menu with a find box and the folder list.
+/* ---------- Folder dropdown: one button "icon | name | count | chevron" that opens a menu with a find box and the folder list.
    The chips (hidden, #preset-chips) are only the data source. The menu scrolls up and down, never sideways. ---------- */
-.pz-chips { position: relative; z-index: 20; }
-.pz-dd { position: relative; }
 .pz-ddb {
-  display: flex; align-items: center; width: 100%; height: 2.5rem; box-sizing: border-box; padding: 0 0.7rem 0 0.8rem;
-  border: 1px solid var(--border-soft); border-radius: 0.85rem; background: var(--surface); color: var(--text);
+  display: flex; align-items: center; width: 100%; height: 2rem; box-sizing: border-box; padding: 0 0.6rem;
+  border: 1px solid var(--pz-line); border-radius: 10px; background: var(--pz-field); color: var(--text);
   font: inherit; text-align: left; cursor: pointer;
   transition: background var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
-.pz-ddb:hover { background: var(--surface-hover); }
-.pz-dd.is-open .pz-ddb { background: var(--surface-hover); box-shadow: 0 0 0 1.5px var(--accent); }
-.pz-ddl { flex: none; margin-right: 0.55rem; font-size: 0.68rem; color: var(--text-dim); }
+.pz-ddb:hover { background: var(--pz-solid-hover); }
+.pz-dd.is-open .pz-ddb { border-color: var(--accent-strong); }
+.pz-ddb > svg:first-child { flex: none; width: 0.95rem; height: 0.95rem; margin-right: 0.5rem; fill: none; stroke: var(--accent-strong); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .pz-ddv { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.78rem; font-weight: 650; }
 .pz-ddn { flex: none; margin-left: 0.5rem; padding: 0.05rem 0.45rem; border-radius: 999px; background: rgba(var(--accent-rgb), 0.16); font-size: 0.66rem; font-weight: 650; color: var(--accent-strong, var(--accent)); }
 .pz-ddch, .pz-ddk { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -138,83 +142,89 @@
 /* ---------- Hint (until a preset is picked) ---------- */
 .pz-hint { margin: 0.55rem 0 0; padding: 0 0.2rem; font-size: 0.7rem; line-height: 1.35; color: var(--text-dim); }
 
-/* ---------- The flat list ---------- */
-.pz-list { display: flex; flex-direction: column; min-width: 0; margin-top: 0.4rem; }
-.pz.has-sel .pz-list { padding-bottom: 4.8rem; }          /* room so the floating bar never covers the last row */
+/* ---------- The list: solid rows ---------- */
+.pz-list { display: flex; flex-direction: column; flex: 1 0 auto; min-width: 0; min-height: 6rem; padding-bottom: 3rem; }   /* the last row can scroll clear of the floating buttons */
+.pz > .pz-list { flex: 1 0 auto; }
 .pz-list.is-loading { pointer-events: none; }
 .pz-list .preset-skel { margin-bottom: 0.3rem; }
-.pz-list .empty { margin-top: 0.2rem; }
+.pz-list .empty { margin-top: 0.2rem; background: var(--pz-solid); border: 1px solid var(--pz-line); border-radius: 10px; }
 
 .pz-row {
-  position: relative; display: flex; align-items: center; flex: none; min-width: 0; min-height: 2.9rem; box-sizing: border-box;
-  margin-bottom: 0.2rem; padding: 0.3rem 0.4rem 0.3rem 0.5rem; border-radius: 0.9rem; background: transparent; color: var(--text); cursor: pointer;
-  transition: background var(--dur-fast) ease; box-shadow: none; -webkit-user-select: none; user-select: none;
+  position: relative; flex: none; min-width: 0; box-sizing: border-box; margin-bottom: 6px; border-radius: 10px; cursor: pointer;
+  background: var(--pz-solid); border: 1px solid var(--pz-line); color: var(--text); transition: background 0.16s ease; -webkit-user-select: none; user-select: none;
 }
-.pz-row:hover { background: var(--surface); }
+.pz-row:hover, .pz-row.is-selected, .pz-row.is-pressing, .pz-row:focus-visible { background: var(--pz-solid-hover); }
 .pz-row, .pz-row:focus, .pz-row:focus-visible, .pz-row:active { outline: 0; }   /* no white/accent outline on click */
-.pz-row:focus-visible { background: var(--surface); }
 .pz-row.is-filtered { display: none; }
-.pz-row > * { position: relative; }
-.pz-row::before {                                         /* the pick: accent tint + hairline ring, pops in */
-  content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 0.9rem; pointer-events: none; opacity: 0;
-  background: rgba(var(--accent-rgb), 0.14); }
-.pz-row.is-selected::before { opacity: 1; animation: pz-sel 0.26s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
-@keyframes pz-sel { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
-.pz-row.is-pressing { background: var(--surface-hover); }
-.pz-row.is-just-added::before { opacity: 1; animation: none; box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.5); }
-
-.pz-ic { flex: none; width: 1.9rem; height: 1.9rem; border-radius: 0.65rem; display: grid; place-items: center; background: var(--surface-hover); color: var(--accent-strong); }
-.pz-row:hover .pz-ic { background: var(--surface-sunken); }
-.pz-ic svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
-.pz-nm {                                                  /* Rounded Text Container: the full name, wraps to more lines, never cut with "..." */
-  flex: 1 1 auto; min-width: 0; margin-left: 0.55rem; padding: 0.4rem 0.75rem; box-sizing: border-box; border-radius: 0.8rem;
-  background: var(--surface); font-size: 0.78rem; font-weight: 600; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; word-break: break-word;
-  transition: background var(--dur-fast) ease;
+.pz-row::before {                                         /* accent bar on the picked row */
+  content: ""; position: absolute; left: -1px; top: 0.6rem; height: 1.6rem; width: 3px; border-radius: 3px; background: var(--accent-strong);
+  transform: scaleY(0); transition: transform 0.3s var(--pz-ease);
 }
-.pz-row:hover .pz-nm { background: var(--surface-hover); }
-.pz-row.is-selected .pz-nm { background: rgba(var(--accent-rgb), 0.2); }
-.pz-row[data-support="bad"] .pz-nm { opacity: 0.72; }
-.pz-meta { flex: 0 1 auto; display: flex; align-items: center; min-width: 0; margin-left: 0.4rem; }
+.pz-row.is-selected::before, .pz-row.is-just-added::before { transform: scaleY(1); }
+.pz-row.is-drop-target { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.pz-main { display: flex; align-items: center; min-width: 0; min-height: 2.85rem; box-sizing: border-box; padding: 0.4rem 0.4rem 0.4rem 0.55rem; }
+.pz-star, .pz-run { flex: none; display: grid; place-items: center; padding: 0; border: 0; cursor: pointer; font: inherit; }
+.pz-star { width: 1.4rem; height: 1.4rem; margin-right: 0.45rem; border-radius: 6px; background: none; color: var(--text-faint, var(--text-dim)); transition: color 0.16s ease, transform 0.3s var(--bounce, ease); }
+.pz-star svg { width: 0.85rem; height: 0.85rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.pz-star svg.icon-star-fill { fill: currentColor; stroke: none; }
+.pz-row.is-favorite .pz-star { color: var(--accent-strong); }
+.pz-star:hover { color: var(--accent-strong); transform: scale(1.2); }
+.pz-text { flex: 1 1 auto; min-width: 0; }
+.pz-title { display: flex; flex-wrap: wrap; align-items: baseline; min-width: 0; }
+.pz-nm { min-width: 0; margin-right: 0.4rem; font-size: 0.78rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; word-break: break-word; }   /* full name, never cut */
+.pz-cat { min-width: 0; overflow-wrap: anywhere; font-size: 0.62rem; font-weight: 500; color: var(--text-faint, var(--text-dim)); }
+.pz-list:not(.is-all) .pz-cat { display: none; }
+.pz-file { margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 0.66rem/1.3 var(--pz-mono); color: var(--text-dim); }
+.pz-row[data-support="bad"] .pz-text { opacity: 0.72; }
+.pz-meta { flex: none; display: flex; align-items: center; }
 .pz-meta > * { flex: none; margin-left: 0.35rem; }
 .pz-meta .preset-support { margin-right: 0; }
-.pz-tg { max-width: 5rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.66rem; color: var(--text-dim); }
-.pz-tg:empty { display: none; }
-.pz-tg { display: none; }                                  /* the folder name now sits under the preset name, inside the rounded container (data-g) */
-.pz-list.is-all .pz-nm[data-g]::after { content: attr(data-g); display: block; margin-top: 0.1rem; font-size: 0.66rem; font-weight: 500; color: var(--text-dim); }
-.pz-fav { display: grid; place-items: center; color: var(--text); }
-.pz-fav svg { width: 0.8rem; height: 0.8rem; }
-.pz-last { padding: 0.05rem 0.4rem; border-radius: 999px; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.03em; color: var(--on-accent, #111114); background: var(--accent-strong); white-space: nowrap; }
+.pz-tg { display: none; }
+.pz-last { padding: 0.05rem 0.4rem; border-radius: 999px; font-size: 0.6rem; font-weight: 700; color: var(--on-accent, #111114); background: var(--accent-strong); white-space: nowrap; }
+.pz-run { width: 1.65rem; height: 1.65rem; margin-left: 0.35rem; border-radius: 8px; background: transparent; color: var(--text-dim); opacity: 0; transform: scale(0.85); transition: opacity 0.16s ease, transform 0.2s var(--pz-ease); }
+.pz-run svg { width: 0.85rem; height: 0.85rem; fill: currentColor; stroke: none; }
+.pz-main:hover .pz-run, .pz-row.is-selected .pz-run, .pz-row:focus-visible .pz-run, .pz-run:focus-visible { opacity: 1; transform: none; }
+.pz-row.is-selected .pz-run { background: var(--accent-strong); color: var(--on-accent, #111114); }
+.pz-run:active { transform: scale(0.88); }
 
-/* Row actions: favorite / show in Explorer / delete live in the tray behind the dots (Apply moved to the bar). */
-.pz-row .preset-actions { flex: none; margin-left: 0.2rem; }
-.pz-row.is-actions-open .preset-tray { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(-50%); transition: opacity var(--dur-fast) ease, transform 0.22s var(--bounce, ease), visibility 0s; }
-.pz-row .preset-more { opacity: 0.6; background: transparent; box-shadow: none; }
-.pz-row .preset-more:hover { background: var(--surface-hover); }
-.pz-row:hover .preset-more, .pz-row.is-actions-open .preset-more, .pz-row .preset-more:focus-visible { opacity: 1; }
-
-/* Drag a file over a folder chip or a row = copy into that folder (drop-to-import, js/main.js). */
-.pz-row.is-drop-target { background: var(--surface-hover); box-shadow: inset 0 0 0 1.5px var(--accent); }
-
-/* ---------- Floating Apply bar (sticky dock at the bottom edge of the panel, like the Refresh button) ---------- */
-.pz-bardock { position: sticky; bottom: 0.7rem; z-index: 25; height: 0; pointer-events: none; }
-.pz-bar {
-  position: absolute; left: 0.15rem; right: 0.15rem; bottom: 0; box-sizing: border-box; min-height: 3.8rem; padding: 0.55rem 0.55rem 0.55rem 0.95rem;
-  display: flex; align-items: center; border-radius: 1.2rem;
-  background: var(--surface-solid, var(--surface-hover)); border: 1px solid var(--border-soft); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-  opacity: 0; visibility: hidden; transform: translateY(1.6rem); pointer-events: none; will-change: transform, opacity;
-  transition: opacity 0.2s ease, transform 0.32s cubic-bezier(0.3, 0.7, 0.2, 1), visibility 0s linear 0.32s;
+/* opened row: file path + file actions (max-height + opacity, works in every CEP Chromium) */
+.pz-detail { max-height: 0; opacity: 0; overflow: hidden; visibility: hidden; cursor: default; transition: max-height 0.36s var(--pz-ease), opacity 0.24s ease, visibility 0s linear 0.36s; }
+.pz-row.is-selected .pz-detail { max-height: 14rem; opacity: 1; visibility: visible; transition: max-height 0.42s var(--pz-ease), opacity 0.28s ease, visibility 0s; }
+.pz-detail-in { padding: 0 0.55rem 0.55rem 2.4rem; }
+.pz-path { margin-bottom: 0.5rem; padding: 0.45rem 0.6rem; border-radius: 8px; background: var(--pz-field); font: 0.66rem/1.5 var(--pz-mono); color: var(--text); overflow-wrap: anywhere; word-break: break-word; -webkit-user-select: text; user-select: text; }
+.pz-tools { display: flex; flex-wrap: wrap; margin-bottom: -0.3rem; }
+.pz-btn {
+  display: flex; align-items: center; height: 1.7rem; margin: 0 0.4rem 0.3rem 0; padding: 0 0.65rem; border: 1px solid var(--pz-line); border-radius: 8px; cursor: pointer;
+  background: var(--pz-field); color: var(--text); font: inherit; font-size: 0.7rem; font-weight: 600; white-space: nowrap;
 }
-.pz-bar.is-open { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity 0.2s ease, transform 0.32s cubic-bezier(0.3, 0.7, 0.2, 1), visibility 0s; }
+.pz-btn svg { width: 0.8rem; height: 0.8rem; margin-right: 0.35rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pz-btn:hover { background: var(--pz-solid); }
+.pz-btn--ghost { background: transparent; border-color: transparent; color: var(--text-dim); }
+.pz-btn.preset-del.is-confirm { background: var(--danger, #ff6b7a); border-color: transparent; color: #fff; }
+.pz-btn.is-loading { opacity: 0.5; pointer-events: none; }
+
+/* ---------- Bottom dock: idle hint, or the picked preset with Apply ---------- */
+.pz-bardock { position: sticky; bottom: 0; z-index: 25; margin: auto -0.25rem 0; }
+.pz-bar { box-sizing: border-box; padding-bottom: var(--space-3, 0.75rem); border-radius: 14px 14px 0 0; background: var(--pz-solid); border-top: 1px solid var(--pz-line); box-shadow: 0 -14px 28px -10px rgba(0, 0, 0, 0.35); }
+.pz-idle { height: 2.9rem; line-height: 2.9rem; padding: 0 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--pz-mono); font-size: 0.72rem; color: var(--text-faint, var(--text-dim)); }
+.pz-bar.is-open .pz-idle { height: 0; opacity: 0; }
+.pz-open { max-height: 0; opacity: 0; overflow: hidden; visibility: hidden; transition: max-height 0.4s var(--pz-ease), opacity 0.24s ease, visibility 0s linear 0.4s; }
+.pz-bar.is-open .pz-open { max-height: 16rem; opacity: 1; visibility: visible; transition: max-height 0.5s var(--pz-ease), opacity 0.3s ease, visibility 0s; }
+.pz-open-in { padding: 0.75rem 0.9rem 0; }
+.pz-bhead { display: flex; align-items: flex-start; min-width: 0; margin-bottom: 0.65rem; }
 .pz-bi { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
-.pz-bi b { white-space: normal; overflow-wrap: anywhere; line-height: 1.3; font-size: 0.8rem; font-weight: 600; color: var(--text); }
-.pz-bi span { margin-top: 0.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.68rem; color: var(--text-dim); }
+.pz-bi b { overflow-wrap: anywhere; line-height: 1.3; font-size: 0.85rem; font-weight: 600; color: var(--text); }
+.pz-bi span { margin-top: 0.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.66rem; color: var(--text-dim); }
+.pz-close { flex: none; width: 1.65rem; height: 1.65rem; margin-left: 0.4rem; padding: 0; border: 0; border-radius: 8px; display: grid; place-items: center; background: none; color: var(--text-dim); cursor: pointer; }
+.pz-close:hover { background: var(--pz-solid-hover); color: var(--text); }
+.pz-close svg { width: 0.95rem; height: 0.95rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pz-apply {
-  position: relative; flex: none; width: 5.6rem; height: 2.6rem; margin-left: 0.6rem; padding: 0; border: 0; border-radius: 0.9rem; cursor: pointer;
-  background: var(--accent); color: var(--on-accent, #111114); font: inherit; font-size: 0.8rem; font-weight: 700;
+  position: relative; display: block; width: 100%; height: 2.25rem; padding: 0; border: 0; border-radius: 10px; cursor: pointer;
+  background: var(--accent-strong); color: var(--on-accent, #111114); font: inherit; font-size: 0.76rem; font-weight: 700;
   transition: transform 0.12s ease, filter 0.15s ease, opacity 0.15s ease;
 }
 .pz-apply:hover { filter: brightness(1.07); }
-.pz-apply:active { transform: scale(0.94); }
+.pz-apply:active { transform: scale(0.97); }
 .pz-apply.is-busy { opacity: 0.6; pointer-events: none; }
 .pz-apply > span { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; transition: opacity 0.18s ease, transform 0.18s ease; }
 .pz-apply .pz-l2 { opacity: 0; transform: translateY(0.4rem); }
@@ -225,38 +235,43 @@
 .pz-apply.is-ring .pz-ring { animation: pz-ring 0.7s ease-out 1 both; }
 @keyframes pz-ring { 0% { opacity: 0.6; transform: scale(1); } 100% { opacity: 0; transform: scale(1.5, 1.7); } }
 
-/* The Refresh button that follows the scroll rides above the bar while one is open. */
-.preset-fab-dock.is-lifted .preset-fab.is-shown { transform: translateY(-4.8rem); }
-.preset-fab-dock.is-lifted .preset-fab.is-shown:hover { transform: translateY(-4.8rem) scale(1.08); }
+/* The floating Refresh and "+" sit just above the dock. */
+.pz-bardock .preset-fab-dock { position: absolute; left: 0; right: 0.25rem; top: -0.5rem; bottom: auto; height: 0; }
+.pz-ring { border-radius: 10px !important; }
+/* Same as Expression Code: the tab fills the panel and the dock rests on the bottom edge. */
+.main.is-solid-tab > .panel > .pz { flex: 1 0 auto; }
+.main.is-solid-tab .pz-bardock { margin-top: auto; flex: none; }
 
 /* ---------- Entrance (tab open) and row entrance (folder switch) ---------- */
 .pz-anim > .pz-b { animation: pz-in 0.42s cubic-bezier(0.3, 0.7, 0.2, 1) backwards; }
 .pz-anim > .pz-b:nth-child(2) { animation-delay: 0.05s; }
-.pz-anim > .pz-b:nth-child(3) { animation-delay: 0.1s; }
 @keyframes pz-in { from { opacity: 0; transform: translateY(0.5rem); } to { opacity: 1; transform: none; } }
 .pz-row.is-in { animation: pz-rowin 0.34s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
 @keyframes pz-rowin { from { opacity: 0; transform: translateY(0.6rem); } to { opacity: 1; transform: none; } }
 
 /* ---------- Narrow panels ---------- */
 @media (max-width: 300px) {
-  .pz-ddl { display: none; }
-  .pz-tg { display: none; }
   .pz-fcount { display: none; }
-  .pz-apply { width: 4.6rem; }
-  .pz-ib { width: 2.2rem; }
+  .pz-last { display: none; }
+  .pz-ib, .pz-chips:not([hidden]) + .pz-folder { width: 1.8rem; }
+  .pz-head > * + * { margin-left: 0.2rem; }
+  .pz-detail-in { padding-left: 0.55rem; }
+  .pz-run { display: none; }                               /* the dock has Apply; the name needs the room */
+  .pz-ddb > svg:first-child { display: none; }
+  .pz-ddn { display: none; }
 }
-
-@media (max-width: 260px) {
-  .pz-bar { flex-wrap: wrap; padding: 0.6rem; }
-  .pz-bi { flex: 1 1 100%; }
-  .pz-apply { flex: 1 1 100%; width: auto; margin-left: 0; margin-top: 0.5rem; }
-  .pz.has-sel .pz-list { padding-bottom: 7.4rem; }
-  .preset-fab-dock.is-lifted .preset-fab.is-shown, .preset-fab-dock.is-lifted .preset-fab.is-shown:hover { transform: translateY(-7.4rem); }
+@media (max-width: 230px) {
+  .pz-chips:not([hidden]) + .pz-folder { display: none; }   /* still in More > Select folder */
+  .pz-star { width: 1.1rem; margin-right: 0.25rem; }
+  .pz-main { padding-left: 0.35rem; }
+  .pz-bi b { font-size: 0.76rem; }
+  .pz-apply { font-size: 0.7rem; }
+  .pz-ib--dots { width: 1.6rem; }
+  #preset-refresh { display: none; }
 }
 
 /* ---------- Settings > Animations off ---------- */
 :root[data-reduce-motion="true"] .pz *,
 :root[data-reduce-motion="true"] .pz-bardock * { animation: none !important; transition: none !important; }
-:root[data-reduce-motion="true"] .pz-bar.is-open { transform: none; }
 :root[data-reduce-motion="true"] .pz-apply.is-done .pz-l1 { opacity: 0; }
 :root[data-reduce-motion="true"] .pz-apply.is-done .pz-l2 { opacity: 1; transform: none; }

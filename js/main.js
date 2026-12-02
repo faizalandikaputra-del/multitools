@@ -5123,7 +5123,7 @@
   function showTab(tabId) {
     if (!TABS[tabId]) { return; }
     if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = null; }
-    try { $("main").classList.toggle("is-solid-tab", tabId === "expr-code"); } catch (eSolid) { }   // Expression Code: solid page (css/mt-expr-layout.css)
+    try { $("main").classList.toggle("is-solid-tab", tabId === "expr-code" || tabId === "presets"); } catch (eSolid) { }   // Expression Code + Animation Presets: solid page, dock at the bottom
     var head = document.querySelector(".panel-head");
     var hasOld = panel && panel.firstChild && currentTab && currentTab !== tabId &&
                  TABS[currentTab] && TABS[currentTab].custom !== "curve";
@@ -6460,6 +6460,8 @@
   };
 
   var PZ_SEARCH_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>';
+  var PZ_PLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z"/></svg>';
+  var PZ_STAR_LINE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.16 6.6.62-5 4.53 1.5 6.6L12 16.9l-5.99 3.51 1.5-6.6-5-4.53 6.6-.62L12 2.5Z"/></svg>';
   var PZ_SPARK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>';
 
   var Presets = {
@@ -6496,11 +6498,24 @@
       // Layout (design "Animation Presets: new layout"): folder row + Refresh + More on top, search, one row of folder chips,
       // ONE flat list for the chosen chip, and a floating bar with Apply that appears once a preset is picked.
       wrap.innerHTML =
+        '<div class="pz-top pz-b">' +
+          '<div class="pz-search">' + PZ_SEARCH_SVG +
+            '<input type="text" class="pz-search-input" id="preset-search" placeholder="Search presets" aria-label="Search presets" autocomplete="off" spellcheck="false">' +
+            '<button type="button" class="pz-clear" id="preset-search-clear" title="Clear search" aria-label="Clear search" hidden>' + ICON_CLEAR_SVG + "</button>" +
+          "</div>" +
+          '<button class="pz-new" id="preset-add" type="button" title="Save as preset" aria-label="Save as preset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>' +
+        "</div>" +
         '<div class="pz-head pz-b">' +
+          '<div class="pz-chips" id="preset-chips-wrap" hidden>' +
+            '<div class="pz-dd" id="preset-dd">' +
+              '<button type="button" class="pz-ddb" id="preset-ddb" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose folder" title="Choose folder">' + ICON_FOLDER_SVG + '<span class="pz-ddv" id="preset-ddv">All</span><span class="pz-ddn" id="preset-ddn">0</span><svg class="pz-ddch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' +
+              '<div class="pz-ddm" id="preset-ddm"><label class="pz-ddf"><input type="text" id="preset-ddf" placeholder="Find folder" aria-label="Find folder" autocomplete="off" spellcheck="false"></label><div class="pz-ddlist" id="preset-ddlist" role="listbox" aria-label="Preset folders"></div></div>' +
+            "</div>" +
+            '<div class="pz-track" id="preset-chips" hidden></div>' +
+          "</div>" +
           '<button class="pz-folder" id="preset-select" type="button" aria-label="Change preset folder">' + ICON_FOLDER_SVG +
             '<span class="pz-fname" id="preset-fname"></span><em class="pz-fcount" id="preset-fcount"></em></button>' +
           '<button class="pz-ib" id="preset-refresh" type="button" title="Refresh presets" aria-label="Refresh presets">' + ICON_REFRESH_SVG + "</button>" +
-          '<button class="pz-ib pz-ib--add" id="preset-add" type="button" title="Save as preset" aria-label="Save as preset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>' +
           '<div class="pz-mw">' +
             '<button class="pz-ib pz-ib--dots" id="preset-menu-btn" type="button" aria-haspopup="true" aria-expanded="false" title="More actions" aria-label="More actions">' + ICON_MORE_SVG + "</button>" +
             '<div class="pz-menu" id="preset-menu" role="menu">' +
@@ -6511,17 +6526,6 @@
             "</div>" +
           "</div>" +
         "</div>" +
-        '<div class="pz-search pz-b">' + PZ_SEARCH_SVG +
-          '<input type="text" class="pz-search-input" id="preset-search" placeholder="Search presets" aria-label="Search presets" autocomplete="off" spellcheck="false">' +
-          '<button type="button" class="pz-clear" id="preset-search-clear" title="Clear search" aria-label="Clear search" hidden>' + ICON_CLEAR_SVG + "</button>" +
-        "</div>" +
-        '<div class="pz-chips pz-b" id="preset-chips-wrap" hidden>' +
-          '<div class="pz-dd" id="preset-dd">' +
-            '<button type="button" class="pz-ddb" id="preset-ddb" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose folder"><span class="pz-ddl">Folder</span><span class="pz-ddv" id="preset-ddv">All</span><span class="pz-ddn" id="preset-ddn">0</span><svg class="pz-ddch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' +
-            '<div class="pz-ddm" id="preset-ddm"><label class="pz-ddf"><input type="text" id="preset-ddf" placeholder="Find folder" aria-label="Find folder" autocomplete="off" spellcheck="false"></label><div class="pz-ddlist" id="preset-ddlist" role="listbox" aria-label="Preset folders"></div></div>' +
-          '</div>' +
-          '<div class="pz-track" id="preset-chips" hidden></div>' +
-        '</div>' +
           '<div class="psup" id="preset-support" hidden>' +
             '<div class="psup-head"><span class="psup-ver" id="psup-ver"></span><button type="button" class="psup-recheck" id="psup-recheck">Re-check</button></div>' +
             '<div class="psup-filter" role="group" aria-label="Filter presets by support">' +
@@ -6783,20 +6787,25 @@
         var sup = supportResult(p.file);
         var isSel = Presets.sel === p.file;
         return '<div class="pz-row' + (fav ? " is-favorite" : "") + (last ? " is-last-used" : "") + (isSel ? " is-selected" : "") + '" role="option" tabindex="0" aria-selected="' + isSel + '" draggable="true" data-file="' + escapeHtml(p.file) + '" data-folder="' + escapeHtml(groupName || "") + '" data-support="' + (sup ? sup.state : "") + '" data-search="' + escapeHtml((p.name + " " + p.file + " " + (groupName || "")).toLowerCase()) + '">' +
-          '<span class="pz-ic">' + PZ_SPARK_SVG + "</span>" +
-          '<span class="pz-nm" title="' + escapeHtml(p.file) + '"' + (groupName ? ' data-g="' + escapeHtml(groupName) + '"' : "") + ">" + escapeHtml(p.name) + "</span>" +
-          '<span class="pz-meta">' + supportIconHtml(sup) +
-            (fav ? '<span class="pz-fav" title="Favorite">' + ICON_STAR_SVG + "</span>" : "") +
-            (last ? '<span class="pz-last">Last used</span>' : "") +
-            '<span class="pz-tg">' + escapeHtml(groupName || "") + "</span></span>" +
-          '<div class="preset-actions">' +
-            '<div class="preset-tray" role="group" aria-label="Actions for ' + escapeHtml(p.name) + '">' +
-              '<button class="icon-btn preset-fav-btn' + (fav ? " is-on" : "") + '" type="button" data-action="fav" aria-pressed="' + fav + '" title="' + (fav ? "Remove from favorites" : "Favorite (moves to top)") + '" aria-label="' + (fav ? "Unfavorite " : "Favorite ") + escapeHtml(p.name) + '">' + ICON_STAR_SVG + "</button>" +
-              '<button class="icon-btn" type="button" data-action="reveal" title="' + REVEAL_LABEL + '" aria-label="' + REVEAL_LABEL + ': ' + escapeHtml(p.name) + '">' + ICON_FOLDER_SVG + "</button>" +
-              '<button class="icon-btn preset-del" type="button" data-action="delete" title="Delete preset" aria-label="Delete ' + escapeHtml(p.name) + '">' + ICON_DELETE_SVG + "</button>" +
+          '<div class="pz-main">' +
+            '<button class="pz-star" type="button" data-action="fav" aria-pressed="' + fav + '" title="' + (fav ? "Remove from favorites" : "Add to favorites") + '" aria-label="' + (fav ? "Unfavorite " : "Favorite ") + escapeHtml(p.name) + '">' + (fav ? ICON_STAR_SVG : PZ_STAR_LINE) + "</button>" +
+            '<div class="pz-text">' +
+              '<div class="pz-title"><span class="pz-nm" title="' + escapeHtml(p.file) + '">' + escapeHtml(p.name) + "</span>" +
+                (groupName ? '<span class="pz-cat">' + escapeHtml(groupName) + "</span>" : "") + "</div>" +
+              '<div class="pz-file">' + escapeHtml(p.file) + "</div>" +
             "</div>" +
-            '<button class="icon-btn preset-more" type="button" data-action="more" aria-expanded="false" aria-haspopup="true" title="Actions" aria-label="Actions for ' + escapeHtml(p.name) + '">' + ICON_MORE_SVG + "</button>" +
+            '<span class="pz-meta">' + supportIconHtml(sup) +
+              (last ? '<span class="pz-last">Last used</span>' : "") +
+              '<span class="pz-tg"></span></span>' +
+            '<button class="pz-run" type="button" data-action="apply" title="Apply to selected layers" aria-label="Apply ' + escapeHtml(p.name) + '">' + PZ_PLAY_SVG + "</button>" +
           "</div>" +
+          '<div class="pz-detail"><div class="pz-detail-in">' +
+            '<div class="pz-path">' + escapeHtml(p.file) + "</div>" +
+            '<div class="pz-tools">' +
+              '<button class="pz-btn" type="button" data-action="reveal" title="' + REVEAL_LABEL + '" aria-label="' + REVEAL_LABEL + ': ' + escapeHtml(p.name) + '">' + ICON_FOLDER_SVG + "<span>Show file</span></button>" +
+              '<button class="pz-btn pz-btn--ghost preset-del" type="button" data-action="delete" title="Delete preset" aria-label="Delete ' + escapeHtml(p.name) + '">' + ICON_DELETE_SVG + "<span>Delete</span></button>" +
+            "</div>" +
+          "</div></div>" +
         "</div>";
       }
 
@@ -6874,14 +6883,21 @@
       var CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
       var barDock = document.createElement("div");
       barDock.className = "pz-bardock";
-      barDock.innerHTML = '<div class="pz-bar" id="preset-bar" aria-hidden="true">' +
-        '<div class="pz-bi"><b id="preset-bar-name"></b><span id="preset-bar-sub"></span></div>' +
-        '<button type="button" class="pz-apply" id="preset-apply" tabindex="-1" aria-label="Apply preset"><i class="pz-ring"></i><span class="pz-l1">Apply</span><span class="pz-l2">' + CHECK_SVG + " Applied</span></button>" +
+      barDock.innerHTML = '<div class="pz-bar" id="preset-bar">' +
+        '<div class="pz-idle">Select a preset to apply it\u2026</div>' +
+        '<div class="pz-open" aria-hidden="true"><div class="pz-open-in">' +
+          '<div class="pz-bhead"><div class="pz-bi"><b id="preset-bar-name"></b><span id="preset-bar-sub"></span></div>' +
+            '<button type="button" class="pz-close" id="preset-bar-close" tabindex="-1" title="Deselect" aria-label="Deselect preset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>' +
+          '<button type="button" class="pz-apply" id="preset-apply" tabindex="-1" aria-label="Apply preset to selected layers"><i class="pz-ring"></i><span class="pz-l1">Apply to selected</span><span class="pz-l2">' + CHECK_SVG + " Applied</span></button>" +
+        "</div></div>" +
         "</div>";
       var barEl = barDock.firstChild;
       var barName = barDock.querySelector("#preset-bar-name");
       var barSub = barDock.querySelector("#preset-bar-sub");
       var applyBtn = barDock.querySelector("#preset-apply");
+      var closeBtn = barDock.querySelector("#preset-bar-close");
+      closeBtn.addEventListener("click", function () { setSel(""); });
+      barDock.addEventListener("keydown", function (e) { if (e.key === "Escape" && Presets.sel) { e.stopPropagation(); setSel(""); } });
       var layerInfo = { count: -1, name: "", t: 0, busy: false };
       var doneTimer = 0;
 
@@ -6901,11 +6917,11 @@
           barSub.textContent = layerText();
         }
         barEl.classList.toggle("is-open", has);
-        barEl.setAttribute("aria-hidden", has ? "false" : "true");
+        barDock.querySelector(".pz-open").setAttribute("aria-hidden", has ? "false" : "true");
         applyBtn.tabIndex = has ? 0 : -1;
+        closeBtn.tabIndex = has ? 0 : -1;
         wrap.classList.toggle("has-sel", has);
         if (hintEl) { hintEl.hidden = has; }
-        if (fabDock) { fabDock.classList.toggle("is-lifted", has); }
       }
 
       function refreshLayerInfo(force) {
@@ -6930,6 +6946,17 @@
           rows[i].setAttribute("aria-selected", on ? "true" : "false");
         }
         if (file) { layerInfo.count = -1; paintBar(); refreshLayerInfo(true); } else { paintBar(); }
+        clearTimeout(revealTimer);
+        if (file) { revealTimer = setTimeout(function () { revealRow(file); }, motionOff() ? 0 : 520); }   // once, after the row and the dock have grown
+      }
+
+      // The dock grows when a preset is picked; scroll just enough that it does not cover the opened row.
+      var revealTimer = 0;
+      function revealRow(file) {
+        var m = $("main"), row = findRow(file);
+        if (!m || !row || !document.body.contains(wrap)) { return; }
+        var r = row.getBoundingClientRect(), top = m.getBoundingClientRect().top, hidden = r.bottom - barEl.getBoundingClientRect().top + (fabBtn.classList.contains("is-shown") ? 48 : 6);   // 48 = clear the floating buttons too
+        if (hidden > 0) { m.scrollTop += Math.min(hidden, Math.max(0, r.top - top - 6)); }
       }
 
       function flashApplied() {
@@ -7012,14 +7039,14 @@
         clearTimeout(confirmTimer);
         Array.prototype.forEach.call(listEl.querySelectorAll(".preset-del.is-confirm"), function (b) {
           b.classList.remove("is-confirm");
-          b.innerHTML = ICON_DELETE_SVG;
+          b.innerHTML = ICON_DELETE_SVG + "<span>Delete</span>";
           b.title = "Delete preset";
         });
       }
       function arm(btn) {
         disarmAll();
         btn.classList.add("is-confirm");
-        btn.textContent = "Delete?";
+        btn.innerHTML = ICON_DELETE_SVG + "<span>Delete?</span>";
         btn.title = "Click again to permanently delete this file";
         confirmTimer = setTimeout(disarmAll, self.CONFIRM_MS);
       }
@@ -7054,7 +7081,7 @@
           }
           return;
         }
-        // Enter / Space on a focused row picks it (same as a click).
+        // Enter / Space on a focused row picks it (same as a click). Buttons inside the row keep their own keys.
         if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("pz-row")) {
           e.preventDefault();
           var f = e.target.getAttribute("data-file");
@@ -7108,8 +7135,8 @@
       setTimeout(function () {
         var m = $("main"), host = wrap.parentNode;
         if (!m || !host) { return; }
-        host.appendChild(fabDock);
         host.appendChild(barDock);
+        barDock.insertBefore(fabDock, barEl);   // the floating buttons ride on top of the dock, whatever its height
         paintBar();
         syncChips(true);   // now attached: paint the folder dropdown
         if (Presets.sel) { refreshLayerInfo(true); }   // tab opened with a preset still picked: read the layers once
@@ -7175,7 +7202,7 @@
         if (!btn) {
           // A click on the row itself picks it (click again = drop the pick); the action tray is not part of that.
           var plain = e.target.closest ? e.target.closest(".pz-row") : null;
-          if (plain && !(e.target.closest && e.target.closest(".preset-actions"))) {
+          if (plain && !(e.target.closest && e.target.closest(".pz-detail"))) {
             closeActions();
             var pf = plain.getAttribute("data-file");
             setSel(Presets.sel === pf ? "" : pf);
@@ -7189,10 +7216,10 @@
         var folder = self.folder();
         if (!file || !folder) { return; }
 
-        if (btn.getAttribute("data-action") === "more") {
-          var willOpen = !row.classList.contains("is-actions-open");
-          closeActions();
-          if (willOpen) { row.classList.add("is-actions-open"); btn.setAttribute("aria-expanded", "true"); }
+        if (btn.getAttribute("data-action") === "apply") {
+          if (applyBtn.classList.contains("is-busy")) { return; }
+          if (Presets.sel !== file) { setSel(file); }
+          applyBtn.click();                                  // same path as the dock button
         } else if (btn.getAttribute("data-action") === "reveal") {
           closeActions();
           // Node route first; when it cannot start (or is missing) the ExtendScript route (PRE_reveal) takes over, so the toast only shows when BOTH fail.
@@ -7286,7 +7313,7 @@
       listEl.addEventListener("pointerdown", function (e) {
         if (e.button !== undefined && e.button !== 0) { return; }   // left click / touch / pen only
         var itemEl = e.target.closest ? e.target.closest(".pz-row") : null;
-        if (!itemEl || (e.target.closest && (e.target.closest("[data-action]") || e.target.closest(".preset-tray")))) { return; }
+        if (!itemEl || (e.target.closest && (e.target.closest("[data-action]") || e.target.closest(".pz-detail")))) { return; }
         lpClear();
         lpEl = itemEl; lpStartX = e.clientX; lpStartY = e.clientY; lpFired = false;
         itemEl.classList.add("is-pressing");

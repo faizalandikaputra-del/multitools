@@ -56,6 +56,7 @@
   <link rel="stylesheet" href="../css/mt-colorpicker.css?v=1">
   <link rel="stylesheet" href="../css/mt-palette-ui.css?v=11">
   <link rel="stylesheet" href="../css/mt-palette-grid.css?v=1">
+  <link rel="stylesheet" href="../css/mt-palette-layout.css?v=1">
   <link rel="stylesheet" href="../css/mt-shape.css?v=9">
   <!-- Smooth two-part stepper for every <input type="number">. Companion: js/mt-spinbox.js -->
   <link rel="stylesheet" href="../css/mt-spinbox.css?v=1">
@@ -370,6 +371,19 @@
           <button type="button" class="ui-theme-card" role="radio" aria-checked="false" data-nav-opt="right"><i class="mt-nav-pv mt-nav-pv--right" aria-hidden="true"></i><span>Right</span></button>
         </div>
         <p class="field-note">Puts the tab bar on the left or right. It expands toward the tools.</p>
+      </div>
+
+      <!-- Color Palette layout: classic (default), list, spectrum, cards, dots. Logic: js/mt-palette-layout.js, look: css/mt-palette-layout.css -->
+      <div class="field field-column" id="cp-layout-field">
+        <span class="field-label">Color Palette layout</span>
+        <div class="ui-theme-cards mt-cpl-cards" role="radiogroup" aria-label="Color Palette layout">
+          <button type="button" class="ui-theme-card" role="radio" aria-checked="true" data-cplayout-opt="classic"><i class="mt-cpl-pv mt-cpl-pv--classic" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span>Classic</span></button>
+          <button type="button" class="ui-theme-card" role="radio" aria-checked="false" data-cplayout-opt="list"><i class="mt-cpl-pv mt-cpl-pv--list" aria-hidden="true"><b></b><b></b><b></b></i><span>List</span></button>
+          <button type="button" class="ui-theme-card" role="radio" aria-checked="false" data-cplayout-opt="spectrum"><i class="mt-cpl-pv mt-cpl-pv--spectrum" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span>Spectrum</span></button>
+          <button type="button" class="ui-theme-card" role="radio" aria-checked="false" data-cplayout-opt="cards"><i class="mt-cpl-pv mt-cpl-pv--cards" aria-hidden="true"><b></b><b></b><b></b></i><span>Cards</span></button>
+          <button type="button" class="ui-theme-card" role="radio" aria-checked="false" data-cplayout-opt="dots"><i class="mt-cpl-pv mt-cpl-pv--dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span>Dots</span></button>
+        </div>
+        <p class="field-note">How the swatches look in the Color Palette tab. The Grid options in that tab still apply (Columns, Gap, Shape).</p>
       </div>
 
       <!-- Material You only (hidden on Base): palette swatches set Theme color; Light/Dark picks the scheme. Logic: js/mt-uitheme.js + js/mt-material.js -->
@@ -783,7 +797,7 @@
   <script src="../js/mt-pro.js?v=3"></script>
   <script src="../js/mt-shape-data.js?v=1"></script>
   <script src="../js/mt-shape.js?v=5"></script>
-  <script src="../js/main.js?v=115"></script>
+  <script src="../js/main.js?v=116"></script>
   <script src="../js/mt-loader.js?v=1"></script>
   <script src="../js/mt-curve-top.js?v=2"></script>
   <script src="../js/mt-smooth.js?v=4"></script>
@@ -798,7 +812,7 @@
   <script src="../js/mt-idle-focus.js?v=19"></script>
   <script src="../js/mt-idle-adjust.js?v=24"></script>
   <script src="../js/mt-settings-bus.js?v=5"></script>
-  <script src="../js/mt-settings-remote.js?v=7"></script>
+  <script src="../js/mt-settings-remote.js?v=8"></script>
   <script src="../js/mt-banzal.js?v=6"></script>
   <script src="../js/mt-hotkeys.js?v=13"></script>
   <!-- Panel refinements: grouped capsule cards + range slider fill-trail/value bubble - see the
@@ -807,9 +821,10 @@
   <script src="../js/panel-refinements.js?v=13"></script>
   <script src="../js/mt-newtools.js?v=8"></script>
   <script src="../js/mt-palette-hover.js?v=7"></script>
-  <script src="../js/mt-palette-grid.js?v=1"></script>
+  <script src="../js/mt-palette-grid.js?v=2"></script>
+  <script src="../js/mt-palette-layout.js?v=1"></script>
   <script src="../js/mt-tools-reset.js?v=1"></script>
   <script src="../js/mt-tools-layout.js?v=7"></script>
-  <script src="../js/mt-backup.js?v=3"></script>
+  <script src="../js/mt-backup.js?v=4"></script>
 </body>
 </html>

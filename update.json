@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.286",
-    "changelog":  "- Update 1.8.286",
+    "latest_version":  "1.8.287",
+    "changelog":  "- Update 1.8.287",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -141,6 +141,10 @@
                   {
                       "path":  "css/mt-palette-grid.css",
                       "sha256":  "82df94a0278ca1b1c69a3a8b8ea574a65b867004a3ef71d794718a6f8683df14"
+                  },
+                  {
+                      "path":  "css/mt-palette-layout.css",
+                      "sha256":  "d06be1aaead97e32778e07851bb7d2863a368cdd472060e21fdb30d34b33a693"
                   },
                   {
                       "path":  "css/mt-palette-ui.css",
@@ -284,11 +288,11 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "4c63d30905b898d909572a3c780013119d596e4956e99e7ba5227f9030118b2f"
+                      "sha256":  "141125fa844a36a9ac39570027bd80268b1ff410a80b8ea9501995f2bfbf17fb"
                   },
                   {
                       "path":  "html/settings.html",
-                      "sha256":  "caad136052ff65310ec0a54bf1c71e337ce72a8d631d57927b845bfe6fdfa1ff"
+                      "sha256":  "4c89d4b25e542b6c9cffcedbf682751a4d3cee3a2cafe4dc2559d8153221cdd1"
                   },
                   {
                       "path":  "js/ae2021-compat.js",
@@ -304,7 +308,7 @@
                   },
                   {
                       "path":  "js/main.js",
-                      "sha256":  "71f1a94d3ecc38b854e7631699e83b5ef4ff768965c3963f6fa05d71fb8b6dc4"
+                      "sha256":  "edefe534a247434d1b21372719085322250aab2027a567304530a04fb8cf841f"
                   },
                   {
                       "path":  "js/mt-anim.js",
@@ -316,7 +320,7 @@
                   },
                   {
                       "path":  "js/mt-backup.js",
-                      "sha256":  "ec7ab607b8e222ba1c90d86fca220fe1095e8f72d602e5d3a41f9623aee18db5"
+                      "sha256":  "e248b8c9d6f02731cabe35c80a95a56883c95de5b1298f5836b3bfd2fb9d1bee"
                   },
                   {
                       "path":  "js/mt-banzal.js",
@@ -388,11 +392,15 @@
                   },
                   {
                       "path":  "js/mt-palette-grid.js",
-                      "sha256":  "99e56036dca95695cbec4eb0396c5ba39dcc9b280d40f52766604baf6ea8d8f0"
+                      "sha256":  "1c207389752dd6291ae070d39b8ebd8cbd38fa7c5128bc66be74078cca5ad799"
                   },
                   {
                       "path":  "js/mt-palette-hover.js",
                       "sha256":  "b26a21bd2b942c97dd854293c4ad23b6f81a5dbd07887378df8f9ac3b7392aa4"
+                  },
+                  {
+                      "path":  "js/mt-palette-layout.js",
+                      "sha256":  "059e0e393a6388b295328e1bdffbe00f3e20e8949f69be26eb393572693248ae"
                   },
                   {
                       "path":  "js/mt-persist.js",
@@ -424,11 +432,11 @@
                   },
                   {
                       "path":  "js/mt-settings-remote.js",
-                      "sha256":  "fc5bf7f5b022d8c946a152a254fbb01da7dd00f1cfaeb88b2fb7ede48b566576"
+                      "sha256":  "e80789a8e16a1dd01e16b69b0e6ce17766cca0c2d4fbcc04bd81f3a3a62841c5"
                   },
                   {
                       "path":  "js/mt-settings-window.js",
-                      "sha256":  "fd11916a163d54e4658c5adde79ade6c0abcaa92c93c50a8c77b102dd7ff9740"
+                      "sha256":  "3f30a58b266709a87b650606df9f2d2714e5816f097be1faf22983dfa9270136"
                   },
                   {
                       "path":  "js/mt-shape.js",
@@ -836,7 +844,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "16ffa4cf69a1d9a075dd95a356d452ce56fef08ee80577fd4822d44b00540c9c"
+                      "sha256":  "7bdb21eefb08876aba80e56a9b01aaba36c4857d3733f71ea1e526da3a545b42"
                   }
               ]
 }

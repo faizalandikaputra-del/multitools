@@ -1,0 +1,98 @@
+/* Multi Tool - mt-palette-layout.css (v1)  -  Settings > Appearance > Color Palette layout. Logic: js/mt-palette-layout.js (localStorage "mtx.cpLayout"),
+   which puts data-cp-layout="list|spectrum|cards|dots" on <html>. No attribute = Classic = css/mt-palette-ui.css exactly as before.
+   The chips are the same buttons in every layout (js/mt-palette-hover.js still sets --cp-w and the .cp-wide / .cp-shift-* classes, ignored here except
+   Spectrum, which grows the hovered bar with .cp-wide). The Grid options (js/mt-palette-grid.js) keep working on top: Columns = chips per row or per bar,
+   Gap = spacing, Shape = corner radius (--cp-rad). Loaded after css/mt-palette-grid.css. Also loaded by html/settings.html for the preview cards.
+   Chromium 74 safe: no gap on flex, aspect-ratio, min() / max() / clamp(). Delete this file + its <link>s + js/mt-palette-layout.js to undo. */
+
+/* ---------- shared ---------- */
+:root[data-cp-layout] .cp-root .cp-strip { --cp-n: 3; padding: 0; margin: 0 0 var(--cp-gap, 4px); justify-content: flex-start; }
+:root[data-cp-layout] .cp-root .cp-strip .cp-chip, :root[data-cp-layout] .cp-root .cp-strip .cp-add-chip, :root[data-cp-layout] .cp-root .cp-strip .cp-chip-ghost {
+  transform: none !important;
+}
+:root[data-cp-layout] .cp-root .cp-gridrow[data-row="size"] { display: none; }                      /* Size only means something in Classic */
+:root[data-cp-layout="list"] .cp-root .cp-gridrow[data-row="cols"] { display: none; }
+:root[data-cp-layout="dots"] .cp-root .cp-gridrow[data-row="shape"] { display: none; }
+
+/* ---------- list: one full-width color bar per swatch, hex always visible ---------- */
+:root[data-cp-layout="list"] .cp-root .cp-strip { display: block; }
+:root[data-cp-layout="list"] .cp-root .cp-strip .cp-chip, :root[data-cp-layout="list"] .cp-root .cp-strip .cp-add-chip {
+  display: flex; align-items: center; justify-content: flex-start; width: 100% !important; height: 2.15rem; margin: 0 0 var(--cp-gap, 4px) !important;
+  padding: 0 0.85rem; border-radius: var(--cp-rad, 9px);
+}
+:root[data-cp-layout="list"] .cp-root .cp-strip .cp-chip-ghost { display: none; }
+:root[data-cp-layout="list"] .cp-root .cp-strip .cp-chip .cp-chip-hex { opacity: 1; transform: none; font-size: 0.72rem; letter-spacing: 0.07em; font-variant-numeric: tabular-nums; }
+:root[data-cp-layout="list"] .cp-root .cp-strip .cp-chip[data-hex] .cp-chip-hex::before { content: "#"; opacity: 0.55; margin-right: 1px; }
+:root[data-cp-layout="list"] .cp-root .cp-strip .cp-chip:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), 0 3px 12px rgba(0, 0, 0, 0.28); }
+:root[data-cp-layout="list"] .cp-root .cp-strip .cp-chip:active { transform: scale(0.99) !important; }
+
+/* ---------- spectrum: every row is one joined bar, the hovered color grows and shows its name ---------- */
+:root[data-cp-layout="spectrum"] .cp-root .cp-strip { display: flex; flex-wrap: nowrap; margin-bottom: calc(var(--cp-gap, 4px) * 2); }
+:root[data-cp-layout="spectrum"] .cp-root .cp-strip .cp-chip, :root[data-cp-layout="spectrum"] .cp-root .cp-strip .cp-add-chip, :root[data-cp-layout="spectrum"] .cp-root .cp-strip .cp-chip-ghost {
+  flex: 1 1 0 !important; width: auto !important; min-width: 0; height: 3.7rem; margin: 0 !important; border-radius: 0; align-items: center; padding: 0;
+}
+:root[data-cp-layout="spectrum"] .cp-root .cp-strip .cp-chip { box-shadow: none; transition: flex-grow 0.36s var(--cp-spring), box-shadow 0.2s ease, filter 0.2s ease; }
+:root[data-cp-layout="spectrum"] .cp-root .cp-strip .cp-chip-ghost { visibility: hidden; }
+:root[data-cp-layout="spectrum"] .cp-root .cp-strip > button:first-of-type { border-radius: var(--cp-rad, 9px) 0 0 var(--cp-rad, 9px); }
+:root[data-cp-layout="spectrum"] .cp-root .cp-strip > button:nth-last-of-type(1) { border-radius: 0 var(--cp-rad, 9px) var(--cp-rad, 9px) 0; }
+:root[data-cp-layout="spectrum"] .cp-root .cp-strip > button:only-of-type { border-radius: var(--cp-rad, 9px); }
+:root[data-cp-layout="spectrum"] .cp-root .cp-strip .cp-chip.cp-wide { flex-grow: 2.6 !important; width: auto !important; }
+:root[data-cp-layout="spectrum"] .cp-root .cp-strip .cp-chip .cp-chip-hex { font-size: 0.6rem; }
+:root[data-cp-layout="spectrum"] .cp-root .cp-strip .cp-chip.is-selected, :root[data-cp-layout="spectrum"] .cp-root .cp-strip .cp-chip.is-menu-open {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.95), inset 0 0 0 3px rgba(0, 0, 0, 0.35);
+}
+:root[data-cp-layout="spectrum"] .cp-root .cp-strip .cp-chip:active { filter: brightness(0.92); }
+
+/* ---------- cards: tall cards, the hex in a pill at the bottom; 3 per row (Labels 4), Columns sets the count ---------- */
+:root[data-cp-layout="cards"] .cp-root .cp-strip { display: flex; flex-wrap: wrap; margin-left: calc(var(--cp-gap, 4px) / -2); margin-right: calc(var(--cp-gap, 4px) / -2); margin-bottom: 0; }
+:root[data-cp-layout="cards"] .cp-root .cp-strip .cp-chip, :root[data-cp-layout="cards"] .cp-root .cp-strip .cp-add-chip, :root[data-cp-layout="cards"] .cp-root .cp-strip .cp-chip-ghost {
+  width: calc(100% / var(--cp-n) - var(--cp-gap, 4px)) !important; height: 4.9rem; margin: 0 calc(var(--cp-gap, 4px) / 2) var(--cp-gap, 4px) !important;
+  border-radius: var(--cp-rad, 12px); align-items: flex-end; justify-content: flex-start; padding: 0.4rem;
+}
+:root[data-cp-layout="cards"] .cp-root .cp-strip.cp-strip-lab { --cp-n: 4; }
+:root[data-cp-layout="cards"] .cp-root[data-cp-cols="3"] .cp-strip { --cp-n: 3; }
+:root[data-cp-layout="cards"] .cp-root[data-cp-cols="4"] .cp-strip { --cp-n: 4; }
+:root[data-cp-layout="cards"] .cp-root[data-cp-cols="5"] .cp-strip { --cp-n: 5; }
+:root[data-cp-layout="cards"] .cp-root[data-cp-cols="6"] .cp-strip { --cp-n: 6; }
+:root[data-cp-layout="cards"] .cp-root[data-cp-cols="8"] .cp-strip { --cp-n: 8; }
+:root[data-cp-layout="cards"] .cp-root .cp-strip .cp-chip-ghost { visibility: hidden; }
+:root[data-cp-layout="cards"] .cp-root .cp-strip .cp-chip .cp-chip-hex {
+  opacity: 1; transform: none; padding: 0.12rem 0.45rem; border-radius: 999px; font-size: 0.6rem;
+}
+:root[data-cp-layout="cards"] .cp-root .cp-strip .cp-chip[data-ink="dark"] .cp-chip-hex { background: rgba(255, 255, 255, 0.4); }
+:root[data-cp-layout="cards"] .cp-root .cp-strip .cp-chip[data-ink="light"] .cp-chip-hex { background: rgba(0, 0, 0, 0.3); }
+:root[data-cp-layout="cards"] .cp-root .cp-strip .cp-chip:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 6px 16px rgba(0, 0, 0, 0.32); transform: translateY(-2px) !important; }
+:root[data-cp-layout="cards"] .cp-root .cp-strip .cp-chip:active { transform: scale(0.97) !important; }
+
+/* ---------- dots: small round dots, the hex is in the tooltip ---------- */
+:root[data-cp-layout="dots"] .cp-root .cp-strip { display: flex; flex-wrap: wrap; margin-bottom: 0; }
+:root[data-cp-layout="dots"] .cp-root .cp-strip .cp-chip, :root[data-cp-layout="dots"] .cp-root .cp-strip .cp-add-chip, :root[data-cp-layout="dots"] .cp-root .cp-strip .cp-chip-ghost {
+  width: 1.75rem !important; height: 1.75rem; margin: 0 calc(var(--cp-gap, 4px) * 1.5) calc(var(--cp-gap, 4px) * 1.5) 0 !important; border-radius: 50%; padding: 0;
+}
+:root[data-cp-layout="dots"] .cp-root .cp-strip .cp-chip-ghost { display: none; }
+:root[data-cp-layout="dots"] .cp-root .cp-strip .cp-chip .cp-chip-hex { display: none; }
+:root[data-cp-layout="dots"] .cp-root .cp-strip .cp-chip { transition: box-shadow 0.2s ease, transform 0.3s var(--cp-spring); }
+:root[data-cp-layout="dots"] .cp-root .cp-strip .cp-chip:hover { transform: scale(1.22) !important; box-shadow: 0 0 0 2px var(--bg, #18181b), 0 0 0 4px rgba(255, 255, 255, 0.55); }
+:root[data-cp-layout="dots"] .cp-root .cp-strip .cp-chip:active { transform: scale(0.92) !important; }
+
+/* ---------- Settings cards ---------- */
+.mt-cpl-cards { flex-wrap: wrap; }
+.mt-cpl-cards .ui-theme-card { flex: 1 1 calc(33.333% - 8px); min-width: 4.4rem; margin: 0 4px 8px; }
+.mt-cpl-pv { position: relative; display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 10px; overflow: hidden; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+.mt-cpl-pv b { display: block; flex: 0 0 auto; background: #e85d75; }
+.mt-cpl-pv b:nth-child(2) { background: #f6c244; }
+.mt-cpl-pv b:nth-child(3) { background: #5dd6c8; }
+.mt-cpl-pv b:nth-child(4) { background: #7aa2ff; }
+.mt-cpl-pv b:nth-child(5) { background: #b98cff; }
+.mt-cpl-pv--classic b { width: 12px; height: 12px; margin: 0 2px; border-radius: 4px; }
+.mt-cpl-pv--list { flex-direction: column; }
+.mt-cpl-pv--list b { width: 64%; height: 7px; margin: 1.5px 0; border-radius: 3px; }
+.mt-cpl-pv--list b:nth-child(n+4) { display: none; }
+.mt-cpl-pv--spectrum b { width: 11px; height: 26px; border-radius: 0; }
+.mt-cpl-pv--spectrum b:first-child { border-radius: 5px 0 0 5px; }
+.mt-cpl-pv--spectrum b:last-child { border-radius: 0 5px 5px 0; }
+.mt-cpl-pv--cards b { width: 15px; height: 28px; margin: 0 2px; border-radius: 5px; }
+.mt-cpl-pv--cards b:nth-child(n+4) { display: none; }
+.mt-cpl-pv--dots { flex-wrap: wrap; align-content: center; padding: 0 12px; }
+.mt-cpl-pv--dots b { width: 9px; height: 9px; margin: 2px 3px; border-radius: 50%; }
+:root[data-theme="light"] .mt-cpl-pv { background: rgba(0, 0, 0, 0.05); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1); }

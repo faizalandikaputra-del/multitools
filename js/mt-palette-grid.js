@@ -89,7 +89,7 @@
   var ICON_GRID = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>';
   var ICON_CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   function seg(key, label, list, isCols) {
-    var out = '<div class="cp-gridrow"><span class="cp-gridlab">' + label + '</span><div class="cp-gridseg" role="group" aria-label="' + label + '">', i, v, t;
+    var out = '<div class="cp-gridrow" data-row="' + key + '"><span class="cp-gridlab">' + label + '</span><div class="cp-gridseg" role="group" aria-label="' + label + '">', i, v, t;
     for (i = 0; i < list.length; i++) {
       v = isCols ? list[i] : list[i][0];
       t = isCols ? (list[i] === 0 ? "Auto" : String(list[i])) : list[i][1];

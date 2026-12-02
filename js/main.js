@@ -6305,6 +6305,7 @@
         if (window.MTUiTheme) { window.MTUiTheme.reset(); }      // Settings > Style back to Base
         if (window.MTAnim) { window.MTAnim.reset(); }            // Settings > Tab animation back to Smooth / 100% / Soft
         if (window.MTNav) { window.MTNav.reset(); }              // Settings > Navigation back to Left
+        if (window.MTCpLayout) { window.MTCpLayout.reset(); }    // Settings > Color Palette layout back to Classic
         if (window.MTPro) { window.MTPro.reset(); }              // Settings > Density / Toast back to default
         Motion.set(true);
         if ($("anim-enabled")) { $("anim-enabled").checked = true; }

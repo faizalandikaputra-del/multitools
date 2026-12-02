@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.287",
-    "changelog":  "- Update 1.8.287",
+    "latest_version":  "1.8.288",
+    "changelog":  "- Update 1.8.288",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -144,7 +144,7 @@
                   },
                   {
                       "path":  "css/mt-palette-layout.css",
-                      "sha256":  "d06be1aaead97e32778e07851bb7d2863a368cdd472060e21fdb30d34b33a693"
+                      "sha256":  "657c50625f1e071cb47f1d2a8affecd60a24f77e085a305f0463bb900f1d79a0"
                   },
                   {
                       "path":  "css/mt-palette-ui.css",
@@ -288,11 +288,11 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "141125fa844a36a9ac39570027bd80268b1ff410a80b8ea9501995f2bfbf17fb"
+                      "sha256":  "637b6993cd48b8fdaf3ff07d7e3aefb91b13118dd1b99b6da241faf5e3fecea7"
                   },
                   {
                       "path":  "html/settings.html",
-                      "sha256":  "4c89d4b25e542b6c9cffcedbf682751a4d3cee3a2cafe4dc2559d8153221cdd1"
+                      "sha256":  "c2465b4a80be71c43258bfc82afa4ded08b728bac53e76ab99549c9fdd9bc6f5"
                   },
                   {
                       "path":  "js/ae2021-compat.js",
@@ -844,7 +844,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "7bdb21eefb08876aba80e56a9b01aaba36c4857d3733f71ea1e526da3a545b42"
+                      "sha256":  "d1a897633392ea311c16864e6905f01e7fe27d3662286f9511d54e9e590cccb5"
                   }
               ]
 }

@@ -76,8 +76,8 @@
 :root[data-cp-layout="dots"] .cp-root .cp-strip .cp-chip:active { transform: scale(0.92) !important; }
 
 /* ---------- Settings cards ---------- */
-.mt-cpl-cards { flex-wrap: wrap; }
-.mt-cpl-cards .ui-theme-card { flex: 1 1 calc(33.333% - 8px); min-width: 4.4rem; margin: 0 4px 8px; }
+.mt-cpl-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: 8px; margin: 0; }
+.mt-cpl-cards .ui-theme-card { min-width: 0; margin: 0; }
 .mt-cpl-pv { position: relative; display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 10px; overflow: hidden; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
 .mt-cpl-pv b { display: block; flex: 0 0 auto; background: #e85d75; }
 .mt-cpl-pv b:nth-child(2) { background: #f6c244; }

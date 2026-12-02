@@ -1,0 +1,20 @@
+/* NeuCurve - nc-grid.css (v1)  PRESET OPTIONS > CARD SIZE (Grid Columns) slider
+   Problem: the slider (3 to 8) only gave exactly that many columns in Landscape. In Portrait nc-fix24.css used
+   repeat(auto-fill, minmax(270px / N, 1fr)), so the panel width decided the count (slider 5 on a 460px panel = 7 columns, 3 = 4, 8 = 11) and the
+   slider looked broken. In Preset Cards = List / Compact (Settings > Behavior) the slider did nothing and gave no hint.
+   Now: Portrait = exactly N columns like Landscape. Tiles stay square and fill the row; on a very wide panel the grid is capped at N x 124px and
+   centred, so tiles never turn into huge cards. List / Compact: the slider row is dimmed with a one-line hint.
+   Chromium 74 safe: calc() with var() only, no min() / max() / clamp() / gap on flex. Loaded after nc-cards.css. */
+
+html:not(.nc-cs-list):not(.nc-cs-compact) body .shell.shell .content-wrapper:not(.is-landscape) .preset-grid.preset-grid {
+  grid-template-columns: repeat(var(--grid-cols, 5), minmax(0, 1fr)) !important;
+  max-width: calc(var(--grid-cols, 5) * 124px);
+  margin-left: auto; margin-right: auto;
+}
+
+html.nc-cs-list body .shell.shell .dropdown-slider-row,
+html.nc-cs-compact body .shell.shell .dropdown-slider-row { opacity: 0.45; pointer-events: none; }
+html.nc-cs-list body .shell.shell .dropdown-slider-row::after,
+html.nc-cs-compact body .shell.shell .dropdown-slider-row::after {
+  content: "Not used in List / Compact"; display: block; margin-top: 2px; font-size: 9px; line-height: 12px; white-space: nowrap;
+}

@@ -3112,21 +3112,39 @@
       });
 
       // ---------- categories (chips) ----------
+      var menuOpen = false;
+      var ICON_FOLDER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.4l2 2.4h7.6A2.5 2.5 0 0 1 21 9.9v7.6a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5Z"/></svg>';
+      var ICON_CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+      var ICON_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+      function setMenu(open) {
+        menuOpen = !!open;
+        chipsEl.classList.toggle("is-open", menuOpen);
+        var b = chipsEl.querySelector("#xc-cat-btn");
+        if (b) { b.setAttribute("aria-expanded", menuOpen ? "true" : "false"); }
+      }
       function renderChips() {
-        var html = catData.cats.map(function (c) {
+        var cur = exprCatStore.activeCat(catData);
+        var items = catData.cats.map(function (c) {
           var active = c.id === catData.activeId;
-          return '<span class="xc-chip' + (active ? " is-active" : "") + '" data-cat="' + c.id + '" role="tab" aria-selected="' + active + '" tabindex="0">' +
-            '<span class="xc-chip-label">' + escapeHtml(c.name) + "</span>" +
-            '<span class="xc-chip-n">' + c.items.length + "</span>" +
-            (active ? '<span class="xc-chip-tools">' +
-              '<button type="button" data-ca="rename" title="Rename category" aria-label="Rename category">' + ICON_EDIT_SVG + "</button>" +
-              (catData.cats.length > 1 ? '<button type="button" data-ca="delete" title="Delete category" aria-label="Delete category">' + ICON_DELETE_SVG + "</button>" : "") +
-            "</span>" : "") +
-          "</span>";
+          return '<button type="button" class="xc-cat-item' + (active ? " is-active" : "") + '" data-cat="' + c.id + '" role="option" aria-selected="' + active + '">' +
+            '<span class="xc-cat-item-label">' + escapeHtml(c.name) + "</span>" +
+            '<span class="xc-cat-n">' + c.items.length + "</span>" +
+            '<span class="xc-cat-check">' + ICON_CHECK + "</span>" +
+          "</button>";
         }).join("");
-        chipsEl.innerHTML = html + '<button class="xc-chip xc-chip-add" id="xc-chip-add" type="button" title="New category" aria-label="New category">' + ICON_PLUS + "</button>";
-        var act = chipsEl.querySelector(".xc-chip.is-active");
-        if (act && act.scrollIntoView) { try { chipsEl.scrollLeft = Math.max(0, act.offsetLeft - 24); } catch (e) {} }
+        chipsEl.innerHTML =
+          '<div class="xc-cat-row">' +
+            '<button class="xc-cat-btn" id="xc-cat-btn" type="button" aria-haspopup="listbox" aria-expanded="' + (menuOpen ? "true" : "false") + '" title="Choose category">' +
+              ICON_FOLDER + '<span class="xc-cat-label">' + escapeHtml(cur.name) + "</span>" +
+              '<span class="xc-cat-n">' + cur.items.length + "</span>" +
+              '<span class="xc-cat-chev">' + ICON_CHEV + "</span>" +
+            "</button>" +
+            '<button class="xc-cat-ib" type="button" data-ca="rename" title="Rename category" aria-label="Rename category">' + ICON_EDIT_SVG + "</button>" +
+            (catData.cats.length > 1 ? '<button class="xc-cat-ib" type="button" data-ca="delete" title="Delete category" aria-label="Delete category">' + ICON_DELETE_SVG + "</button>" : "") +
+            '<button class="xc-cat-ib xc-cat-add" id="xc-chip-add" type="button" title="New category" aria-label="New category">' + ICON_PLUS + "</button>" +
+          "</div>" +
+          '<div class="xc-cat-menu" id="xc-cat-menu" role="listbox" aria-label="Categories">' + items + "</div>";
+        chipsEl.classList.toggle("is-open", menuOpen);
       }
 
       var delTimer = 0;
@@ -3136,17 +3154,21 @@
         if (b) { b.classList.remove("is-confirm"); b.innerHTML = ICON_DELETE_SVG; b.title = "Delete category"; }
       }
       chipsEl.addEventListener("click", function (e) {
-        var tool = e.target.closest ? e.target.closest("[data-ca]") : null;
-        var chip = e.target.closest ? e.target.closest("[data-cat]") : null;
-        if (e.target.closest && e.target.closest("#xc-chip-add")) {
+        var t = e.target;
+        var tool = t.closest ? t.closest("[data-ca]") : null;
+        var item = t.closest ? t.closest(".xc-cat-item") : null;
+        if (t.closest && t.closest("#xc-chip-add")) {
+          setMenu(false);
           addRow.classList.toggle("is-open");
           if (addRow.classList.contains("is-open")) { addInput.value = ""; setTimeout(function () { addInput.focus(); }, 160); }
           return;
         }
+        if (t.closest && t.closest("#xc-cat-btn")) { disarmCat(); setMenu(!menuOpen); return; }
         if (tool) {
           var act = tool.getAttribute("data-ca");
           var cat = exprCatStore.activeCat(catData);
-          if (act === "rename") { startRename(chip, cat); return; }
+          setMenu(false);
+          if (act === "rename") { startRename(cat); return; }
           if (act === "delete") {
             if (!tool.classList.contains("is-confirm")) {
               disarmCat(); tool.classList.add("is-confirm"); tool.textContent = "Sure?"; tool.title = "Click again to delete this category and its snippets";
@@ -3158,21 +3180,35 @@
           }
           return;
         }
-        if (chip && chip.getAttribute("data-cat") !== catData.activeId) {
-          exprCatStore.setActive(catData, chip.getAttribute("data-cat"));
-          selectedId = null; disarmCat(); renderChips(); renderList("enter");
+        if (item) {
+          setMenu(false);
+          if (item.getAttribute("data-cat") !== catData.activeId) {
+            exprCatStore.setActive(catData, item.getAttribute("data-cat"));
+            selectedId = null; disarmCat(); renderChips(); renderList("enter");
+          } else { renderChips(); }
         }
       });
       chipsEl.addEventListener("keydown", function (e) {
-        if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("xc-chip") && e.target.getAttribute("data-cat")) {
-          e.preventDefault(); e.target.click();
+        if (e.key === "Escape" && menuOpen) { e.preventDefault(); setMenu(false); var b = chipsEl.querySelector("#xc-cat-btn"); if (b) { b.focus(); } return; }
+        if ((e.key === "ArrowDown" || e.key === "ArrowUp") && (menuOpen || (e.target.id === "xc-cat-btn"))) {
+          e.preventDefault();
+          if (!menuOpen) { setMenu(true); }
+          var its = [].slice.call(chipsEl.querySelectorAll(".xc-cat-item")), at = its.indexOf(document.activeElement);
+          var nx = e.key === "ArrowDown" ? (at + 1) % its.length : (at <= 0 ? its.length - 1 : at - 1);
+          if (its[nx]) { its[nx].focus(); }
         }
       });
-      function startRename(chip, cat) {
-        var label = chip.querySelector(".xc-chip-label");
+      function onDocClickCat(e) {                                // click outside closes the dropdown
+        if (!wrap.isConnected) { document.removeEventListener("click", onDocClickCat, true); return; }
+        if (menuOpen && !chipsEl.contains(e.target)) { setMenu(false); }
+      }
+      document.addEventListener("click", onDocClickCat, true);
+      function startRename(cat) {
+        var btn = chipsEl.querySelector("#xc-cat-btn");
+        if (!btn) { return; }
         var input = document.createElement("input");
-        input.type = "text"; input.className = "xc-chip-input"; input.value = cat.name; input.maxLength = 40;
-        label.replaceWith(input); input.focus(); input.select();
+        input.type = "text"; input.className = "xc-chip-input xc-cat-input"; input.value = cat.name; input.maxLength = 40;
+        btn.replaceWith(input); input.focus(); input.select();
         var done = false;
         function commit(save) {
           if (done) { return; } done = true;

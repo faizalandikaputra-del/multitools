@@ -10,7 +10,7 @@
     hGlow: "0", hGlowColor: "", hHover: "0", hGuides: "1", hGuideStyle: "solid", hGuideOp: "100", hLabels: "1",
     hotkeysOn: "1", hotkeys: "",
     graphSolid: "",
-    cardStyle: "grid", cardShape: "soft",
+    cardStyle: "grid", cardShape: "soft", boxStyle: "classic",
     /* defaults of keys that nc-settings.js owns (needed by the page / group Reset buttons) */
     uiColor: "#FFFFFF", graphLineColor: "#FFFFFF", handleColor: "#FFFFFF",
     bgImagePath: "", bgOpacity: "1", bgOrig: "false", gWp: "", gHp: "", gWl: "", gHl: "",
@@ -27,7 +27,7 @@
     handleStyle: ["hStyle", "hSize", "hLine", "hImg"],
     behavior: ["autoApply", "overshoot", "motionPreview", "layoutMode"],
     view: ["hidePresets", "hideGraph"],
-    cards: ["cardStyle", "cardShape", "showPresetNames"]
+    cards: ["cardStyle", "cardShape", "boxStyle", "showPresetNames"]
   };
   /* keys that must be WRITTEN with their default (not removed): colors fall back to a migrated old yellow otherwise; empty strings are removed */
   var WRITE_DEF = { colors: 1, handleStyle: 1, behavior: 1, view: 1, cards: 1 };
@@ -227,6 +227,7 @@
     /* preset cards: layout style (Grid / List / Compact) + corner shape; nc-view.js turns them into classes on <html> of the Curve tab */
     seg("ncpCardStyle", "cardStyle");
     seg("ncpCardShape", "cardShape");
+    seg("ncpBoxStyle", "boxStyle");
     resetGroup("ncpCardsReset", "cards");
 
     /* Reset buttons for the groups that had none */

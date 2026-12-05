@@ -1,0 +1,62 @@
+/* NeuCurve - nc-boxstyle.css (v1)  PRESET GRAPH BOX STYLE. Settings > Behavior > Preset Cards > Box Style, key neucurve_boxStyle.
+   nc-view.js puts html.nc-bx-<name> (axes | paper | solid | neon | bare); "classic" = no class = the old boxes.
+   Only the skin of .preset-thumbnail changes; layout (Grid / List / Compact) and the column slider are untouched. The curve itself is a canvas,
+   so line effects use filter. The long selector beats the !important rules in nc-fix16/17/19/polish/light. Chromium 74 safe. Loaded after nc-grid.css. */
+
+/* ---- AXES: no box, only the two graph axes ---- */
+html.nc-bx-axes body .shell.shell .content-wrapper .preset-item.preset-item .preset-thumbnail { background: transparent !important; border-style: solid !important; border-width: 0 0 1.5px 1.5px !important; border-color: rgba(255, 255, 255, .26) !important; border-radius: 0 0 0 4px !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.nc-bx-axes body .shell.shell .content-wrapper .preset-item.preset-item:hover .preset-thumbnail { background: rgba(255, 255, 255, .05) !important; border-color: rgba(255, 255, 255, .6) !important; }
+html.nc-bx-axes body .shell.shell .content-wrapper .preset-item.preset-item.selected .preset-thumbnail,
+html.nc-bx-axes body .shell.shell .content-wrapper .preset-item.preset-item.ctx-target .preset-thumbnail { background: rgba(255, 255, 255, .08) !important; border-color: var(--fl-accent, #fff) !important; }
+
+/* ---- PAPER: graph paper, 4 x 4 grid inside a hairline box ---- */
+html.nc-bx-paper body .shell.shell .content-wrapper .preset-item.preset-item .preset-thumbnail { background-color: #101318 !important; background-image: linear-gradient(to right, rgba(140, 170, 210, .17) 1px, transparent 1px), linear-gradient(to bottom, rgba(140, 170, 210, .17) 1px, transparent 1px) !important; background-size: 25% 25% !important; background-position: -1px -1px !important; border: 1.5px solid rgba(140, 170, 210, .28) !important; box-shadow: none !important; }
+html.nc-bx-paper body .shell.shell .content-wrapper .preset-item.preset-item:hover .preset-thumbnail { background-color: #161b23 !important; border-color: rgba(140, 170, 210, .6) !important; }
+html.nc-bx-paper body .shell.shell .content-wrapper .preset-item.preset-item.selected .preset-thumbnail,
+html.nc-bx-paper body .shell.shell .content-wrapper .preset-item.preset-item.ctx-target .preset-thumbnail { border-color: var(--fl-accent, #fff) !important; box-shadow: 0 0 0 1px var(--fl-accent, #fff) inset !important; }
+
+/* ---- SOLID: filled raised tile, no outline, heavier line ---- */
+html.nc-bx-solid body .shell.shell .content-wrapper .preset-item.preset-item .preset-thumbnail { background: #26262b !important; border: 1.5px solid transparent !important; box-shadow: 0 3px 0 #0a0a0c !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.nc-bx-solid body .shell.shell .content-wrapper .preset-item.preset-item:hover .preset-thumbnail { background: #323239 !important; }
+html.nc-bx-solid body .shell.shell .content-wrapper .preset-item.preset-item.selected .preset-thumbnail,
+html.nc-bx-solid body .shell.shell .content-wrapper .preset-item.preset-item.ctx-target .preset-thumbnail { background: #3a3a42 !important; border-color: var(--fl-accent, #fff) !important; }
+html.nc-bx-solid body .shell.shell .content-wrapper .preset-item.preset-item .preset-thumbnail canvas { -webkit-filter: drop-shadow(0 0 .7px rgba(255, 255, 255, .95)); filter: drop-shadow(0 0 .7px rgba(255, 255, 255, .95)); }
+
+/* ---- NEON: black tile, glowing curve, rim in the UI colour ---- */
+html.nc-bx-neon body .shell.shell .content-wrapper .preset-item.preset-item .preset-thumbnail { background: #07070a !important; border: 1px solid rgba(255, 255, 255, .08) !important; box-shadow: 0 -2px 0 -1px var(--fl-accent, #fff) inset !important; }
+html.nc-bx-neon body .shell.shell .content-wrapper .preset-item.preset-item:hover .preset-thumbnail { border-color: var(--fl-accent, #fff) !important; box-shadow: 0 0 10px -2px var(--fl-accent, #fff) !important; }
+html.nc-bx-neon body .shell.shell .content-wrapper .preset-item.preset-item.selected .preset-thumbnail,
+html.nc-bx-neon body .shell.shell .content-wrapper .preset-item.preset-item.ctx-target .preset-thumbnail { border-color: var(--fl-accent, #fff) !important; box-shadow: 0 0 12px -1px var(--fl-accent, #fff), 0 0 12px -4px var(--fl-accent, #fff) inset !important; }
+html.nc-bx-neon body .shell.shell .content-wrapper .preset-item.preset-item .preset-thumbnail canvas { -webkit-filter: drop-shadow(0 0 3px var(--fl-accent, #fff)); filter: drop-shadow(0 0 3px var(--fl-accent, #fff)); }
+
+/* ---- BARE: only the curves ---- */
+html.nc-bx-bare body .shell.shell .content-wrapper .preset-item.preset-item .preset-thumbnail { background: transparent !important; border: 1.5px solid transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.nc-bx-bare body .shell.shell .content-wrapper .preset-item.preset-item:hover .preset-thumbnail { background: rgba(255, 255, 255, .06) !important; }
+html.nc-bx-bare body .shell.shell .content-wrapper .preset-item.preset-item.selected .preset-thumbnail,
+html.nc-bx-bare body .shell.shell .content-wrapper .preset-item.preset-item.ctx-target .preset-thumbnail { background: rgba(255, 255, 255, .1) !important; box-shadow: 0 -2px 0 var(--fl-accent, #fff) inset !important; }
+
+/* The highlight layer behind the selected tile would draw the old box again: keep it only for Classic. */
+html.nc-bx-axes body .shell.shell .content-wrapper .preset-item.preset-item.selected::before,
+html.nc-bx-axes body .shell.shell .content-wrapper .preset-item.preset-item.ctx-target::before,
+html.nc-bx-paper body .shell.shell .content-wrapper .preset-item.preset-item.selected::before,
+html.nc-bx-paper body .shell.shell .content-wrapper .preset-item.preset-item.ctx-target::before,
+html.nc-bx-solid body .shell.shell .content-wrapper .preset-item.preset-item.selected::before,
+html.nc-bx-solid body .shell.shell .content-wrapper .preset-item.preset-item.ctx-target::before,
+html.nc-bx-neon body .shell.shell .content-wrapper .preset-item.preset-item.selected::before,
+html.nc-bx-neon body .shell.shell .content-wrapper .preset-item.preset-item.ctx-target::before,
+html.nc-bx-bare body .shell.shell .content-wrapper .preset-item.preset-item.selected::before,
+html.nc-bx-bare body .shell.shell .content-wrapper .preset-item.preset-item.ctx-target::before { display: none !important; }
+
+/* ---- light theme: pale tiles, dark lines (nc-light.css already inverts the canvas) ---- */
+html.mt-light.nc-bx-axes body .shell.shell .content-wrapper .preset-item.preset-item .preset-thumbnail { border-color: rgba(0, 0, 0, .3) !important; }
+html.mt-light.nc-bx-paper body .shell.shell .content-wrapper .preset-item.preset-item .preset-thumbnail { background-color: #fbfcfe !important; border-color: rgba(40, 80, 140, .28) !important; }
+html.mt-light.nc-bx-solid body .shell.shell .content-wrapper .preset-item.preset-item .preset-thumbnail { background: #fff !important; box-shadow: 0 3px 0 rgba(0, 0, 0, .14) !important; }
+html.mt-light.nc-bx-neon body .shell.shell .content-wrapper .preset-item.preset-item .preset-thumbnail { background: #fff !important; border-color: rgba(0, 0, 0, .12) !important; }
+html.mt-light.nc-bx-solid body .shell.shell .content-wrapper .preset-item.preset-item .preset-thumbnail canvas { -webkit-filter: invert(1) hue-rotate(180deg) contrast(1.15) ; filter: invert(1) hue-rotate(180deg) contrast(1.15) ; }
+html.mt-light.nc-bx-neon body .shell.shell .content-wrapper .preset-item.preset-item .preset-thumbnail canvas { -webkit-filter: invert(1) hue-rotate(180deg) contrast(1.15) drop-shadow(0 0 2px rgba(0, 0, 0, .3)); filter: invert(1) hue-rotate(180deg) contrast(1.15) drop-shadow(0 0 2px rgba(0, 0, 0, .3)); }
+html.mt-light.nc-bx-axes body .shell.shell .content-wrapper .preset-item.preset-item.selected .preset-thumbnail { border-color: #111 !important; }
+html.mt-light.nc-bx-paper body .shell.shell .content-wrapper .preset-item.preset-item.selected .preset-thumbnail { border-color: #111 !important; box-shadow: 0 0 0 1px #111 inset !important; }
+html.mt-light.nc-bx-solid body .shell.shell .content-wrapper .preset-item.preset-item.selected .preset-thumbnail { border: 1.5px solid #111 !important; }
+html.mt-light.nc-bx-neon body .shell.shell .content-wrapper .preset-item.preset-item.selected .preset-thumbnail { border: 1.5px solid #111 !important; }
+html.mt-light.nc-bx-bare body .shell.shell .content-wrapper .preset-item.preset-item .preset-thumbnail { background: transparent !important; box-shadow: none !important; }
+html.mt-light.nc-bx-bare body .shell.shell .content-wrapper .preset-item.preset-item.selected .preset-thumbnail { background: rgba(0, 0, 0, .08) !important; box-shadow: 0 -2px 0 #111 inset !important; }

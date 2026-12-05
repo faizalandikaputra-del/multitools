@@ -45,8 +45,9 @@
 
   /* Settings > Behavior > Preset Cards: "cardStyle" (grid | list | compact) and "cardShape" (soft | square | round) -> classes read by nc-cards.css */
   function applyCards() {
-    var st = "grid", sh = "soft";
-    try { st = localStorage.getItem("neucurve_cardStyle") || "grid"; sh = localStorage.getItem("neucurve_cardShape") || "soft"; } catch (e) { }
+    var st = "grid", sh = "soft", bx = "classic";
+    try { st = localStorage.getItem("neucurve_cardStyle") || "grid"; sh = localStorage.getItem("neucurve_cardShape") || "soft"; bx = localStorage.getItem("neucurve_boxStyle") || "classic"; } catch (e) { }
+    ["axes", "paper", "solid", "neon", "bare"].forEach(function (n) { root.classList.toggle("nc-bx-" + n, bx === n); });   /* Box Style, nc-boxstyle.css */
     root.classList.toggle("nc-cs-list", st === "list");
     root.classList.toggle("nc-cs-compact", st === "compact");
     root.classList.toggle("nc-cr-square", sh === "square");
@@ -97,7 +98,7 @@
   function onSync(ev) {
     try {
       var d = ev && ev.data; if (typeof d === "string") { d = JSON.parse(d); }
-      if (d && (d.key === "hidePresets" || d.key === "hideGraph" || d.key === "showPresetNames" || d.key === "cardStyle" || d.key === "cardShape")) {
+      if (d && (d.key === "hidePresets" || d.key === "hideGraph" || d.key === "showPresetNames" || d.key === "cardStyle" || d.key === "cardShape" || d.key === "boxStyle")) {
         localStorage.setItem("neucurve_" + d.key, String(d.val));
         apply();
       }
@@ -105,7 +106,7 @@
   }
 
   apply();   /* before first paint of the bundle: no flash of the hidden column */
-  window.addEventListener("storage", function (e) { if (!e.key || e.key === "neucurve_hidePresets" || e.key === "neucurve_hideGraph" || e.key === "neucurve_showPresetNames" || e.key === "neucurve_cardStyle" || e.key === "neucurve_cardShape") { apply(); } });
+  window.addEventListener("storage", function (e) { if (!e.key || e.key === "neucurve_hidePresets" || e.key === "neucurve_hideGraph" || e.key === "neucurve_showPresetNames" || e.key === "neucurve_cardStyle" || e.key === "neucurve_cardShape" || e.key === "neucurve_boxStyle") { apply(); } });
   try { if (window.CSInterface) { new window.CSInterface().addEventListener("com.neucurve.sync", onSync); } } catch (e) { }
   window.__ncView = { apply: apply };
   /* the bundle builds its DOM after this script: keep docking until the strip exists, then only when the layout changes */

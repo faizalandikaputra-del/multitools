@@ -45,3 +45,16 @@ html[data-reduce-motion="true"] .ncp-hk-btn.is-rec { animation: none; }
 .ncp-cs-list u { width: 100%; height: 9px; border-radius: 3px; }
 .ncp-cs-compact u { width: 8px; height: 8px; margin: 0 2px 2px 0; border-radius: 2px; }
 .ncp-card-styles > button.is-selected .ncp-cs u { opacity: 0.95; }
+
+/* Box Style picker (Preset Cards): six cards, three per row, each with a tiny preview of the box. */
+.ncp-box-styles { flex-wrap: wrap; justify-content: space-between; margin-top: 0; margin-bottom: 4px; }
+.ncp-card-styles.ncp-box-styles > button { flex: 0 0 31.8%; margin: 0 0 8px; }
+.ncp-bx { display: block; width: 46px; height: 46px; margin: 0 auto; box-sizing: border-box; border: 1.5px solid rgba(255, 255, 255, 0.16); border-radius: 10px; background: #17171a; font-style: normal; }
+.ncp-bx svg { display: block; width: 100%; height: 100%; fill: none; stroke: #e8e8e8; stroke-width: 2.2; stroke-linecap: round; }
+.ncp-bx-axes { background: transparent; border-width: 0 0 1.5px 1.5px; border-color: rgba(255, 255, 255, 0.45); border-radius: 0 0 0 4px; }
+.ncp-bx-paper { background-color: #101318; background-image: linear-gradient(to right, rgba(140, 170, 210, 0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(140, 170, 210, 0.22) 1px, transparent 1px); background-size: 25% 25%; border-color: rgba(140, 170, 210, 0.35); border-radius: 6px; }
+.ncp-bx-solid { background: #34343b; border-color: transparent; box-shadow: 0 3px 0 #08080a; }
+.ncp-bx-solid svg { stroke-width: 3; }
+.ncp-bx-neon { background: #07070a; border-color: var(--settings-theme, #3366ff); box-shadow: 0 0 10px -3px var(--settings-theme, #3366ff); }
+.ncp-bx-neon svg { -webkit-filter: drop-shadow(0 0 3px var(--settings-theme, #3366ff)); filter: drop-shadow(0 0 3px var(--settings-theme, #3366ff)); }
+.ncp-bx-bare { background: transparent; border-color: transparent; }

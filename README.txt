@@ -3185,3 +3185,5 @@ notes-tab-quick-note: tab Notes baru (cari, pin, hapus, edit langsung) + tombol 
 notes-visibility-fix: Notes tab: latar kotak note dan kotak catat cepat pakai token Multi Tool (--surface-solid, --field-bg) karena color-mix() tidak jalan di CEP lama (latar jadi transparan, teks tak terbaca); kotak centang diganti switch-row bawaan Multi Tool. css/mt-notes.css v=4, js/mt-notes.js v=3
 
 notes-handle: tombol catat cepat jadi pegangan tipis menempel di tepi sidebar (redup, melebar saat hover/fokus/buka); otomatis naik ke slot kosong bila bertabrakan dengan lingkaran Color Palette / Shape (dicek lagi setelah lingkaran diseret). css/mt-notes.css v=5, js/mt-notes.js v=4
+
+notes-handle-flush: pegangan quick note menempel rapat ke tepi sidebar (kiri/kanan, tanpa celah; gaya dikunci karena tema menimpa tombol); cek tabrakan dengan lingkaran Color/Shape diulang tiap 0,5 detik dan memakai jarak dua arah. css/mt-notes.css v=6, js/mt-notes.js v=5

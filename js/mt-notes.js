@@ -167,7 +167,7 @@
     var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, base = (up ? 4.7 : 0.7) * rem, step = 3.3 * rem, h = fabBtn.offsetHeight || 42, vh = window.innerHeight || 600, k, b = base;
     var rings = document.querySelectorAll('[class*="-fab-ring"], .cw-fab, .sh-fab'), rs = [], i;
     for (i = 0; i < rings.length; i++) { var q = rings[i].getBoundingClientRect(); if (q.width > 10) { rs.push(q); } }
-    var left = fabBtn.getBoundingClientRect(), L = left.left - 6, R = left.left + 1.9 * rem + 6;
+    var left = fabBtn.getBoundingClientRect(), L = left.left - 1.9 * rem - 6, R = left.right + 1.9 * rem + 6;   // the handle grows toward the content on hover
     for (k = 0; k < 6; k++) {
       b = base + k * step; var top = vh - b - h, bot = vh - b, hit = false;
       for (i = 0; i < rs.length; i++) { if (rs[i].right > L && rs[i].left < R && rs[i].bottom > top - 6 && rs[i].top < bot + 6) { hit = true; break; } }
@@ -230,6 +230,7 @@
     window.addEventListener("resize", function () { place(); });
     document.addEventListener("pointerup", function () { setTimeout(function () { place(); }, 60); }, true);   // a circle may have been dragged
     setTimeout(function () { place(); }, 400);
+    setInterval(function () { if (!document.hidden && fabBtn && !fabBtn.hidden) { place(); } }, 500);   // circles appear/move after the tab is drawn
   }
 
   document.addEventListener("mt-notes-changed", function (e) {

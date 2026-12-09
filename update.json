@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.292",
-    "changelog":  "- Update 1.8.292",
+    "latest_version":  "1.8.293",
+    "changelog":  "- Update 1.8.293",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -144,7 +144,7 @@
                   },
                   {
                       "path":  "css/mt-notes.css",
-                      "sha256":  "09a7f953532787aafb0641b0635435fcf1bc3457a47994db21daabb167f5079b"
+                      "sha256":  "60145455f2f91551dd7f87f20068319b0ed5837d240677358093fbd4f4d52800"
                   },
                   {
                       "path":  "css/mt-palette-grid.css",
@@ -296,7 +296,7 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "7a16ced7eb1ebfb3770ec7cd619d069a1d559b7057ac01cf6b9d53610e4f4cca"
+                      "sha256":  "e44ed7e971a1dd9998443d2219dad2d327338331b6e3f85770394cb803d4a690"
                   },
                   {
                       "path":  "html/settings.html",
@@ -400,7 +400,7 @@
                   },
                   {
                       "path":  "js/mt-notes.js",
-                      "sha256":  "b6361416b0fa1dd578ff5c17698c546d9243879be5e27268efc6645945ef2e60"
+                      "sha256":  "1cb613d660dbea2d882b8582b2621f10603a1d4386398397c3d5384a46d5b9b2"
                   },
                   {
                       "path":  "js/mt-palette-grid.js",
@@ -860,7 +860,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "fd084d5662a97596cb75e8c15e1244e1500f51015bda0be5b3b2cf3f39cdf49c"
+                      "sha256":  "c77fd0cfd905f7458071f34cc251d1dd55bda704d236f1d639503f94219b19ef"
                   }
               ]
 }

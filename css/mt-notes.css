@@ -3,7 +3,9 @@
    html[data-reduce-motion="true"]. Data: js/mt-notes.js (one list shared with the idle screen). */
 .nt2 {
   --nt-ease: var(--smooth, cubic-bezier(0.22, 1, 0.36, 1));
-  --nt-field: color-mix(in srgb, var(--text) 7%, transparent);
+  --nt-field: var(--field-bg, rgba(0, 0, 0, 0.28));   /* no color-mix: older CEP Chromium drops the whole rule */
+  --nt-card: var(--surface-solid, #1e1e24);
+  --nt-card-hi: var(--surface-hover-solid, #272730);
   display: flex; flex-direction: column; min-width: 0;
 }
 .nt2 :where(button) { font: inherit; color: inherit; }
@@ -33,7 +35,7 @@
 
 .nt2-list { list-style: none; margin: 0; padding: 0 0 .5rem; display: flex; flex-direction: column; gap: .4rem; }
 .nt2-row {
-  position: relative; border-radius: 10px; background: var(--nt-field); padding: .35rem .35rem .45rem .7rem;
+  position: relative; border-radius: var(--radius-card, 10px); background: var(--nt-card); box-shadow: var(--shadow-card, none); padding: .35rem .35rem .45rem .7rem;
   transition: background .16s ease, box-shadow .22s var(--nt-ease);
 }
 .nt2-row::before {
@@ -41,7 +43,7 @@
   transform: scaleY(0); transition: transform .3s var(--nt-ease);
 }
 .nt2-row.is-pinned::before, .nt2-row:focus-within::before { transform: scaleY(1); }
-.nt2-row:focus-within { background: color-mix(in srgb, var(--text) 10%, transparent); }
+.nt2-row:focus-within, .nt2-row:hover { background: var(--nt-card-hi); }
 .nt2-head { display: flex; align-items: center; gap: .15rem; min-height: 1.5rem; }
 .nt2-time { flex: 1; min-width: 0; font-size: .62rem; color: var(--text-faint); font-variant-numeric: tabular-nums; }
 .nt2-ib {
@@ -49,7 +51,7 @@
   color: var(--text-faint); transition: color .16s ease, background .16s ease, transform .16s var(--nt-ease), opacity .16s ease;
 }
 .nt2-ib svg { width: .85rem; height: .85rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.nt2-ib:hover { color: var(--text); background: color-mix(in srgb, var(--text) 8%, transparent); }
+.nt2-ib:hover { color: var(--text); background: var(--nt-card-hi); }
 .nt2-ib:active { transform: scale(.88); }
 .nt2-del:hover { color: var(--danger, #ff6b6b); }
 .nt2-row:not(:hover):not(:focus-within) .nt2-del { opacity: 0; }
@@ -67,33 +69,32 @@
 .nt2-empty[hidden] { display: none; }
 .nt2-foot { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .25rem .2rem 0; font-size: .66rem; color: var(--text-faint); }
 .nt2-count { font-variant-numeric: tabular-nums; }
-.nt2-sw { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; color: var(--text-dim); }
-.nt2-sw input { accent-color: var(--accent-strong); margin: 0; }
+.nt2-switch { margin-top: .6rem; }
 .nt2-sync { margin: .15rem .2rem 0; font-size: .62rem; color: var(--text-faint); }
 
 /* ---------- quick-note button + box (bottom left of the panel, next to the sidebar) ---------- */
 .nt-fab {
-  position: fixed; z-index: 40; left: calc(var(--sidebar-w, 3.75rem) + .7rem); bottom: .7rem; width: 2.3rem; height: 2.3rem; border-radius: 50%;
-  display: grid; place-items: center; border: 0; cursor: pointer; background: var(--accent-strong); color: var(--on-accent);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, .35); transition: transform .22s var(--smooth, cubic-bezier(0.22, 1, 0.36, 1)), filter .16s ease;
+  /* low-profile handle glued to the sidebar edge: thin and dim, grows on hover/focus/open. js/mt-notes.js sets "bottom" (dock + free slot). */
+  position: fixed; z-index: 40; left: calc(var(--sidebar-w, 3.75rem) + .15rem); bottom: .7rem; width: .95rem; height: 2.6rem; padding: 0;
+  border-radius: 0 12px 12px 0; display: grid; place-items: center; border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08)); border-left: 0; cursor: pointer;
+  background: var(--surface-solid, #1e1e24); color: var(--text-dim); opacity: .6; overflow: hidden;
+  transition: width .24s var(--smooth, cubic-bezier(0.22, 1, 0.36, 1)), opacity .2s ease, color .2s ease, background .2s ease;
 }
 .nt-fab[hidden], .nt-quick[hidden] { display: none; }
-.nt-fab svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.nt-fab:hover { filter: brightness(1.08); transform: translateY(-1px); }
-.nt-fab:active { transform: scale(.92); }
+.nt-fab svg { width: .72rem; height: .72rem; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: width .24s ease, height .24s ease; }
+.nt-fab:hover, .nt-fab:focus-visible, .nt-fab[aria-expanded="true"] { width: 1.9rem; opacity: 1; color: var(--accent-strong); background: var(--surface-hover-solid, #272730); }
+.nt-fab:hover svg, .nt-fab:focus-visible svg, .nt-fab[aria-expanded="true"] svg { width: .95rem; height: .95rem; }
+.nt-fab:active { opacity: .85; }
 .nt-fab:focus-visible, .nt-quick-save:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
-.nt-fab[aria-expanded="true"] { filter: brightness(.92); }
-.nt-fab.is-raised { bottom: 4.7rem; }
-.nt-quick.is-raised { bottom: 7.5rem; }
 .nt-quick {
   position: fixed; z-index: 41; left: calc(var(--sidebar-w, 3.75rem) + .7rem); right: .7rem; bottom: 3.5rem; max-width: 22rem; box-sizing: border-box; padding: .55rem;
-  background: var(--surface, var(--bg)); color: var(--text); border-radius: 14px; border: 1px solid var(--border);
+  background: var(--surface-solid, #1e1e24); color: var(--text); border-radius: 14px; border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.14));
   box-shadow: 0 10px 30px rgba(0, 0, 0, .45); animation: nt-pop .22s var(--smooth, cubic-bezier(0.22, 1, 0.36, 1));
 }
 @keyframes nt-pop { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
 .nt-quick-ta {
   display: block; width: 100%; box-sizing: border-box; resize: none; min-height: 3.6rem; max-height: 220px; padding: .5rem .6rem; border-radius: 9px;
-  background: color-mix(in srgb, var(--text) 7%, transparent); border: 0; outline: 0; box-shadow: none; color: var(--text); font: inherit; font-size: .8rem; line-height: 1.5;
+  background: var(--nt-field); border: 0; outline: 0; box-shadow: none; color: var(--text); font: inherit; font-size: .8rem; line-height: 1.5;
 }
 .nt-quick-ta:focus { box-shadow: 0 0 0 2px var(--accent-soft), 0 0 0 1px var(--accent-strong) inset; }
 .nt-quick-ta::placeholder { color: var(--text-faint); }
@@ -108,11 +109,12 @@
 .nt-quick-save:hover:not(:disabled) { filter: brightness(1.08); }
 .nt-quick-save:active:not(:disabled) { transform: scale(.95); }
 .nt-quick-save:disabled { opacity: .4; cursor: default; }
-:root[data-nav="right"] .nt-fab, :root[data-nav="right"] .nt-quick { left: .7rem; }
+:root[data-nav="right"] .nt-fab { left: auto; right: calc(var(--sidebar-w, 3.75rem) + .15rem); border-radius: 12px 0 0 12px; border-left: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08)); border-right: 0; }
+:root[data-nav="right"] .nt-quick { left: .7rem; right: calc(var(--sidebar-w, 3.75rem) + .7rem); }
 html[data-reduce-motion="true"] .nt-quick, html[data-reduce-motion="true"] .nt-fab, html[data-reduce-motion="true"] .nt2-row::before { animation: none; transition: none; }
 
 /* beat the global input/textarea skin (pill background, radius, ring) */
 .nt2 .nt2-search input[type="text"] { background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; height: 100% !important; }
 .nt2 .nt2-row .nt2-ta { background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 .35rem 0 0 !important; }
-.nt-quick .nt-quick-ta { border-radius: 9px !important; border: 0 !important; background: color-mix(in srgb, var(--text) 7%, transparent) !important; }
+.nt-quick .nt-quick-ta { border-radius: 9px !important; border: 0 !important; background: var(--nt-field) !important; }
 .nt-quick .nt-quick-ta:focus { box-shadow: 0 0 0 2px var(--accent-soft), 0 0 0 1px var(--accent-strong) inset !important; }

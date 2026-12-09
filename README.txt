@@ -3181,3 +3181,7 @@ neucurve-box-style (NeuCurve: opsi gaya kotak graph preset)
 neucurve-curve-endpoints: ikon kurva preset card dapat titik awal (cincin) dan titik akhir (isi); neucurve/assets/index.js, index.html v=21
 
 notes-tab-quick-note: tab Notes baru (cari, pin, hapus, edit langsung) + tombol bulat catat cepat (kiri bawah, Ctrl+Enter simpan, bisa dimatikan di tab Notes). Satu daftar note dengan kartu Notes di idle screen (mtx.noteList; event mt-notes-changed). Batas naik: 30 note, 1000 huruf. File: js/mt-notes.js, css/mt-notes.css, js/mt-idle-focus.js v=20, js/main.js v=119, html/index.html
+
+notes-visibility-fix: Notes tab: latar kotak note dan kotak catat cepat pakai token Multi Tool (--surface-solid, --field-bg) karena color-mix() tidak jalan di CEP lama (latar jadi transparan, teks tak terbaca); kotak centang diganti switch-row bawaan Multi Tool. css/mt-notes.css v=4, js/mt-notes.js v=3
+
+notes-handle: tombol catat cepat jadi pegangan tipis menempel di tepi sidebar (redup, melebar saat hover/fokus/buka); otomatis naik ke slot kosong bila bertabrakan dengan lingkaran Color Palette / Shape (dicek lagi setelah lingkaran diseret). css/mt-notes.css v=5, js/mt-notes.js v=4

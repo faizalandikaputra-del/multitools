@@ -61,8 +61,8 @@
       '<p class="nt2-empty" id="nt2-empty" hidden></p>' +
       '<div class="nt2-foot">' +
         '<span class="nt2-count" id="nt2-count"></span>' +
-        '<label class="nt2-sw"><input type="checkbox" id="nt2-fab" data-no-restore=""><span class="nt2-sw-t">Quick note button</span></label>' +
       "</div>" +
+      '<label class="switch-row nt2-switch" for="nt2-fab"><span>Quick note button</span><input type="checkbox" id="nt2-fab" data-no-restore=""><span class="switch-track"></span></label>' +
       '<p class="nt2-sync">Same notes as the idle screen.</p>';
     var ul = wrap.querySelector("#nt2-list"), empty = wrap.querySelector("#nt2-empty"), count = wrap.querySelector("#nt2-count"),
         search = wrap.querySelector("#nt2-search"), clear = wrap.querySelector("#nt2-clear"), add = wrap.querySelector("#nt2-new"), fab = wrap.querySelector("#nt2-fab");
@@ -157,9 +157,23 @@
     if (!fabBtn) { return; }
     var off = ls("noteFab") === "0" || document.body.classList.contains("is-idle") || !!document.querySelector("#panel .nt2");
     var up = !!$("main") && $("main").classList.contains("is-solid-tab");   // Expression Code / Animation Presets have a dock at the bottom
-    fabBtn.classList.toggle("is-raised", up); if (quick) { quick.classList.toggle("is-raised", up); }
-    fabBtn.hidden = off; if (off) { closeQuick(); }
+    fabBtn.hidden = off; if (off) { closeQuick(); } else { place(up); }
     if (tabState && tabState.wrap.isConnected) { var c = tabState.wrap.querySelector("#nt2-fab"); if (c) { c.checked = ls("noteFab") !== "0"; } }
+  }
+  // Keep the handle clear of the floating circles on Color Palette and Shape (they can be dragged anywhere): try slots going up the sidebar edge.
+  function place(up) {
+    if (!fabBtn || fabBtn.hidden) { return; }
+    if (typeof up !== "boolean") { up = !!$("main") && $("main").classList.contains("is-solid-tab"); }
+    var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, base = (up ? 4.7 : 0.7) * rem, step = 3.3 * rem, h = fabBtn.offsetHeight || 42, vh = window.innerHeight || 600, k, b = base;
+    var rings = document.querySelectorAll('[class*="-fab-ring"], .cw-fab, .sh-fab'), rs = [], i;
+    for (i = 0; i < rings.length; i++) { var q = rings[i].getBoundingClientRect(); if (q.width > 10) { rs.push(q); } }
+    var left = fabBtn.getBoundingClientRect(), L = left.left - 6, R = left.left + 1.9 * rem + 6;
+    for (k = 0; k < 6; k++) {
+      b = base + k * step; var top = vh - b - h, bot = vh - b, hit = false;
+      for (i = 0; i < rs.length; i++) { if (rs[i].right > L && rs[i].left < R && rs[i].bottom > top - 6 && rs[i].top < bot + 6) { hit = true; break; } }
+      if (!hit) { break; }
+    }
+    fabBtn.style.bottom = b + "px"; if (quick) { quick.style.bottom = (b + h + 8) + "px"; }
   }
   function updateQuick() {
     var A = api(), v = quickTa.value, full = A && A.read().length >= A.max;
@@ -213,6 +227,9 @@
     var mn = $("main"); if (mn) { try { new MutationObserver(applyFab).observe(mn, { attributes: true, attributeFilter: ["class"] }); } catch (e4) { } }
     var pn = $("panel"); if (pn) { try { new MutationObserver(applyFab).observe(pn, { childList: true }); } catch (e3) { } }
     applyFab();
+    window.addEventListener("resize", function () { place(); });
+    document.addEventListener("pointerup", function () { setTimeout(function () { place(); }, 60); }, true);   // a circle may have been dragged
+    setTimeout(function () { place(); }, 400);
   }
 
   document.addEventListener("mt-notes-changed", function (e) {

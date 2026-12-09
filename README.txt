@@ -3177,3 +3177,7 @@ neucurve-box-style (NeuCurve: opsi gaya kotak graph preset)
   - Hasil: NeuCurve Settings > Behavior > Preset Cards > "Box Style": Classic (lama, bawaan), Axes (hanya dua garis sumbu), Paper (kertas grafik 4 x 4), Solid (kotak terisi timbul, garis sedikit tebal), Neon (kotak hitam, garis bercahaya, tepi UI Color), Bare (tanpa kotak). Kunci neucurve_boxStyle, ikut tombol Reset grup Preset Cards. Card Corners, Grid/List/Compact, dan slider kolom tetap berlaku (Axes memakai sudut sendiri).
   - File: neucurve/nc-boxstyle.css (baru ?v=1), neucurve/index.html, nc-view.js ?v=7, settings.html, nc-pro-settings.js ?v=7, nc-pro-settings.css ?v=3. Tanpa panggilan host, tanpa timer baru.
   - Uji (Chromium, CEP tiruan, neucurve/index.html dan settings.html): enam gaya tampil, pilihan di Settings langsung mengubah tab dan bertahan setelah reload, Reset kembali ke Classic, Card Corners, List, Compact, tema terang (kelas dipaksa), lebar 230 dan 320 tanpa scroll samping, tanpa error. Belum diuji di After Effects asli.
+
+neucurve-curve-endpoints: ikon kurva preset card dapat titik awal (cincin) dan titik akhir (isi); neucurve/assets/index.js, index.html v=21
+
+notes-tab-quick-note: tab Notes baru (cari, pin, hapus, edit langsung) + tombol bulat catat cepat (kiri bawah, Ctrl+Enter simpan, bisa dimatikan di tab Notes). Satu daftar note dengan kartu Notes di idle screen (mtx.noteList; event mt-notes-changed). Batas naik: 30 note, 1000 huruf. File: js/mt-notes.js, css/mt-notes.css, js/mt-idle-focus.js v=20, js/main.js v=119, html/index.html

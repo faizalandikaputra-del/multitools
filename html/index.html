@@ -109,6 +109,7 @@
   <link rel="stylesheet" href="../css/mt-preset-layout.css?v=6">
   <!-- hover-stable.css must stay the LAST stylesheet: removes the hover lift that made the cursor flicker on button edges -->
   <link rel="stylesheet" href="../css/mt-expr-layout.css?v=7">
+  <link rel="stylesheet" href="../css/mt-notes.css?v=3">
   <link rel="stylesheet" href="../css/mt-expr-catdrop.css?v=1">
   <link rel="stylesheet" href="../css/hover-stable.css?v=2">
   <!-- Compatibility shim for old CEP hosts (CEP 10 / Chromium 74, i.e. AE 2021).
@@ -185,6 +186,9 @@
         </button>
         <button class="tab" role="tab" aria-selected="false" data-tab="textflex" aria-label="Animator Text">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5h16v2M8 5v14M6 19h4M15 11v8M13 19h4M14 11h5"/></svg>
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="notes" aria-label="Notes">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14 3v5h5M9.5 12.5h6M9.5 16.5h4"/></svg>
         </button>
         <button class="tab" role="tab" aria-selected="false" data-tab="curve" aria-label="Curve">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -638,7 +642,7 @@
         <p class="field-note" id="idle-timer-sound-note" data-mirror></p>
         <div class="field-row idle-message-row">
           <label class="field-label" for="idle-notes">Notes</label>
-          <textarea class="idle-message-input idle-notes-input" id="idle-notes" rows="3" maxlength="400" placeholder="Your first note on the idle screen"></textarea>
+          <textarea class="idle-message-input idle-notes-input" id="idle-notes" rows="3" maxlength="1000" placeholder="Your first note on the idle screen"></textarea>
         </div>
         <span class="field-label">Daily list</span>
           <div class="idle-todo-edit">
@@ -798,7 +802,7 @@
   <script src="../js/mt-pro.js?v=3"></script>
   <script src="../js/mt-shape-data.js?v=1"></script>
   <script src="../js/mt-shape.js?v=5"></script>
-  <script src="../js/main.js?v=118"></script>
+  <script src="../js/main.js?v=119"></script>
   <script src="../js/mt-loader.js?v=1"></script>
   <script src="../js/mt-curve-top.js?v=2"></script>
   <script src="../js/mt-smooth.js?v=4"></script>
@@ -810,7 +814,8 @@
   <!-- Auto updater: needs the DOM above + Node. Loaded after main.js so the toast element and tabs exist. -->
   <script src="../js/mt-updater.js?v=18"></script>
   <!-- Settings now open in their own window (html/settings.html). The controls stay in #settings-modal; this pair keeps them in sync. Must load after main.js and mt-updater.js. -->
-  <script src="../js/mt-idle-focus.js?v=19"></script>
+  <script src="../js/mt-idle-focus.js?v=20"></script>
+  <script src="../js/mt-notes.js?v=2"></script>
   <script src="../js/mt-idle-adjust.js?v=24"></script>
   <script src="../js/mt-settings-bus.js?v=5"></script>
   <script src="../js/mt-settings-remote.js?v=8"></script>

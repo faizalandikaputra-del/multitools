@@ -230,10 +230,10 @@
       if (t) { set("todo" + i, t); } else { del("todo" + i); }
       if (t && it.d) { set("todoDone" + i, "1"); } else { del("todoDone" + i); }
     }
-    if (f.notes) { set("notes", String(f.notes).slice(0, 400)); } else { del("notes"); }
+    if (f.notes) { set("notes", String(f.notes).slice(0, NOTE_LEN)); } else { del("notes"); }
     if (Array.isArray(f.noteList)) {
       set("noteList", JSON.stringify(f.noteList.slice(0, NOTES_MAX)));
-      set("notes", f.noteList[0] ? String(f.noteList[0].t || "").slice(0, 400) : "");
+      set("notes", f.noteList[0] ? String(f.noteList[0].t || "").slice(0, NOTE_LEN) : "");
     }
     if (Array.isArray(f.alarms)) { set("alarms", JSON.stringify(f.alarms.slice(0, AL_MAX))); }
     if (f.day) { set("todoDay", f.day); }
@@ -553,7 +553,7 @@
     }
 
     var notes = $("idle-notes");
-    if (notes) { notes.value = get("notes") || ""; notes.addEventListener("input", function () { setFirstNote(notes.value.slice(0, 400)); renderLists(); }); }
+    if (notes) { notes.value = get("notes") || ""; notes.addEventListener("input", function () { setFirstNote(notes.value.slice(0, NOTE_LEN)); renderLists(); }); }
     for (i = 1; i <= TODOS; i++) { bindTodo(i); }
   }
   function bindTodo(i) {
@@ -755,14 +755,23 @@
   }
 
   // ================= notes (several; the first one is the note edited in Settings) =================
-  var NOTES_MAX = 8, noteKey = null;
+  var NOTES_MAX = 30, NOTE_LEN = 1000, noteKey = null;
   function readNotes() {
     var raw = get("noteList"), a = null;
     if (raw !== null && raw !== undefined) { try { a = JSON.parse(raw); } catch (e) { a = null; } }
     if (!Array.isArray(a)) { var old = get("notes") || ""; a = old.trim() ? [{ id: "n0", t: old }] : []; }   // the single note from older versions
-    return a.filter(function (n) { return n && n.id; }).map(function (n) { return { id: String(n.id), t: String(n.t || "").slice(0, 400) }; });
+    return a.filter(function (n) { return n && n.id; }).map(function (n) { return { id: String(n.id), t: String(n.t || "").slice(0, NOTE_LEN), u: +n.u || 0, p: n.p ? 1 : 0 }; });
   }
-  function writeNotes(a) { a = a.slice(0, NOTES_MAX); set("noteList", JSON.stringify(a)); set("notes", a.length ? a[0].t : ""); persist(); }
+  function writeNotes(a, src) {
+    a = a.slice(0, NOTES_MAX); set("noteList", JSON.stringify(a)); set("notes", a.length ? a[0].t : ""); persist();
+    try { document.dispatchEvent(new CustomEvent("mt-notes-changed", { detail: { src: src || "idle" } })); } catch (eEv) { }   // the Notes tab and the quick-note box listen
+  }
+  // One note list for the idle screen, the Notes tab and the quick-note box (js/mt-notes.js). Keys: mtx.noteList, mtx.notes (first note).
+  window.__mtNoteApi = { read: readNotes, write: writeNotes, newId: function (n) { return newId(n || 0); }, max: NOTES_MAX, len: NOTE_LEN };
+  document.addEventListener("mt-notes-changed", function (e) {
+    if (e && e.detail && e.detail.src === "idle") { return; }
+    noteKey = null; renderNotes(); syncNotesModal();
+  });
   function setFirstNote(v) {
     var list = readNotes();
     if (list.length) { list[0].t = v; } else if (v) { list.push({ id: newId(0), t: v }); } else { return; }
@@ -776,7 +785,7 @@
   function buildNote(n) {
     var li = document.createElement("li"), ta = document.createElement("textarea");
     li.className = "nt-item"; li.setAttribute("data-id", n.id);
-    ta.className = "ic-textarea nt-text"; ta.rows = 1; ta.maxLength = 400; ta.placeholder = "Write a note"; ta.setAttribute("aria-label", "Note");
+    ta.className = "ic-textarea nt-text"; ta.rows = 1; ta.maxLength = NOTE_LEN; ta.placeholder = "Write a note"; ta.setAttribute("aria-label", "Note");
     li.appendChild(ta); li.appendChild(btn("ic-del nt-del", "Delete note", ICON_X));
     return li;
   }
@@ -813,14 +822,14 @@
       try { if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); } } catch (e) { }
       list = readNotes();                                   // a blur may have dropped an empty note
       if (list.length >= NOTES_MAX) { return; }
-      var n = { id: newId(list.length), t: "" };
+      var n = { id: newId(list.length), t: "", u: Date.now(), p: 0 };
       list.push(n); writeNotes(list); noteKey = null; renderNotes();
       var ta = el.noteList.lastChild ? el.noteList.lastChild.firstChild : null;
       if (ta) { ta.focus(); try { ta.parentNode.scrollIntoView({ block: "nearest" }); } catch (e2) { } }
     });
     el.noteList.addEventListener("input", function (e) {
       var ta = e.target, id = noteOf(ta); if (!id || ta.tagName !== "TEXTAREA") { return; }
-      var list = readNotes(), k; for (k = 0; k < list.length; k++) { if (list[k].id === id) { list[k].t = ta.value.slice(0, 400); break; } }
+      var list = readNotes(), k; for (k = 0; k < list.length; k++) { if (list[k].id === id) { list[k].t = ta.value.slice(0, NOTE_LEN); list[k].u = Date.now(); break; } }
       if (k < list.length) { writeNotes(list); syncNotesModal(); }
       fit(ta);
     });

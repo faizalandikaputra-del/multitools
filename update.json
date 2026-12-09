@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.291",
-    "changelog":  "- Update 1.8.291",
+    "latest_version":  "1.8.292",
+    "changelog":  "- Update 1.8.292",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -141,6 +141,10 @@
                   {
                       "path":  "css/mt-newtools.css",
                       "sha256":  "348e4a2dcedc53c3ddde23a49d159f68a3f82765e1f80abb3389f4e89f48d9a4"
+                  },
+                  {
+                      "path":  "css/mt-notes.css",
+                      "sha256":  "09a7f953532787aafb0641b0635435fcf1bc3457a47994db21daabb167f5079b"
                   },
                   {
                       "path":  "css/mt-palette-grid.css",
@@ -292,7 +296,7 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "5c74bdb6c7fc8aa7bfb00b351715e9f9dd3408c9babb409e9d0af56b26146ec5"
+                      "sha256":  "7a16ced7eb1ebfb3770ec7cd619d069a1d559b7057ac01cf6b9d53610e4f4cca"
                   },
                   {
                       "path":  "html/settings.html",
@@ -312,7 +316,7 @@
                   },
                   {
                       "path":  "js/main.js",
-                      "sha256":  "25fcbdddbb4b0e00ddb3bed9f4dffbc3f64c5120d3cab7fac0d68f6c2184dc89"
+                      "sha256":  "d31e5821e438b4e3caf6c08076173fa0f5927c4c556536ad76710ed328cf3b71"
                   },
                   {
                       "path":  "js/mt-anim.js",
@@ -360,7 +364,7 @@
                   },
                   {
                       "path":  "js/mt-idle-focus.js",
-                      "sha256":  "93652eb377293c9216e02572e1aec10479e1e68018472c2a75c0af2f053a5ae1"
+                      "sha256":  "b2e6785c75b6169a3cb6a1e4ee3c5e56a6dc365bb31f95a6c3ad0113a46e562f"
                   },
                   {
                       "path":  "js/mt-idle-roll.js",
@@ -393,6 +397,10 @@
                   {
                       "path":  "js/mt-newtools.js",
                       "sha256":  "50dc0682ed1d26ae747ffbdb6fd538eb9510194b79a454c38056f1a771125537"
+                  },
+                  {
+                      "path":  "js/mt-notes.js",
+                      "sha256":  "b6361416b0fa1dd578ff5c17698c546d9243879be5e27268efc6645945ef2e60"
                   },
                   {
                       "path":  "js/mt-palette-grid.js",
@@ -508,7 +516,7 @@
                   },
                   {
                       "path":  "neucurve/assets/index.js",
-                      "sha256":  "b302186733aa4e019b24bf98c889a8b69fd63d6e54d4a3e1ca2fff4a2285a34e"
+                      "sha256":  "e75a7da928393f2a30183090a3e5dae83de194f64b5dc68942ec3c715fef576d"
                   },
                   {
                       "path":  "neucurve/CSInterface.js",
@@ -516,7 +524,7 @@
                   },
                   {
                       "path":  "neucurve/index.html",
-                      "sha256":  "7241c78d823107a756edf123cec7190b55ee9371f9653e48fe0a06c0040755bc"
+                      "sha256":  "40433d755e8264e612b5221ccd31c8eae0ad6cb23dc7509a08928df7b586666a"
                   },
                   {
                       "path":  "neucurve/nc-apply-glow.css",
@@ -852,7 +860,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "668c5a7483943f807c9e10a939765c979ede795de9c860063e71f3f23f331794"
+                      "sha256":  "fd084d5662a97596cb75e8c15e1244e1500f51015bda0be5b3b2cf3f39cdf49c"
                   }
               ]
 }

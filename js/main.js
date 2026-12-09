@@ -47,6 +47,12 @@
       tools: [],
       custom: "exprCode"
     },
+    "notes": {
+      title: "Notes",
+      hint: "",
+      tools: [],
+      custom: "notesTab"
+    },
     "presets": {
       title: "Animation Presets",
       hint: "",
@@ -5277,6 +5283,8 @@
       built = window.MTShapeTab ? window.MTShapeTab.render() : renderInfo();   // js/mt-shape.js
     } else if (cfg.custom === "exprCode") {
       built = ExprCode.render();
+    } else if (cfg.custom === "notesTab") {
+      built = window.MTNotesTab ? window.MTNotesTab.render() : renderInfo();   // js/mt-notes.js
     } else if (cfg.custom === "presets") {
       built = Presets.render();
     } else if (cfg.custom === "utilityTools") {

@@ -3191,3 +3191,5 @@ notes-handle-flush: pegangan quick note menempel rapat ke tepi sidebar (kiri/kan
 nc-modes-name-motion: animasi ganti mode graph NeuCurve diperbaiki: lebar tab dianimasikan (flex-grow), nama mode memudar masuk/keluar (bukan muncul mendadak), thumb dilacak tiap frame sampai mendarat bersama tab, kotak ganda milik tab aktif dimatikan. neucurve/nc-modes.css v=5, nc-modes.js v=3
 
 palette-list-motion: tab Color Palette layout List: hover = bar membesar halus, kilau menyapu sekali, hex bergeser dan melebar; klik = bar menekan, riak dari titik klik, cincin pilihan membal masuk. css/mt-palette-layout.css v=3, js/mt-palette-layout.js v=2 (hanya layout list; animasi mati bila Animations off)
+
+[card-look] Klik kanan kotak di Animation Presets / Expression Code / Notes: Set background image, Remove, Label color (8 warna + custom + none). Gambar disalin ke Documents/MyMultitoolExtension/Backgrounds dan aslinya dicadangkan ke Backups/card-media. Data: mtx.cardLook. File: js/mt-card-look.js, css/mt-card-look.css.

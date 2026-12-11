@@ -1,0 +1,41 @@
+/* Multi Tool - mt-card-look.css  (right-click look for Animation Presets / Expression Code / Notes boxes)
+   No color-mix(): old CEP Chromium drops the whole declaration. Colors come in as --cl-rgb ("r,g,b"). */
+html #panel .pz-row.cl-lab, html #panel .xc-row.cl-lab, html #panel .nt2-row.cl-lab,
+html #panel .pz-row.cl-img, html #panel .xc-row.cl-img, html #panel .nt2-row.cl-img {
+  background-repeat: no-repeat !important; background-size: cover !important; background-position: center !important;
+}
+/* label color: tinted left part + solid left bar */
+html #panel .pz-row.cl-lab, html #panel .xc-row.cl-lab, html #panel .nt2-row.cl-lab {
+  background-image: linear-gradient(90deg, rgba(var(--cl-rgb), .26) 0, rgba(var(--cl-rgb), .08) 45%, rgba(var(--cl-rgb), 0) 80%) !important;
+  box-shadow: inset 4px 0 0 rgb(var(--cl-rgb)) !important;
+}
+/* background image: dark scrim keeps the text readable on any picture */
+html #panel .pz-row.cl-img, html #panel .xc-row.cl-img, html #panel .nt2-row.cl-img {
+  background-image: linear-gradient(rgba(12,14,18,.38), rgba(12,14,18,.56)), var(--cl-img) !important;
+  --text: #f1f3f6; --text-dim: #cfd4dc; --text-faint: #a9b0bb; color: #f1f3f6;
+}
+html #panel .pz-row.cl-img.cl-lab, html #panel .xc-row.cl-img.cl-lab, html #panel .nt2-row.cl-img.cl-lab {
+  background-image: linear-gradient(90deg, rgba(var(--cl-rgb), .34) 0, rgba(var(--cl-rgb), .08) 50%, rgba(var(--cl-rgb), 0) 85%), linear-gradient(rgba(12,14,18,.38), rgba(12,14,18,.56)), var(--cl-img) !important;
+}
+html #panel .nt2-row.cl-img textarea { background: rgba(12,14,18,.42) !important; color: #f1f3f6 !important; }
+
+/* menu */
+html .cl-menu { min-width: 208px; }
+html .cl-menu .ctx-item:disabled { opacity: .4; cursor: default; }
+.cl-sep { height: 1px; margin: 4px 6px; background: var(--border); }
+.cl-cap { padding: 4px 12px 2px; font-size: .72rem; color: var(--text-faint); }
+.cl-sw { display: flex; flex-wrap: wrap; padding: 4px 8px 8px; }
+html .cl-menu .cl-dot {
+  position: relative; box-sizing: border-box; width: 20px; height: 20px; min-width: 20px; padding: 0; margin: 3px;
+  border-radius: 50%; border: 2px solid transparent; box-shadow: 0 0 0 1px rgba(0,0,0,.35); cursor: pointer; overflow: hidden;
+  transition: transform .14s var(--smooth, ease), border-color .14s;
+}
+html .cl-menu .cl-dot:hover { transform: scale(1.18); }
+html .cl-menu .cl-dot:focus-visible { outline: 2px solid var(--accent-strong, #5ea1ff); outline-offset: 2px; }
+html .cl-menu .cl-dot.is-on { border-color: var(--text); }
+html .cl-menu .cl-custom { background: conic-gradient(#ff5e5e, #ffd25e, #00e676, #5ea1ff, #a85eff, #ff5e5e); }
+html .cl-menu .cl-custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+html .cl-menu .cl-none { background: var(--surface-solid, #222); }
+html .cl-menu .cl-none::after { content: ""; position: absolute; left: 50%; top: -2px; width: 2px; height: 20px; margin-left: -1px; background: #ff5e5e; transform: rotate(45deg); }
+html[data-reduce-motion="true"] .cl-menu .cl-dot { transition: none; }
+body.is-idle .cl-menu { display: none; }

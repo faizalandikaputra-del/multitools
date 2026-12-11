@@ -558,6 +558,7 @@
   // Small bridge for js/mt-pro.js (Settings profile): the tool table, the tile builder and the current tab.
   window.__MT = {
     TABS: TABS, buildTool: buildTool, toast: toast, runTool: runTool, Bridge: Bridge, Store: Store,
+    Node: Node,   // js/mt-card-look.js copies card background images with it (null without Node)
     toolImg: function (tabId, toolId) { return Store.get(imgKey(tabId, toolId)); },
     current: function () { return currentTab; },
     panel: function () { return panel; },

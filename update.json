@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.296",
-    "changelog":  "- Update 1.8.296",
+    "latest_version":  "1.8.297",
+    "changelog":  "- Update 1.8.297",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -49,6 +49,10 @@
                   {
                       "path":  "css/mt-boot.css",
                       "sha256":  "86fb4e075d5a3980cc188d1fa3baf5f8ab27d00f82f275caba90ba21b73736ad"
+                  },
+                  {
+                      "path":  "css/mt-card-look.css",
+                      "sha256":  "a6b7271e8575ded468511bb70aec7530f9c0fce652cc4dc7729270f892b122e3"
                   },
                   {
                       "path":  "css/mt-colorpicker.css",
@@ -296,7 +300,7 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "be65e71af7dc056d3dd87a5b56555e6f056efd07bf55a86083bfeecdba17928d"
+                      "sha256":  "93f075da489eba67198a2460dcf59310eeb269dbb65561867885b03d4d84f21e"
                   },
                   {
                       "path":  "html/settings.html",
@@ -316,7 +320,7 @@
                   },
                   {
                       "path":  "js/main.js",
-                      "sha256":  "d31e5821e438b4e3caf6c08076173fa0f5927c4c556536ad76710ed328cf3b71"
+                      "sha256":  "53d2cbfb29c98e17921a5e0874cde13221ba2d0768ac287fcb12a83f0209e080"
                   },
                   {
                       "path":  "js/mt-anim.js",
@@ -337,6 +341,10 @@
                   {
                       "path":  "js/mt-bg-preview.js",
                       "sha256":  "b987847839e6eaef4ecf3a9af529beedcb656361ffdc0b5ad6bac2e2bbc71862"
+                  },
+                  {
+                      "path":  "js/mt-card-look.js",
+                      "sha256":  "eade30567149c9d423656134e1123bced83a244ea0113135b6c3ec208350da20"
                   },
                   {
                       "path":  "js/mt-colorpicker.js",
@@ -860,7 +868,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "5491349030c080dfe209947ee8791bccae542d28ece72808e33be7b58e9b88bb"
+                      "sha256":  "c161edda24899ed9bebd25f6904dcaca24415f81206a24dca4939cf10f7678f5"
                   }
               ]
 }

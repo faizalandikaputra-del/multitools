@@ -37,6 +37,18 @@
     paint();
   }
 
+  // List layout: the click ripple starts where the pointer went down (css: .cp-rip::after). Delegated, no timers except the class clean-up.
+  document.addEventListener("pointerdown", function (e) {
+    if (root.getAttribute("data-cp-layout") !== "list" || e.button) { return; }
+    var t = e.target, chip = null;
+    while (t && t !== document) { if (t.classList && t.classList.contains("cp-chip")) { chip = t; break; } t = t.parentNode; }
+    if (!chip) { return; }
+    var r = chip.getBoundingClientRect();
+    chip.style.setProperty("--lx", Math.round(e.clientX - r.left) + "px"); chip.style.setProperty("--ly", Math.round(e.clientY - r.top) + "px");
+    chip.classList.remove("cp-rip"); void chip.offsetWidth; chip.classList.add("cp-rip");
+    clearTimeout(chip.__ripT); chip.__ripT = setTimeout(function () { chip.classList.remove("cp-rip"); }, 700);
+  }, true);
+
   apply();                                    // before the first paint: the tab never flashes the wrong layout
   window.MTCpLayout = { get: get, set: pick, reset: reset };
   if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", init); } else { init(); }

@@ -3189,3 +3189,5 @@ notes-handle: tombol catat cepat jadi pegangan tipis menempel di tepi sidebar (r
 notes-handle-flush: pegangan quick note menempel rapat ke tepi sidebar (kiri/kanan, tanpa celah; gaya dikunci karena tema menimpa tombol); cek tabrakan dengan lingkaran Color/Shape diulang tiap 0,5 detik dan memakai jarak dua arah. css/mt-notes.css v=6, js/mt-notes.js v=5
 
 nc-modes-name-motion: animasi ganti mode graph NeuCurve diperbaiki: lebar tab dianimasikan (flex-grow), nama mode memudar masuk/keluar (bukan muncul mendadak), thumb dilacak tiap frame sampai mendarat bersama tab, kotak ganda milik tab aktif dimatikan. neucurve/nc-modes.css v=5, nc-modes.js v=3
+
+palette-list-motion: tab Color Palette layout List: hover = bar membesar halus, kilau menyapu sekali, hex bergeser dan melebar; klik = bar menekan, riak dari titik klik, cincin pilihan membal masuk. css/mt-palette-layout.css v=3, js/mt-palette-layout.js v=2 (hanya layout list; animasi mati bila Animations off)

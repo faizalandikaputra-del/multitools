@@ -40,6 +40,9 @@
     else if (!xs && hx) { bar.className = bar.className.replace(/\s*fl-modes-xs/g, ""); }
     if (!act) { if (thumb.style.opacity !== "0") { thumb.style.opacity = "0"; } return; }
     var x = act.offsetLeft, w = act.offsetWidth, key = x + ":" + w;
+    if (thumb.__shown && thumb.__act && thumb.__act !== act && lbl && !reduced()) { startGlide(thumb, act); }   /* tabs change width while the thumb moves: follow them */
+    thumb.__act = act;
+    if (thumb.__glide) { key = thumb.__k; }
     if (thumb.__k !== key) {
       thumb.__k = key;
       thumb.style.width = w + "px";
@@ -47,6 +50,23 @@
     }
     if (thumb.style.opacity !== "1") { thumb.style.opacity = "1"; }
     if (!thumb.__shown) { thumb.__shown = 1; setTimeout(function () { thumb.className += " is-ready"; }, 60); }   /* first placement jumps, later ones glide */
+  }
+
+  function reduced() { return document.documentElement.getAttribute("data-reduce-motion") === "true"; }
+  function ease(p) { p = 1 - p; return 1 - p * p * p; }
+  /* The active tab grows (flex-grow transition, nc-modes.css) while the old one shrinks, so its box is still moving for ~0.35s.
+     Every frame the thumb is placed between where it was and the live box of the new active tab, so it lands exactly when the tab does. */
+  function startGlide(thumb, act) {
+    var x0 = parseFloat((/translateX\(([-\d.]+)px\)/.exec(thumb.style.transform) || [0, 0])[1]) || 0, w0 = parseFloat(thumb.style.width) || 0, t0 = Date.now(), DUR = 360;
+    thumb.__glide = 1; thumb.className = thumb.className.replace(/\s*is-ready/g, "") + " is-glide";
+    (function frame() {
+      var now = Date.now(), p = Math.min(1, (now - t0) / DUR), e = ease(p), a = thumb.__act || act, tx = a.offsetLeft, tw = a.offsetWidth;
+      var x = x0 + (tx - x0) * e, w = w0 + (tw - w0) * e;
+      thumb.style.width = w + "px"; thumb.style.transform = "translateX(" + x + "px)";
+      if (p < 1) { (window.requestAnimationFrame || setTimeout)(frame, 16); return; }
+      thumb.__glide = 0; thumb.__k = tx + ":" + tw;
+      thumb.className = thumb.className.replace(/\s*is-glide/g, "") + " is-ready";
+    })();
   }
 
   function run() { queued = 0; var i; for (i = 0; i < bars.length; i++) { fitBar(bars[i]); } }

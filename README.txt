@@ -3187,3 +3187,5 @@ notes-visibility-fix: Notes tab: latar kotak note dan kotak catat cepat pakai to
 notes-handle: tombol catat cepat jadi pegangan tipis menempel di tepi sidebar (redup, melebar saat hover/fokus/buka); otomatis naik ke slot kosong bila bertabrakan dengan lingkaran Color Palette / Shape (dicek lagi setelah lingkaran diseret). css/mt-notes.css v=5, js/mt-notes.js v=4
 
 notes-handle-flush: pegangan quick note menempel rapat ke tepi sidebar (kiri/kanan, tanpa celah; gaya dikunci karena tema menimpa tombol); cek tabrakan dengan lingkaran Color/Shape diulang tiap 0,5 detik dan memakai jarak dua arah. css/mt-notes.css v=6, js/mt-notes.js v=5
+
+nc-modes-name-motion: animasi ganti mode graph NeuCurve diperbaiki: lebar tab dianimasikan (flex-grow), nama mode memudar masuk/keluar (bukan muncul mendadak), thumb dilacak tiap frame sampai mendarat bersama tab, kotak ganda milik tab aktif dimatikan. neucurve/nc-modes.css v=5, nc-modes.js v=3

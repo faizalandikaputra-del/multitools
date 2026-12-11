@@ -27,7 +27,7 @@ html body .shell.shell .fl-modes .nav-tab {
   position: relative; z-index: 1; flex: 1 1 0; min-width: 0; height: 30px; padding: 0 4px; box-sizing: border-box;
   display: flex; align-items: center; justify-content: center; overflow: hidden;
   background: transparent !important; border: 1px solid transparent !important; box-shadow: none !important; border-radius: 10px;
-  color: #77736c; transition: color .18s;
+  color: #77736c; transition: color .18s, flex-grow .34s cubic-bezier(.3, .7, .2, 1);   /* flex-grow: the tab opens/closes smoothly, nc-modes.js moves the thumb with it */
 }
 html body .shell.shell .model-tabs-horizontal .mtab:hover:not(.active),
 html body .shell.shell .fl-modes .nav-tab:hover:not(.active) { color: #d8d4cc; background: transparent !important; transform: none; }
@@ -37,14 +37,22 @@ html body .shell.shell .fl-modes .nav-tab.active::after { display: none; }   /* 
 html body .shell.shell .model-tabs-horizontal .mtab svg,
 html body .shell.shell .fl-modes .nav-tab svg { flex: 0 0 auto; width: 17px; height: 17px; }
 
-/* name of the active mode, only when there is room */
+/* name of the active mode, only when there is room. The name sits on every tab but is closed (width 0, transparent); the active tab opens it,
+   so it slides/fades in and the old one fades out instead of popping. */
 html body .shell.shell .fl-modes-lbl .mtab.active,
 html body .shell.shell .fl-modes-lbl .nav-tab.active { flex: 3 1 0; }
+html body .shell.shell .fl-modes-lbl .mtab::before,
+html body .shell.shell .fl-modes-lbl .nav-tab::before {
+  content: attr(data-name); order: 2; margin-left: 0; min-width: 0; max-width: 0; opacity: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 600 11.5px/1 "Inter", "Segoe UI", sans-serif; letter-spacing: .1px; color: #f4efe8; -webkit-transform: translateX(-4px); transform: translateX(-4px);
+  transition: max-width .34s cubic-bezier(.3, .7, .2, 1), margin-left .34s cubic-bezier(.3, .7, .2, 1), opacity .16s ease, transform .34s cubic-bezier(.3, .7, .2, 1);
+}
 html body .shell.shell .fl-modes-lbl .mtab.active::before,
 html body .shell.shell .fl-modes-lbl .nav-tab.active::before {
-  content: attr(data-name); order: 2; margin-left: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font: 600 11.5px/1 "Inter", "Segoe UI", sans-serif; letter-spacing: .1px; color: #f4efe8;
+  max-width: 120px; margin-left: 6px; opacity: 1; -webkit-transform: none; transform: none;
+  transition: max-width .34s cubic-bezier(.3, .7, .2, 1), margin-left .34s cubic-bezier(.3, .7, .2, 1), opacity .24s ease .1s, transform .34s cubic-bezier(.3, .7, .2, 1) .04s;
 }
+html body .shell.shell .fl-thumb.is-glide { transition: none; }   /* nc-modes.js places it every frame while the tabs resize */
 html body .shell.shell .model-tabs-horizontal .mtab:focus-visible,
 html body .shell.shell .fl-modes .nav-tab:focus-visible { outline: 2px solid var(--fl-accent); outline-offset: -2px; }
 
@@ -66,3 +74,11 @@ html.mt-light body .shell.shell .fl-modes-lbl .nav-tab.active::before { color: #
 
 /* reduced motion: Settings > Animations off */
 html[data-reduce-motion="true"] .shell.shell .fl-thumb.is-ready { transition: none; }
+html[data-reduce-motion="true"] body .shell.shell .mtab, html[data-reduce-motion="true"] body .shell.shell .nav-tab, html[data-reduce-motion="true"] body .shell.shell .fl-modes-lbl .mtab::before, html[data-reduce-motion="true"] body .shell.shell .fl-modes-lbl .nav-tab::before { transition: none !important; }
+
+/* The active tab used to draw its own box (nc-flow.css, nc-theme-sync.css, nc-light.css). With the tab widths animating that box slid beside the thumb
+   and showed up as a second ghost box. The thumb now carries the whole look, so the tab itself stays flat. 8 classes: beats those !important rules. */
+html body .shell.shell .mtab.active.active.active.active.active,
+html body .shell.shell .fl-modes .nav-tab.active.active.active.active {
+  background: transparent !important; background-color: transparent !important; border-color: transparent !important; box-shadow: none !important;
+}

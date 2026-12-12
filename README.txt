@@ -3193,3 +3193,7 @@ nc-modes-name-motion: animasi ganti mode graph NeuCurve diperbaiki: lebar tab di
 palette-list-motion: tab Color Palette layout List: hover = bar membesar halus, kilau menyapu sekali, hex bergeser dan melebar; klik = bar menekan, riak dari titik klik, cincin pilihan membal masuk. css/mt-palette-layout.css v=3, js/mt-palette-layout.js v=2 (hanya layout list; animasi mati bila Animations off)
 
 [card-look] Klik kanan kotak di Animation Presets / Expression Code / Notes: Set background image, Remove, Label color (8 warna + custom + none). Gambar disalin ke Documents/MyMultitoolExtension/Backgrounds dan aslinya dicadangkan ke Backups/card-media. Data: mtx.cardLook. File: js/mt-card-look.js, css/mt-card-look.css.
+
+[preset-effects] Animation Presets: klik kotak -> bar bawah menampilkan chip nama efek di dalam .ffx (host PRE_effects baca chunk tdmn, nama dari app.effects). Extra: Transform, Text animator, Masks. Cache per preset, reset saat list refresh.
+
+[saved-looks] Settings Multi Tool (Appearance) dan settings NeuCurve (Appearance): grup "Saved looks" - simpan tampilan (warna, tata letak, density, animasi, nav, dll) dengan nama, Use / Update / Delete. Use menulis key lalu panel reload. Data: mtx.looks.mt dan mtx.looks.curve. File: js/mt-looks.js, css/mt-looks.css.

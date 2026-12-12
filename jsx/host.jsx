@@ -1489,6 +1489,43 @@ function PRE_apply(path, fileName) {
   }
 }
 
+// Effect names inside one .ffx, for the Animation Presets bar. Read only: the file is never changed and AE state is untouched.
+// An .ffx is a RIFX file. Every property / effect inside it carries its match name in a "tdmn" chunk (4 byte tag, 4 byte size, 40 byte
+// zero padded text). Match names found in app.effects are real effects and are shown by their display name; names that are not
+// "ADBE ..." and not "...-0001" style parameter names are kept too (third party effects that are not installed).
+var _PRE_EXTRA = { "ADBE Text Animator": "Text animator", "ADBE Mask Parade": "Masks", "ADBE Transform Group": "Transform", "ADBE Layer Styles": "Layer styles", "ADBE Material Options Group": "3D material" };
+function PRE_effects(path, fileName) {
+  try {
+    var folder = _preFolder(path);
+    var file = _preFind(folder, fileName);
+    if (file.length > 6 * 1024 * 1024) { return _ok("Too large to read.", { fx: [], extra: [], skipped: true }); }
+    var known = {}, i, fx = [], extra = [], seen = {}, s, at, nm, z, d, code;
+    try {
+      for (i = 0; i < app.effects.length; i++) { known[app.effects[i].matchName] = app.effects[i].displayName; }
+    } catch (e1) { /* older AE: no app.effects list; fall back to match names */ }
+    file.encoding = "BINARY";
+    if (!file.open("r")) { throw new Error("Could not open that preset."); }
+    s = file.read();
+    file.close();
+    at = s.indexOf("tdmn");
+    while (at !== -1) {
+      nm = s.substr(at + 8, 40);
+      z = nm.indexOf("\u0000");
+      if (z !== -1) { nm = nm.substr(0, z); }
+      if (nm && !seen[nm]) {
+        seen[nm] = true;
+        if (known.hasOwnProperty(nm)) { fx.push({ n: String(known[nm]), m: nm }); }
+        else if (_PRE_EXTRA.hasOwnProperty(nm)) { extra.push(_PRE_EXTRA[nm]); }
+        else if (!/^ADBE /.test(nm) && !/-\d{4}$/.test(nm) && /^[\x20-\x7e]{3,}$/.test(nm) && nm.indexOf("Pseudo/") !== 0) { fx.push({ n: nm, m: nm }); }
+      }
+      at = s.indexOf("tdmn", at + 4);
+    }
+    return _ok("OK", { fx: fx, extra: extra });
+  } catch (e) {
+    return _err(e);
+  }
+}
+
 // Selected layers for the Animation Presets Apply bar ("To 1 layer: Name"). Read only; the panel calls it on a pick and when the pointer re-enters.
 function PRE_selInfo() {
   try {

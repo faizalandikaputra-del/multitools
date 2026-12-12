@@ -6825,6 +6825,7 @@
       var firstPaint = true;   // the first list of this tab-open gets the row entrance; later rebuilds (favorite, import) do not
 
       function showList(presets) {
+        fxCache = {};   // a Refresh or any list change re-reads effect names
         var categorized = (presets && presets.categorized) || [];
         var uncategorized = (presets && presets.uncategorized) || [];
         var total = uncategorized.length + categorized.reduce(function (n, g) { return n + g.files.length; }, 0);
@@ -6897,6 +6898,7 @@
         '<div class="pz-open" aria-hidden="true"><div class="pz-open-in">' +
           '<div class="pz-bhead"><div class="pz-bi"><b id="preset-bar-name"></b><span id="preset-bar-sub"></span></div>' +
             '<button type="button" class="pz-close" id="preset-bar-close" tabindex="-1" title="Deselect" aria-label="Deselect preset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>' +
+          '<div class="pz-fx" id="preset-bar-fx" aria-live="polite"></div>' +
           '<button type="button" class="pz-apply" id="preset-apply" tabindex="-1" aria-label="Apply preset to selected layers"><i class="pz-ring"></i><span class="pz-l1">Apply to selected</span><span class="pz-l2">' + CHECK_SVG + " Applied</span></button>" +
         "</div></div>" +
         "</div>";
@@ -6905,6 +6907,33 @@
       var barSub = barDock.querySelector("#preset-bar-sub");
       var applyBtn = barDock.querySelector("#preset-apply");
       var closeBtn = barDock.querySelector("#preset-bar-close");
+      var fxEl = barDock.querySelector("#preset-bar-fx");
+      var fxCache = {};   // "folder|file" -> { fx: [{n,m}], extra: [names] }; presets rarely change, Refresh clears it
+
+      // Effect names inside the picked .ffx (PRE_effects reads the file in After Effects; nothing is applied).
+      function paintFx(info, state) {
+        var h = "", i;
+        if (state === "load") { h = '<span class="pz-fx-note">Reading effects\u2026</span>'; }
+        else if (!info) { h = ""; }
+        else {
+          for (i = 0; i < info.fx.length; i++) { h += '<span class="pz-chip" title="' + escapeHtml(info.fx[i].m) + '">' + escapeHtml(info.fx[i].n) + "</span>"; }
+          for (i = 0; i < info.extra.length; i++) { h += '<span class="pz-chip is-extra">' + escapeHtml(info.extra[i]) + "</span>"; }
+          if (!h) { h = '<span class="pz-fx-note">No effects inside. Only properties or keyframes.</span>'; }
+        }
+        fxEl.innerHTML = h;
+        fxEl.hidden = !h;
+      }
+      function loadFx(file) {
+        var folder = self.folder(), key = folder + "|" + file;
+        if (!folder || !file) { paintFx(null); return; }
+        if (fxCache[key]) { paintFx(fxCache[key]); return; }
+        paintFx(null, "load");
+        Bridge.call("PRE_effects", [folder, file]).then(function (res) {
+          if (Presets.sel !== file) { return; }   // another preset was picked meanwhile
+          if (res && res.ok && res.data && res.data.fx) { fxCache[key] = res.data; paintFx(res.data); }
+          else { paintFx(null); }
+        });
+      }
       closeBtn.addEventListener("click", function () { setSel(""); });
       barDock.addEventListener("keydown", function (e) { if (e.key === "Escape" && Presets.sel) { e.stopPropagation(); setSel(""); } });
       var layerInfo = { count: -1, name: "", t: 0, busy: false };
@@ -6954,7 +6983,7 @@
           rows[i].classList.toggle("is-selected", on);
           rows[i].setAttribute("aria-selected", on ? "true" : "false");
         }
-        if (file) { layerInfo.count = -1; paintBar(); refreshLayerInfo(true); } else { paintBar(); }
+        if (file) { layerInfo.count = -1; paintBar(); refreshLayerInfo(true); loadFx(file); } else { paintBar(); paintFx(null); }
         clearTimeout(revealTimer);
         if (file) { revealTimer = setTimeout(function () { revealRow(file); }, motionOff() ? 0 : 520); }   // once, after the row and the dock have grown
       }

@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.297",
-    "changelog":  "- Update 1.8.297",
+    "latest_version":  "1.8.298",
+    "changelog":  "- Update 1.8.298",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -135,6 +135,10 @@
                       "sha256":  "d3f502944b934f5092da1d83fb0c9ad3da3562aa3725cd0c28e7699266277448"
                   },
                   {
+                      "path":  "css/mt-looks.css",
+                      "sha256":  "bc832dbeae070795a558939eb14ae2e73f9fc333a09505bf756d65cd5d5fa9f3"
+                  },
+                  {
                       "path":  "css/mt-motion-fix.css",
                       "sha256":  "f72a3c80f0a77de48185758acb266ab44ebd761e694f643745cd3eb98f06166a"
                   },
@@ -176,7 +180,7 @@
                   },
                   {
                       "path":  "css/mt-preset-layout.css",
-                      "sha256":  "258d11c17c8b754c0329b352ec1c1e0333d1a1080f78afdd5dcb221ffff419e8"
+                      "sha256":  "5408278916d2246f2a215b396401b10a0d7282bcca9f3108f54cab04dc519bdc"
                   },
                   {
                       "path":  "css/mt-presets-tidy.css",
@@ -300,11 +304,11 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "93f075da489eba67198a2460dcf59310eeb269dbb65561867885b03d4d84f21e"
+                      "sha256":  "60a7705aa0ad3a7c49a17acd2dfe0d116addcc287a212cf1843ba390c167c007"
                   },
                   {
                       "path":  "html/settings.html",
-                      "sha256":  "c87563f88e3ee577c8f6eaeb8b2c6ad628c6d664a34ba24bf0d572c2ba5dc1cf"
+                      "sha256":  "aad76dbb9118e62ab5ac1cb8750179c1fc79735186932c79b810152040374112"
                   },
                   {
                       "path":  "js/ae2021-compat.js",
@@ -320,7 +324,7 @@
                   },
                   {
                       "path":  "js/main.js",
-                      "sha256":  "53d2cbfb29c98e17921a5e0874cde13221ba2d0768ac287fcb12a83f0209e080"
+                      "sha256":  "faf7c17f87bfda17c99142618c3ada32829c1c8c6b5935261622ff9a1b7fabc1"
                   },
                   {
                       "path":  "js/mt-anim.js",
@@ -393,6 +397,10 @@
                   {
                       "path":  "js/mt-loader.js",
                       "sha256":  "5fd18af1267c6e0818a9d1a3c9ff427ec50a3294931fee44f2c9c44dd96f51cd"
+                  },
+                  {
+                      "path":  "js/mt-looks.js",
+                      "sha256":  "15bae79eaa4eda8169333371216ba132278d896dbadd8272972cc802f0228f7c"
                   },
                   {
                       "path":  "js/mt-material.js",
@@ -520,7 +528,7 @@
                   },
                   {
                       "path":  "jsx/host.jsx",
-                      "sha256":  "e8cecdba973df9bd94f5dad51134473d0d62176a0a5966978d2d19a0d310e3e4"
+                      "sha256":  "c01a61db8bc416693ee5d0a55ef2c22a9ee5e58f6728b503929727506e8c2026"
                   },
                   {
                       "path":  "neucurve/assets/index.js",
@@ -864,11 +872,11 @@
                   },
                   {
                       "path":  "neucurve/settings.html",
-                      "sha256":  "4ffa3111d6ea75968636fb10273ffa30c70218a21916d5e0e216009ed8957058"
+                      "sha256":  "4336df7f988162082ce9cce7f2547abd707cce667a8780fb6d1af6af686ddeea"
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "c161edda24899ed9bebd25f6904dcaca24415f81206a24dca4939cf10f7678f5"
+                      "sha256":  "44dae20ff66fc2f45bab2feaac1e95e8df323ff5abdacfda55c5959742f615e1"
                   }
               ]
 }

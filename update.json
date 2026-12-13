@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.298",
-    "changelog":  "- Update 1.8.298",
+    "latest_version":  "1.8.299",
+    "changelog":  "- Update 1.8.299",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -304,7 +304,7 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "60a7705aa0ad3a7c49a17acd2dfe0d116addcc287a212cf1843ba390c167c007"
+                      "sha256":  "72e0fa61daeea129dca8320a6a4199ed1df386389d4d0c38ba6f2004d97ba98b"
                   },
                   {
                       "path":  "html/settings.html",
@@ -324,7 +324,7 @@
                   },
                   {
                       "path":  "js/main.js",
-                      "sha256":  "faf7c17f87bfda17c99142618c3ada32829c1c8c6b5935261622ff9a1b7fabc1"
+                      "sha256":  "0397e326367ece38f85f5dd738427eace5895495e6e0d3e21659d4e9a80363f1"
                   },
                   {
                       "path":  "js/mt-anim.js",
@@ -528,7 +528,7 @@
                   },
                   {
                       "path":  "jsx/host.jsx",
-                      "sha256":  "c01a61db8bc416693ee5d0a55ef2c22a9ee5e58f6728b503929727506e8c2026"
+                      "sha256":  "a704178994d4973583f1caabb5fed2b2219d8c6e66c38e2340a9f793dbd249ca"
                   },
                   {
                       "path":  "neucurve/assets/index.js",
@@ -876,7 +876,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "44dae20ff66fc2f45bab2feaac1e95e8df323ff5abdacfda55c5959742f615e1"
+                      "sha256":  "9b919bf44d17d815b01789f5b13c57fbef022145742e2020dff407218dc43d86"
                   }
               ]
 }

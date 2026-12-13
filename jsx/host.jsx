@@ -1328,11 +1328,20 @@ function _preFolder(path) {
 }
 
 // .ffx files only (any letter case), no hidden / resource-fork files.
+// Speed: getFiles("*.ffx") is matched natively by the OS. The old getFiles(function) ran a JavaScript callback for EVERY entry
+// in the folder on After Effects' UI thread - on a big folder (thousands of files) that froze AE ("Not responding") on Select / Refresh.
 function _preFiles(folder) {
-  var found = folder.getFiles(function (f) {
-    return (f instanceof File) && /\.ffx$/i.test(f.name) && f.name.charAt(0) !== ".";
-  });
-  return found || [];
+  var found = [], seen = {}, masks = ["*.ffx"], m, part, i, f, k;
+  try { if (String($.os).indexOf("Mac") !== -1) { masks.push("*.FFX", "*.Ffx"); } } catch (e0) { /* keep the lowercase mask */ }
+  for (m = 0; m < masks.length; m++) {
+    part = folder.getFiles(masks[m]) || [];
+    for (i = 0; i < part.length; i++) {
+      f = part[i];
+      k = f.fsName;
+      if ((f instanceof File) && f.name.charAt(0) !== "." && !seen[k]) { seen[k] = true; found.push(f); }
+    }
+  }
+  return found;
 }
 
 // -> [{ file: "Fade In.ffx", name: "Fade In" }, ...] sorted by name. (File.name is URI-encoded, hence decode.)
@@ -1354,10 +1363,14 @@ function _preListFlat(folder) {
 // Immediate subfolders only (no dot-folders), sorted by name. One level deep - a preset folder nested
 // two levels down is invisible to the panel, same as an .ffx file would be; this matches how people
 // actually organize an AE preset folder (a flat pile, or one layer of category folders, never more).
+// Native getFiles() (no JS callback per entry), capped so a wrongly picked giant folder cannot freeze AE.
+var _PRE_MAX_SUBFOLDERS = 200;
+var _PRE_SCAN_MS = 4000;      // time budget for one scan; what was read by then is shown and the panel warns "partial"
 function _preSubfolders(folder) {
-  var found = folder.getFiles(function (f) {
-    return (f instanceof Folder) && f.name.charAt(0) !== ".";
-  }) || [];
+  var all = folder.getFiles() || [], found = [], i;
+  for (i = 0; i < all.length; i++) {
+    if ((all[i] instanceof Folder) && all[i].name.charAt(0) !== ".") { found.push(all[i]); }
+  }
   found.sort(function (a, b) {
     var x = _preDecode(a.name).toLowerCase(), y = _preDecode(b.name).toLowerCase();
     return x < y ? -1 : (x > y ? 1 : 0);
@@ -1371,8 +1384,11 @@ function _preSubfolders(folder) {
 // `file` for a categorized entry is "<folderName>/<fileName>.ffx" - the same string PRE_apply/PRE_delete
 // take back, so the panel never needs to track path and folder separately.
 function _preList(folder) {
-  var subs = _preSubfolders(folder), categorized = [], i, j, sub, subName, flat, items;
+  var subs = _preSubfolders(folder), categorized = [], i, j, sub, subName, flat, items, truncated = false;
+  var t0 = new Date().getTime();
+  if (subs.length > _PRE_MAX_SUBFOLDERS) { subs = subs.slice(0, _PRE_MAX_SUBFOLDERS); truncated = true; }
   for (i = 0; i < subs.length; i++) {
+    if (new Date().getTime() - t0 > _PRE_SCAN_MS) { truncated = true; break; }
     sub = subs[i];
     subName = _preDecode(sub.name);
     // ES3 engine: no Array.prototype.map here, so build `items` with a plain loop instead.
@@ -1381,7 +1397,7 @@ function _preList(folder) {
     for (j = 0; j < flat.length; j++) { items.push({ file: subName + "/" + flat[j].file, name: flat[j].name }); }
     if (items.length) { categorized.push({ folderName: subName, files: items }); }
   }
-  return { uncategorized: _preListFlat(folder), categorized: categorized };
+  return { uncategorized: _preListFlat(folder), categorized: categorized, truncated: truncated };
 }
 
 // ES3 engine: no Array.prototype.some here - plain for-loop stand-in used by _preFind below to
@@ -1494,15 +1510,23 @@ function PRE_apply(path, fileName) {
 // zero padded text). Match names found in app.effects are real effects and are shown by their display name; names that are not
 // "ADBE ..." and not "...-0001" style parameter names are kept too (third party effects that are not installed).
 var _PRE_EXTRA = { "ADBE Text Animator": "Text animator", "ADBE Mask Parade": "Masks", "ADBE Transform Group": "Transform", "ADBE Layer Styles": "Layer styles", "ADBE Material Options Group": "3D material" };
+// app.effects[i] is slow (one call per effect, thousands with plugins): build the match name -> display name map ONCE per AE session.
+var _preKnownFx = null;
+function _preKnownEffects() {
+  var i;
+  if (_preKnownFx) { return _preKnownFx; }
+  _preKnownFx = {};
+  try {
+    for (i = 0; i < app.effects.length; i++) { _preKnownFx[app.effects[i].matchName] = app.effects[i].displayName; }
+  } catch (e1) { /* older AE: no app.effects list; fall back to match names */ }
+  return _preKnownFx;
+}
 function PRE_effects(path, fileName) {
   try {
     var folder = _preFolder(path);
     var file = _preFind(folder, fileName);
     if (file.length > 6 * 1024 * 1024) { return _ok("Too large to read.", { fx: [], extra: [], skipped: true }); }
-    var known = {}, i, fx = [], extra = [], seen = {}, s, at, nm, z, d, code;
-    try {
-      for (i = 0; i < app.effects.length; i++) { known[app.effects[i].matchName] = app.effects[i].displayName; }
-    } catch (e1) { /* older AE: no app.effects list; fall back to match names */ }
+    var known = _preKnownEffects(), i, fx = [], extra = [], seen = {}, s, at, nm, z, d, code;
     file.encoding = "BINARY";
     if (!file.open("r")) { throw new Error("Could not open that preset."); }
     s = file.read();

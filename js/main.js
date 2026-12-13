@@ -6825,6 +6825,7 @@
       var firstPaint = true;   // the first list of this tab-open gets the row entrance; later rebuilds (favorite, import) do not
 
       function showList(presets) {
+        if (presets && presets.truncated) { toast("This folder is very large. Only part of it was scanned. Pick a smaller preset folder.", true); }
         fxCache = {};   // a Refresh or any list change re-reads effect names
         var categorized = (presets && presets.categorized) || [];
         var uncategorized = (presets && presets.uncategorized) || [];
@@ -7047,11 +7048,17 @@
         syncToolbar();
         if (!folder) { showMessage("Choose the folder that contains your .ffx animation presets."); return Promise.resolve(); }
         if (!listEl.children.length) { showSkeleton(); }
-        return Bridge.call("PRE_list", [folder]).then(function (res) {
+        // One scan at a time: a second Refresh click (or the quiet re-scan) while a scan runs reuses it, so AE is never asked to scan the same folder twice in a row.
+        if (listInflight && listInflight.folder === folder) { return listInflight.p; }
+        var pr = Bridge.call("PRE_list", [folder]).then(function (res) {
+          listInflight = null;
           if (!res.ok) { showMessage(res.message || "Could not read the preset folder."); return; }
           showList(res.data && res.data.presets);       // no data in preview mode -> shows the empty state
         });
+        listInflight = { folder: folder, p: pr };
+        return pr;
       }
+      var listInflight = null;
 
       // Quiet re-scan after the list is already on screen from the cache: files added or removed outside
       // the panel still show up, but nothing flickers and the scroll offset is kept. Waits until the tab
@@ -7059,6 +7066,7 @@
       function revalidate() {
         var folder = self.folder();
         if (!folder || !document.body.contains(wrap)) { return; }
+        if (listInflight) { return; }   // a scan is already running
         Bridge.call("PRE_list", [folder]).then(function (res) {
           if (!document.body.contains(wrap) || self.folder() !== folder) { return; }   // person left the tab meanwhile
           if (!res.ok) { showMessage(res.message || "Could not read the preset folder."); return; }

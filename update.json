@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.299",
-    "changelog":  "- Update 1.8.299",
+    "latest_version":  "1.8.300",
+    "changelog":  "- Update 1.8.300",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -180,7 +180,7 @@
                   },
                   {
                       "path":  "css/mt-preset-layout.css",
-                      "sha256":  "5408278916d2246f2a215b396401b10a0d7282bcca9f3108f54cab04dc519bdc"
+                      "sha256":  "8ae8bcb757f095ffe9047165a3882c4c184f6df7dc5c1405f31c0d25f41d9ddd"
                   },
                   {
                       "path":  "css/mt-presets-tidy.css",
@@ -304,7 +304,7 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "72e0fa61daeea129dca8320a6a4199ed1df386389d4d0c38ba6f2004d97ba98b"
+                      "sha256":  "de5c5a1c3271081378cd9eacf80107f73396b65b38df6840126efa6ef674697e"
                   },
                   {
                       "path":  "html/settings.html",
@@ -324,7 +324,7 @@
                   },
                   {
                       "path":  "js/main.js",
-                      "sha256":  "0397e326367ece38f85f5dd738427eace5895495e6e0d3e21659d4e9a80363f1"
+                      "sha256":  "a6edffbda19889e9de41835d775e488e9f0997325ad6a3c5ea729a4e1fa0751c"
                   },
                   {
                       "path":  "js/mt-anim.js",
@@ -528,7 +528,7 @@
                   },
                   {
                       "path":  "jsx/host.jsx",
-                      "sha256":  "a704178994d4973583f1caabb5fed2b2219d8c6e66c38e2340a9f793dbd249ca"
+                      "sha256":  "48df3e8efbbe61ee801673933c8eb37cd3a0e1acfeccc90e8c9d040512a6c78d"
                   },
                   {
                       "path":  "neucurve/assets/index.js",
@@ -876,7 +876,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "9b919bf44d17d815b01789f5b13c57fbef022145742e2020dff407218dc43d86"
+                      "sha256":  "9ad6d30b3a3fe29d42af4c30801b56fb1caef071eacdc5bcc493638c6ab79ea1"
                   }
               ]
 }

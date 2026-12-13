@@ -4340,14 +4340,17 @@ function TOOLS_unprecompose(attrMode) {
       });
     }
 
+    // 1) Select every inner layer and copy them together, which preserves their relative order (and any
+    // parenting between them, where possible). This MUST run BEFORE the undo group opens: After Effects refuses
+    // to copy a layer that has a parent or a linked expression while an Undo Group is open ("Can't copy a layer
+    // with a parent or with a linked expression, while an Undo Group is open."). Copy changes no project data,
+    // so it needs no undo step; only the paste and the edits after it are grouped.
+    innerComp.openInViewer();
+    for (var si = 1; si <= innerComp.numLayers; si++) { innerComp.layer(si).selected = true; }
+    app.executeCommand(copyCmd);
+
     app.beginUndoGroup('Unprecompose "' + preName + '" (' + (copyAttrs ? "copy" : "delete") + ' attributes)');
     try {
-      // 1) Select every inner layer and copy them together, which preserves
-      // their relative order (and any parenting between them, where possible).
-      innerComp.openInViewer();
-      for (var si = 1; si <= innerComp.numLayers; si++) { innerComp.layer(si).selected = true; }
-      app.executeCommand(copyCmd);
-
       // 2) Switch the active viewer to the parent comp, select the precomp
       // layer so the paste lands right above it, then paste.
       comp.openInViewer();

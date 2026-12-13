@@ -216,6 +216,7 @@
     if (b <= a) { return; }                                               // nothing selected: nothing to copy
     e.preventDefault();
     if (!copyPlain(t.value.slice(a, b))) { return; }
+    try { if (window.__MT && window.__MT.toast && t.closest && t.closest(".nt2-row, .nt-quick")) { window.__MT.toast("Notes text copied", false); } } catch (eT) { }
     if (k === "x" && !t.readOnly && !t.disabled) {
       try { t.setRangeText("", a, b, "end"); t.dispatchEvent(new Event("input", { bubbles: true })); } catch (e1) { }
     }

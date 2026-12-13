@@ -21,8 +21,6 @@
   var ICON_PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   var ICON_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   var ICON_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg>';
-  var ICON_COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>';
-  var ICON_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var ICON_TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg>';
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -73,11 +71,6 @@
     /* ---- Copy ----
        After Effects can swallow Ctrl+C / Ctrl+X inside a panel text box, so copying to paste into a Text layer failed.
        Copy button + manual Ctrl/Cmd+C, X, A below do not depend on After Effects passing the key on. */
-    function selectedOrAll(ta) {
-      if (!ta) { return ""; }
-      var a = ta.selectionStart, b = ta.selectionEnd;
-      return (typeof a === "number" && b > a) ? ta.value.slice(a, b) : ta.value;
-    }
     function legacyCopyText(text) {
       var ta = document.createElement("textarea"), prev = document.activeElement, ok = false;
       ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
@@ -96,17 +89,24 @@
       } catch (e) { }
       fin(false);
     }
-    function flashCopied(btn) {
-      btn.innerHTML = ICON_CHECK; btn.classList.add("is-copied"); btn.setAttribute("title", "Copied");
-      setTimeout(function () { btn.innerHTML = ICON_COPY; btn.classList.remove("is-copied"); btn.setAttribute("title", "Copy text (selected part, or the whole note)"); }, 1100);
+    function flashRow(li) {
+      try { if (window.__MT && window.__MT.toast) { window.__MT.toast("Notes text copied", false); } } catch (eT) { }
+      if (!li) { return; }
+      li.classList.add("is-copied"); setTimeout(function () { li.classList.remove("is-copied"); }, 650);
     }
+    var lastRow = null;                                           // note the pointer / focus last touched: Ctrl+C with no selection copies that note
+    function rowOfNode(n) { return n && n.closest ? n.closest(".nt2-row") : null; }
+    wrap.addEventListener("mousedown", function (e) { var r = rowOfNode(e.target); if (r) { lastRow = r; } }, true);
+    wrap.addEventListener("focusin", function (e) { var r = rowOfNode(e.target); if (r) { lastRow = r; } });
+    /* Ctrl/Cmd+C copies the selected part; with nothing selected it copies the WHOLE note, so a note can go straight into a Text layer.
+       mt-hotkeys.js (capture) handles the "something selected" case first; this runs for the rest. */
     function noteKeys(e) {
+      if (e.defaultPrevented || e.altKey || e.shiftKey || !(e.ctrlKey || e.metaKey)) { return; }
       var ta = e.target, k = String(e.key || "").toLowerCase();
-      if (e.defaultPrevented) { return; }          // mt-hotkeys.js already handled it
-      if (!ta || ta.tagName !== "TEXTAREA" || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) { return; }
-      var a = ta.selectionStart, b = ta.selectionEnd, has = typeof a === "number" && b > a;
+      if (!ta || ta.tagName !== "TEXTAREA" || !ul.contains(ta)) { return; }
+      var a = ta.selectionStart, b = ta.selectionEnd, has = typeof a === "number" && b > a, li = rowOfNode(ta);
       if (k === "a") { e.preventDefault(); ta.select(); }
-      else if (k === "c" && has) { e.preventDefault(); copyText(ta.value.slice(a, b)); }
+      else if (k === "c") { e.preventDefault(); copyText(has ? ta.value.slice(a, b) : ta.value, function () { flashRow(li); }); }
       else if (k === "x" && has) {
         e.preventDefault();
         copyText(ta.value.slice(a, b), function () {
@@ -115,12 +115,23 @@
         });
       }
     }
+    // Focus is not inside a note box (clicked the card edge, the time, an icon): Ctrl+C copies the last note touched.
+    function docKeys(e) {
+      if (!wrap.isConnected || e.defaultPrevented || e.altKey || e.shiftKey || !(e.ctrlKey || e.metaKey) || String(e.key || "").toLowerCase() !== "c") { return; }
+      var t = e.target, tag = t && t.tagName;
+      if (tag === "TEXTAREA" || tag === "INPUT" || (t && t.isContentEditable)) { return; }
+      if (!lastRow || !lastRow.isConnected || !ul.contains(lastRow)) { return; }
+      try { if (String(window.getSelection())) { return; } } catch (e0) { }       // plain text selected somewhere: leave the normal copy alone
+      var ta = lastRow.querySelector(".nt2-ta"); if (!ta || !ta.value) { return; }
+      e.preventDefault(); copyText(ta.value, function () { flashRow(lastRow); });
+    }
+    if (window.__mtNotesDocKeys) { document.removeEventListener("keydown", window.__mtNotesDocKeys, true); }
+    window.__mtNotesDocKeys = docKeys; document.addEventListener("keydown", docKeys, true);
     function typing() { var a = document.activeElement; return !!a && a.tagName === "TEXTAREA" && ul.contains(a); }
     function buildRow(n) {
       var li = document.createElement("li"); li.className = "nt2-row" + (n.p ? " is-pinned" : ""); li.setAttribute("data-id", n.id);
       li.innerHTML =
         '<div class="nt2-head"><span class="nt2-time"></span>' +
-          '<button class="nt2-ib nt2-copy" type="button" aria-label="Copy note text" title="Copy text (selected part, or the whole note)">' + ICON_COPY + "</button>" +
           '<button class="nt2-ib nt2-pin" type="button" aria-label="Pin note" title="Pin to top">' + ICON_PIN + "</button>" +
           '<button class="nt2-ib nt2-del" type="button" aria-label="Delete note" title="Delete note">' + ICON_TRASH + "</button></div>" +
         '<textarea class="nt2-ta" rows="1" spellcheck="false" placeholder="Write a note" aria-label="Note" data-no-restore=""></textarea>';
@@ -183,11 +194,6 @@
     });
     ul.addEventListener("click", function (e) {
       var t = e.target.closest ? e.target.closest("button") : null, id = idOf(e.target); if (!t || !id) { return; }
-      if (t.classList.contains("nt2-copy")) {      // before the blur below: the selection must still be there
-        var cta = t.closest(".nt2-row").querySelector(".nt2-ta"), ctext = selectedOrAll(cta);
-        if (ctext) { copyText(ctext, function () { flashCopied(t); }); }
-        return;
-      }
       try { if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); } } catch (eB) { }
       if (t.classList.contains("nt2-del")) { A.write(A.read().filter(function (n) { return n.id !== id; }), "tab"); }
       else if (t.classList.contains("nt2-pin")) { mutate(id, function (list, k) { list[k].p = list[k].p ? 0 : 1; }); }

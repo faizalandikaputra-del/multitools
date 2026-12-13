@@ -208,6 +208,12 @@
         lastKey = null; if (!typing()) { draw(true); }
       }, 0);
     });
+    /* Pressing the T button used to pull focus out of the note box: the focusout handler above then rebuilt the whole list, the button under the
+       pointer was replaced before the click landed, and the click (plus the text selection) was lost. Keep focus where it is. */
+    ul.addEventListener("mousedown", function (e) {
+      var t = e.target && e.target.closest ? e.target.closest(".nt2-send") : null;
+      if (t) { e.preventDefault(); }
+    });
     ul.addEventListener("click", function (e) {
       var t = e.target.closest ? e.target.closest("button") : null, id = idOf(e.target); if (!t || !id) { return; }
       if (t.classList.contains("nt2-send")) {      // before the blur below; no clipboard involved

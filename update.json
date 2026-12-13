@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.306",
-    "changelog":  "- Update 1.8.306",
+    "latest_version":  "1.8.307",
+    "changelog":  "- Update 1.8.307",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -304,7 +304,7 @@
                   },
                   {
                       "path":  "html/index.html",
-                      "sha256":  "e7d327d832602b4460704e30589cb8be02a8831e6f30d764f96d318596525e1a"
+                      "sha256":  "19d6874a98f063696946de336ded8ae527e289f7291ac64a71294099a3f626c6"
                   },
                   {
                       "path":  "html/settings.html",
@@ -416,7 +416,7 @@
                   },
                   {
                       "path":  "js/mt-notes.js",
-                      "sha256":  "10d2599a52231109bf2641b59af165e79496631e781b28daa4e39052a8e07b2e"
+                      "sha256":  "86f65a09dcae8b5b83c88ab787e2a3ef89c3eebe5c011e0fb1da21b62c101dca"
                   },
                   {
                       "path":  "js/mt-palette-grid.js",
@@ -876,7 +876,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "5df8445cbb5be13ae547f98419010adc92ed618022acdbabf1542348e7843620"
+                      "sha256":  "f03528b50e65e672846c1fefcaf02e6d04b56e86a64c47b5d3d41154e231b09c"
                   }
               ]
 }

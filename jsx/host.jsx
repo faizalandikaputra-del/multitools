@@ -3029,6 +3029,38 @@ function applyColorToSelectionOrFill(hexColor) {
   }
 }
 
+// ---------- Notes: send a note to the selected Text layer(s) ----------
+// Called from JS as: NOTES_applyToTextLayers(text)
+// Sets Source Text on every selected Text layer of the active comp to the note text. No clipboard, no paste.
+// Keeps the layer's font, size, color and the rest of its TextDocument; only the characters change.
+// A Source Text with keyframes gets a keyframe at the current time; one with an expression is skipped.
+function NOTES_applyToTextLayers(text) {
+  var comp = app.project ? app.project.activeItem : null;
+  if (!(comp instanceof CompItem)) { return _notice("Open a composition first."); }
+  var sel = comp.selectedLayers, layers = [], i;
+  for (i = 0; i < sel.length; i++) { if (sel[i] instanceof TextLayer) { layers.push(sel[i]); } }
+  if (!layers.length) { return _notice("Select a Text layer first."); }
+  var t = String(text === undefined || text === null ? "" : text).replace(/\r\n|\n/g, "\r");   // After Effects separates paragraphs with \r
+  var done = 0, skipped = 0;
+  app.beginUndoGroup("Notes: set text");
+  try {
+    for (i = 0; i < layers.length; i++) {
+      try {
+        var st = layers[i].property("ADBE Text Properties").property("ADBE Text Document");
+        if (st.expressionEnabled && st.expression !== "") { skipped++; continue; }
+        var doc = st.value;
+        doc.text = t;
+        if (st.numKeys > 0) { st.setValueAtTime(comp.time, doc); } else { st.setValue(doc); }
+        done++;
+      } catch (eL) { skipped++; }
+    }
+  } finally {
+    app.endUndoGroup();
+  }
+  if (!done) { return _err(new Error("Could not change the text (Source Text has an expression or is locked).")); }
+  return _ok("Text set on " + done + " layer" + (done === 1 ? "" : "s") + (skipped ? ", " + skipped + " skipped (expression)." : "."));
+}
+
 // ---------- Transform guard (Color Palette) ----------
 // Rewriting a TextDocument (sourceText.setValue) re-lays-out the text. On a 3D text layer (with a
 // camera in the comp) this could make the text jump: the Position / Anchor Point / Scale / Orientation /

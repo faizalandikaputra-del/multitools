@@ -20,6 +20,7 @@
   var ICON_SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
   var ICON_PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   var ICON_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var ICON_TEXT = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 9.5V8.5h7v1M12 8.5v7M10.5 15.5h3"/></svg>';
   var ICON_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg>';
   var ICON_TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg>';
 
@@ -89,8 +90,22 @@
       } catch (e) { }
       fin(false);
     }
-    function flashRow(li) {
-      try { if (window.__MT && window.__MT.toast) { window.__MT.toast("Notes text copied", false); } } catch (eT) { }
+    function notify(msg, bad) { try { if (window.__MT && window.__MT.toast) { window.__MT.toast(msg, !!bad); } } catch (eT) { } }
+    // Sets Source Text on the selected Text layer(s) in After Effects (jsx/host.jsx NOTES_applyToTextLayers).
+    function sendToText(text, btn) {
+      var B = window.__MT && window.__MT.Bridge;
+      if (!B) { notify("Open this panel inside After Effects to use it.", true); return; }
+      if (btn.disabled) { return; }
+      btn.disabled = true; btn.classList.add("is-busy");
+      B.call("NOTES_applyToTextLayers", [text]).then(function (res) {
+        btn.disabled = false; btn.classList.remove("is-busy");
+        if (!res) { return; }
+        notify(res.message || (res.ok ? "Done." : "Could not set the text."), !res.ok);
+        if (res.ok && !(res.data && res.data.skipped)) { flashRow(btn.closest(".nt2-row"), true); }
+      }, function () { btn.disabled = false; btn.classList.remove("is-busy"); notify("Could not reach After Effects.", true); });
+    }
+    function flashRow(li, silent) {
+      if (!silent) { notify("Notes text copied", false); }
       if (!li) { return; }
       li.classList.add("is-copied"); setTimeout(function () { li.classList.remove("is-copied"); }, 650);
     }
@@ -132,6 +147,7 @@
       var li = document.createElement("li"); li.className = "nt2-row" + (n.p ? " is-pinned" : ""); li.setAttribute("data-id", n.id);
       li.innerHTML =
         '<div class="nt2-head"><span class="nt2-time"></span>' +
+          '<button class="nt2-ib nt2-send" type="button" aria-label="Put note in the selected Text layer" title="Put this note in the selected Text layer">' + ICON_TEXT + "</button>" +
           '<button class="nt2-ib nt2-pin" type="button" aria-label="Pin note" title="Pin to top">' + ICON_PIN + "</button>" +
           '<button class="nt2-ib nt2-del" type="button" aria-label="Delete note" title="Delete note">' + ICON_TRASH + "</button></div>" +
         '<textarea class="nt2-ta" rows="1" spellcheck="false" placeholder="Write a note" aria-label="Note" data-no-restore=""></textarea>';
@@ -194,6 +210,12 @@
     });
     ul.addEventListener("click", function (e) {
       var t = e.target.closest ? e.target.closest("button") : null, id = idOf(e.target); if (!t || !id) { return; }
+      if (t.classList.contains("nt2-send")) {      // before the blur below; no clipboard involved
+        var sta = t.closest(".nt2-row").querySelector(".nt2-ta"), stext = sta ? sta.value : "";
+        if (!stext.trim()) { notify("This note is empty.", true); return; }
+        sendToText(stext, t);
+        return;
+      }
       try { if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); } } catch (eB) { }
       if (t.classList.contains("nt2-del")) { A.write(A.read().filter(function (n) { return n.id !== id; }), "tab"); }
       else if (t.classList.contains("nt2-pin")) { mutate(id, function (list, k) { list[k].p = list[k].p ? 0 : 1; }); }

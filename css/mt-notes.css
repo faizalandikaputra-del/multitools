@@ -54,6 +54,8 @@
 .nt2-ib:hover { color: var(--text); background: var(--nt-card-hi); }
 .nt2-ib:active { transform: scale(.88); }
 .nt2-del:hover { color: var(--danger, #ff6b6b); }
+.nt2-copy.is-copied { color: var(--accent-strong); }
+.nt2-copy.is-copied svg { stroke-width: 2.2; }
 .nt2-row:not(:hover):not(:focus-within) .nt2-del { opacity: 0; }
 .nt2-row:not(:hover):not(:focus-within) .nt2-pin[aria-pressed="false"] { opacity: 0; }
 .nt2-pin[aria-pressed="true"] { color: var(--accent-strong); }

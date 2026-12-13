@@ -102,6 +102,7 @@
     }
     function noteKeys(e) {
       var ta = e.target, k = String(e.key || "").toLowerCase();
+      if (e.defaultPrevented) { return; }          // mt-hotkeys.js already handled it
       if (!ta || ta.tagName !== "TEXTAREA" || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) { return; }
       var a = ta.selectionStart, b = ta.selectionEnd, has = typeof a === "number" && b > a;
       if (k === "a") { e.preventDefault(); ta.select(); }

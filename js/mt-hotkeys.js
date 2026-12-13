@@ -185,6 +185,43 @@
   }
   document.addEventListener("keydown", onKey, true);
 
+  // ---------- Copy / Cut / Select all inside text boxes ----------
+  /* After Effects keeps Ctrl+C / Ctrl+X / Ctrl+A for itself while a panel is focused (it copies LAYERS), so selecting text in a note
+     or any other panel text box and pressing Ctrl+C copied nothing. Two parts: registerKeys() below asks CEP to deliver these keys to the
+     panel, and this handler does the copy itself. Ctrl+V is left to the system (registering it would block native paste). */
+  var EDIT_TYPES = { text: 1, search: 1, url: 1, tel: 1, email: 1, "": 1 };
+  function editTarget(t) {
+    if (!t || !t.tagName) { return false; }
+    if (t.tagName === "TEXTAREA") { return true; }
+    return t.tagName === "INPUT" && EDIT_TYPES[String(t.type || "").toLowerCase()] === 1;
+  }
+  function copyPlain(text) {
+    var ta = document.createElement("textarea"), prev = document.activeElement, ok = false;
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    try { if (prev && prev.focus) { prev.focus(); } } catch (e2) { }
+    if (!ok) { try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text); ok = true; } } catch (e3) { } }
+    return ok;
+  }
+  function onEditKey(e) {
+    if (e.defaultPrevented || e.isComposing || e.altKey || e.shiftKey || !(IS_MAC ? e.metaKey : e.ctrlKey)) { return; }
+    var k = String(e.key || "").toLowerCase(), t = e.target;
+    if ((k !== "c" && k !== "x" && k !== "a") || !editTarget(t)) { return; }
+    var a, b;
+    try { a = t.selectionStart; b = t.selectionEnd; } catch (eS) { return; }
+    if (typeof a !== "number") { return; }
+    if (k === "a") { e.preventDefault(); try { t.select(); } catch (e0) { } return; }
+    if (b <= a) { return; }                                               // nothing selected: nothing to copy
+    e.preventDefault();
+    if (!copyPlain(t.value.slice(a, b))) { return; }
+    if (k === "x" && !t.readOnly && !t.disabled) {
+      try { t.setRangeText("", a, b, "end"); t.dispatchEvent(new Event("input", { bubbles: true })); } catch (e1) { }
+    }
+  }
+  document.addEventListener("keydown", onEditKey, true);
+
   // Focus inside the Curve iframe: keys never reach this document, so listen in the frame too (same origin). Re-hooked after every frame (re)load.
   var hookedWin = null;
   function hookFrame() {
@@ -206,7 +243,7 @@
   function registerKeys(force) {
     try {
       var cep = window.__adobe_cep__; if (!cep || !cep.registerKeyEventsInterest) { return; }
-      var list = [], a, h, items = [];
+      var list = [], a, h, items = [], edit = [67, 88, 65];     // C, X, A: see the Copy / Cut section above
       if (state.on) {
         if (state.palette) { items.push(state.palette); }
         for (a in state.map) { if (state.map.hasOwnProperty(a) && state.map[a]) { items.push(state.map[a]); } }
@@ -224,6 +261,7 @@
         h = String(items[a].c || "");
         list.push({ keyCode: items[a].k, ctrlKey: !IS_MAC && h.indexOf("Ctrl+") === 0, metaKey: IS_MAC && h.indexOf("Ctrl+") === 0, altKey: h.indexOf("Alt+") >= 0, shiftKey: h.indexOf("Shift+") >= 0 });
       }
+      for (a = 0; a < edit.length; a++) { list.push({ keyCode: edit[a], ctrlKey: !IS_MAC, metaKey: IS_MAC, altKey: false, shiftKey: false }); }
       var json = JSON.stringify(list);
       if (json === lastInterest && !force) { return; }
       lastInterest = json;

@@ -44,13 +44,13 @@
 }
 .nt2-row.is-pinned::before, .nt2-row:focus-within::before { transform: scaleY(1); }
 .nt2-row:focus-within, .nt2-row:hover { background: var(--nt-card-hi); }
-.nt2-head { display: flex; align-items: center; gap: .15rem; min-height: 1.5rem; }
-.nt2-time { flex: 1; min-width: 0; font-size: .62rem; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.nt2-head { display: flex; align-items: center; gap: .2rem; min-height: 1.9rem; }
+.nt2-time { flex: 1; min-width: 0; font-size: .74rem; color: var(--text-dim, var(--text-faint)); font-variant-numeric: tabular-nums; }
 .nt2-ib {
-  width: 1.5rem; height: 1.5rem; display: grid; place-items: center; border: 0; background: none; border-radius: 6px; cursor: pointer;
+  width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border: 0; background: none; border-radius: 8px; cursor: pointer;
   color: var(--text-faint); transition: color .16s ease, background .16s ease, transform .16s var(--nt-ease), opacity .16s ease;
 }
-.nt2-ib svg { width: .85rem; height: .85rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.nt2-ib svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .nt2-ib:hover { color: var(--text); background: var(--nt-card-hi); }
 .nt2-ib:active { transform: scale(.88); }
 .nt2-del:hover { color: var(--danger, #ff6b6b); }

@@ -147,7 +147,7 @@
       var li = document.createElement("li"); li.className = "nt2-row" + (n.p ? " is-pinned" : ""); li.setAttribute("data-id", n.id);
       li.innerHTML =
         '<div class="nt2-head"><span class="nt2-time"></span>' +
-          '<button class="nt2-ib nt2-send" type="button" aria-label="Put note in the selected Text layer" title="Put this note in the selected Text layer">' + ICON_TEXT + "</button>" +
+          '<button class="nt2-ib nt2-send" type="button" aria-label="Put note in the selected Text layer" title="Put the selected part of this note (or the whole note) in the selected Text layer">' + ICON_TEXT + "</button>" +
           '<button class="nt2-ib nt2-pin" type="button" aria-label="Pin note" title="Pin to top">' + ICON_PIN + "</button>" +
           '<button class="nt2-ib nt2-del" type="button" aria-label="Delete note" title="Delete note">' + ICON_TRASH + "</button></div>" +
         '<textarea class="nt2-ta" rows="1" spellcheck="false" placeholder="Write a note" aria-label="Note" data-no-restore=""></textarea>';
@@ -212,6 +212,8 @@
       var t = e.target.closest ? e.target.closest("button") : null, id = idOf(e.target); if (!t || !id) { return; }
       if (t.classList.contains("nt2-send")) {      // before the blur below; no clipboard involved
         var sta = t.closest(".nt2-row").querySelector(".nt2-ta"), stext = sta ? sta.value : "";
+        // Text selected in the note: only that part goes to the layer (a textarea keeps its selection after the button takes focus). No selection: the whole note.
+        try { if (sta && typeof sta.selectionStart === "number" && sta.selectionEnd > sta.selectionStart) { stext = sta.value.slice(sta.selectionStart, sta.selectionEnd); } } catch (eSel) { }
         if (!stext.trim()) { notify("This note is empty.", true); return; }
         sendToText(stext, t);
         return;

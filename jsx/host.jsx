@@ -3210,8 +3210,7 @@ function COLOR_applyToSelection(hex) {
 // COLOR_applyTarget(hex, kind)   kind = "shapeFill" | "shapeStroke" | "textFill" | "textStroke"
 // Shape kinds: if Fill/Stroke Color properties are selected in the Timeline, only those change. Otherwise every Fill (or
 // Stroke) inside the selected shape layers changes; a layer that has none gets a new one in each group that holds a path.
-// Text kinds: characters highlighted in the Composition panel (AE 24.3+, one text layer) -> only those characters.
-// Nothing highlighted -> the whole text of every selected text layer. Never moves the text.
+// Text kinds: the whole text of every selected text layer (Fill / Stroke of the Character panel). Never moves the text.
 var _VEC_CONTAINERS = { "ADBE Root Vectors Group": 1, "ADBE Vectors Group": 1, "ADBE Vector Group": 1 };
 
 function _vecCollect(group, colorMatch, graphicMatch, out) {
@@ -3241,52 +3240,13 @@ function _vecAddMissing(contents, colorMatch, graphicMatch, out) {
   }
 }
 
-// AE has no scripting call for "which characters are highlighted". Menu command 3018 adds a text animator whose Range
-// Selector matches the highlight, so: add it, read Start/End, take it away again. MUST run outside any undo group
-// (an open undo group drops the highlight). Returns { s, e } (TextDocument character indexes, e excluded) or null = whole text.
-var _CMD_TEXT_SELECTOR = 3018;
-
-function _textAnimators(layer) { return layer.property("ADBE Text Properties").property("ADBE Text Animators"); }
-
-function _textHighlight(layer, comp) {
-  var doc = layer.property("ADBE Text Properties").property("ADBE Text Document").valueAtTime(comp.time, false);
-  var text = String(doc.text), map = [], i, before, found = null;
-  for (i = 0; i < text.length; i++) { if (!/[\r\n\u0003]/.test(text.charAt(i))) { map.push(i); } }  // selectors do not count line breaks
-  if (!map.length) { return null; }
-  before = _textAnimators(layer).numProperties;
-  app.executeCommand(_CMD_TEXT_SELECTOR);
-  if (_textAnimators(layer).numProperties <= before) { return null; }   // the command added nothing
-  try {
-    var sel = _textAnimators(layer).property(before + 1).property("ADBE Text Selectors").property(1);
-    var byIndex = false, s, e, t;
-    try { byIndex = sel.property("ADBE Text Range Advanced").property("ADBE Text Range Units").value === 2; } catch (e1) { }
-    s = sel.property(byIndex ? "ADBE Text Index Start" : "ADBE Text Percent Start").value;
-    e = sel.property(byIndex ? "ADBE Text Index End" : "ADBE Text Percent End").value;
-    if (!byIndex) { s = s * map.length / 100; e = e * map.length / 100; }
-    s = Math.round(s); e = Math.round(e);
-    if (s > e) { t = s; s = e; e = t; }
-    s = Math.max(0, s); e = Math.min(map.length, e);
-    if (e > s && !(s === 0 && e === map.length)) { found = { s: map[s], e: map[e - 1] + 1 }; }
-  } catch (eRead) {
-    found = null;
-  } finally {
-    app.executeCommand(16);   // Edit > Undo: removes the helper animator without leaving it in the history
-    if (_textAnimators(layer).numProperties > before) { _textAnimators(layer).property(before + 1).remove(); }
-  }
-  return found;
-}
-
-function _textSetColor(layer, comp, rgb, stroke, range) {
+function _textSetColor(layer, comp, rgb, stroke) {
   var t = comp.time, sp = layer.property("ADBE Text Properties").property("ADBE Text Document");
   var guard = _cgSnapshot(layer, t);
   try {
     var doc = sp.valueAtTime(t, false);
-    var part = range ? doc.characterRange(range.s, range.e) : doc;
-    if (stroke) {
-      part.strokeColor = rgb; part.applyStroke = true;
-      // a range with mixed widths reads as undefined: leave those widths alone
-      if (part.strokeWidth === 0 || (!range && !(part.strokeWidth > 0))) { part.strokeWidth = 2; }
-    } else { part.fillColor = rgb; part.applyFill = true; }
+    if (stroke) { doc.strokeColor = rgb; doc.applyStroke = true; if (!(doc.strokeWidth > 0)) { doc.strokeWidth = 2; } }
+    else { doc.fillColor = rgb; doc.applyFill = true; }
     if (sp.numKeys > 0) { sp.setValueAtTime(t, doc); } else { sp.setValue(doc); }
   } finally {
     _cgRestore(layer, guard);   // a color change must never move the text
@@ -3430,26 +3390,17 @@ function COLOR_applyTarget(hex, kind) {
     // text kinds
     for (li = 0; li < (sel ? sel.length : 0); li++) { if (sel[li] instanceof TextLayer) { layers++; } }
     if (!layers) { throw new Error("Select a text layer first."); }
-    var texts = [], range = null, note = "";
-    for (li = 0; li < sel.length; li++) { if (sel[li] instanceof TextLayer) { texts.push(sel[li]); } }
-    if (texts.length === 1) {   // characters can only be highlighted in one layer at a time
-      try {
-        var probeDoc = texts[0].property("ADBE Text Properties").property("ADBE Text Document").valueAtTime(comp.time, false);
-        if (typeof probeDoc.characterRange === "function") { range = _textHighlight(texts[0], comp); }
-        else { note = " Coloring only highlighted characters needs After Effects 24.3 or newer."; }
-      } catch (eH) { note = " Could not read the highlighted characters."; }
-    }
     app.beginUndoGroup(label + " " + up);
     try {
-      for (li = 0; li < texts.length; li++) {
-        try { _textSetColor(texts[li], comp, rgb, isStroke, range); applied++; } catch (eT) { /* locked layer */ }
+      for (li = 0; li < sel.length; li++) {
+        if (!(sel[li] instanceof TextLayer)) { continue; }
+        try { _textSetColor(sel[li], comp, rgb, isStroke); applied++; } catch (eT) { /* locked layer */ }
       }
     } finally {
       app.endUndoGroup();
     }
     if (!applied) { throw new Error("The text layer could not be changed. It may be locked."); }
-    if (range) { return _ok(label + " " + up + " on characters " + (range.s + 1) + "-" + range.e + "."); }
-    return _ok(label + " " + up + " on all text, " + applied + " layer" + (applied === 1 ? "" : "s") + "." + note);
+    return _ok(label + " " + up + " on " + applied + " text layer" + (applied === 1 ? "" : "s") + ".");
   } catch (e) {
     return _err(e);
   }

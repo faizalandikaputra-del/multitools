@@ -4325,6 +4325,33 @@ function _unpreCopyEffects(comp, preLayer, targets, copyCmd, pasteCmd) {
   }
 }
 
+// Pairs each inner-layer snapshot with the layer that Paste created for it. Paste does NOT reliably keep the
+// top-to-bottom order of the copied layers, so pairing by stacking order swapped layers (a text layer at 0:02
+// got the timing and transform of the one at 0:01, and the reverse). Pair by layer name instead; when several
+// layers share a name, pick the one whose in-point (relative to the earliest in the group) matches best.
+// Paste can shift the whole group in time, so only the relative in-point offsets are compared.
+// Layers left unpaired fall back to stacking order. Returns an array parallel to snaps (entries may be null).
+function _unpreMatchPasted(pasted, snaps) {
+  var used = [], out = [], i, j;
+  var minP = 1e12, minS = 1e12;
+  for (j = 0; j < pasted.length; j++) { if (pasted[j].inPoint < minP) { minP = pasted[j].inPoint; } }
+  for (i = 0; i < snaps.length; i++) { if (snaps[i].inPoint < minS) { minS = snaps[i].inPoint; } }
+  for (i = 0; i < snaps.length; i++) {
+    var best = -1, bestD = 0, want = snaps[i].inPoint - minS;
+    for (j = 0; j < pasted.length; j++) {
+      if (used[j] || pasted[j].name !== snaps[i].name) { continue; }
+      var d = Math.abs((pasted[j].inPoint - minP) - want);
+      if (best < 0 || d < bestD - 0.000001) { best = j; bestD = d; }
+    }
+    if (best >= 0) { used[best] = true; out[i] = pasted[best]; } else { out[i] = null; }
+  }
+  var free = [];
+  for (j = 0; j < pasted.length; j++) { if (!used[j]) { free.push(pasted[j]); } }
+  var f = 0;
+  for (i = 0; i < snaps.length; i++) { if (!out[i] && f < free.length) { out[i] = free[f++]; } }
+  return out;
+}
+
 function TOOLS_unprecompose(attrMode) {
   // ---- strict checks first: if any fails, leave quietly (no exception, nothing touched) ----
   var comp = app.project ? app.project.activeItem : null;
@@ -4362,6 +4389,7 @@ function TOOLS_unprecompose(attrMode) {
     for (var ii = 1; ii <= innerComp.numLayers; ii++) {
       var il = innerComp.layer(ii);
       innerSnapshots.push({
+        name: il.name,
         position: _unpreVal(il, "ADBE Position", null),
         scale: _unpreVal(il, "ADBE Scale", null),                   // null on cameras and lights
         rotation: _unpreVal(il, "ADBE Rotate Z", 0),
@@ -4393,17 +4421,19 @@ function TOOLS_unprecompose(attrMode) {
       var pasted = comp.selectedLayers; // paste auto-selects exactly the new layers
       if (!pasted || !pasted.length) { throw new Error("Paste did not produce any new layers."); }
 
-      // Match pasted layers back to their original snapshot by relative
-      // top-to-bottom order, since paste preserves that ordering.
+      // Match pasted layers back to their original snapshot by name + relative in-point (see _unpreMatchPasted);
+      // paste does not reliably keep the stacking order.
       var sortedPasted = pasted.slice(0).sort(function (a, b) { return a.index - b.index; });
 
       var sx = preScale[0] / 100, sy = preScale[1] / 100;
       var rad = preRotation * Math.PI / 180;
       var cos = Math.cos(rad), sin = Math.sin(rad);
 
-      for (var k = 0; k < sortedPasted.length && k < innerSnapshots.length; k++) {
-        var newLayer = sortedPasted[k];
+      var matchedPasted = _unpreMatchPasted(sortedPasted, innerSnapshots);
+      for (var k = 0; k < innerSnapshots.length; k++) {
+        var newLayer = matchedPasted[k];
         var snap = innerSnapshots[k];
+        if (!newLayer) { continue; }
 
         try {
           // Cameras / lights (no Scale or Opacity) keep their raw pasted transform; only their timing is fixed.

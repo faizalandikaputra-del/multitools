@@ -172,6 +172,7 @@
 .pz-text { flex: 1 1 auto; min-width: 0; }
 .pz-title { display: flex; flex-wrap: wrap; align-items: baseline; min-width: 0; }
 .pz-nm { min-width: 0; margin-right: 0.4rem; font-size: 0.78rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; word-break: break-word; }   /* full name, never cut */
+.pz-hl { padding: 0 1px; margin: 0 -1px; border-radius: 3px; color: inherit; background: var(--accent-soft, rgba(255,171,46,.32)); box-shadow: inset 0 -2px 0 var(--accent, #ffab2e); }
 .pz-cat { min-width: 0; overflow-wrap: anywhere; font-size: 0.62rem; font-weight: 500; color: var(--text-faint, var(--text-dim)); }
 .pz-list:not(.is-all) .pz-cat { display: none; }
 .pz-file { margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 0.66rem/1.3 var(--pz-mono); color: var(--text-dim); }

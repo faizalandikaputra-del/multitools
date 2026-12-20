@@ -6578,10 +6578,50 @@
       searchEl.value = Presets.query;
       searchClearBtn.hidden = !Presets.query;
 
-      // Every word typed must appear in the preset's name, its file path or its folder name
-      // (case-insensitive), so "coloring cc" finds "coloring #3" inside the CC folder.
+      // Every word typed must match in the preset's name or its folder name (case-insensitive), so
+      // "coloring cc" finds "coloring #3" inside the CC folder. The file path is NOT searched: it holds
+      // the user's folder names, so a short word like "in" or "x" matched presets that had nothing to do with it.
+      // A word matches where a word STARTS ("in" finds "Fade In", not "Spinning"); words of 3+ letters may also
+      // match inside a word ("ade" finds "Fade").
       function searchTokens() {
         return Presets.query.toLowerCase().split(/\s+/).filter(function (t) { return t; });
+      }
+      var PZ_ALNUM = /[a-z0-9\u00c0-\uffff]/;
+      // Start index of every spot in hay where tok matches by the rule above.
+      function tokenHits(hay, tok) {
+        var out = [], from = 0, at;
+        while ((at = hay.indexOf(tok, from)) !== -1) {
+          if (tok.length >= 3 || at === 0 || !PZ_ALNUM.test(hay.charAt(at - 1))) { out.push(at); }
+          from = at + 1;
+        }
+        return out;
+      }
+      // Rebuilds el's text with every match wrapped in <mark class="pz-hl">. Plain text is restored when not searching.
+      function paintHits(el, tokens) {
+        if (!el) { return; }
+        if (el.__orig === undefined) { el.__orig = el.textContent; }
+        var txt = el.__orig, low = txt.toLowerCase(), t, h, hits, mask = [], i;
+        var any = false;
+        for (t = 0; t < tokens.length; t++) {
+          hits = tokenHits(low, tokens[t]);
+          for (h = 0; h < hits.length; h++) {
+            any = true;
+            for (i = hits[h]; i < hits[h] + tokens[t].length; i++) { mask[i] = true; }
+          }
+        }
+        if (!any) {
+          if (el.__hl) { el.textContent = txt; el.__hl = false; }
+          return;
+        }
+        var html = "", run = "", on = false;
+        for (i = 0; i < txt.length; i++) {
+          var m = !!mask[i];
+          if (m !== on) { html += on ? "<mark class=\"pz-hl\">" + escapeHtml(run) + "</mark>" : escapeHtml(run); run = ""; on = m; }
+          run += txt.charAt(i);
+        }
+        html += on ? "<mark class=\"pz-hl\">" + escapeHtml(run) + "</mark>" : escapeHtml(run);
+        el.innerHTML = html;
+        el.__hl = true;
       }
 
       // Search works by hiding/showing the rows that are already in the DOM instead of rebuilding the list
@@ -6607,13 +6647,20 @@
         for (i = 0; i < items.length; i++) {
           var hay = items[i].getAttribute("data-search") || "";
           var ok = true;
-          for (t = 0; t < tokens.length; t++) { if (hay.indexOf(tokens[t]) === -1) { ok = false; break; } }
+          for (t = 0; t < tokens.length; t++) { if (!tokenHits(hay, tokens[t]).length) { ok = false; break; } }
           if (ok && supFilter !== "all" && items[i].getAttribute("data-support") !== supFilter) { ok = false; }
           var g = items[i].getAttribute("data-folder") || "", gk = g === "" ? "__loose" : g;
           if (ok) { okAll++; counts[gk] = (counts[gk] || 0) + 1; }
           var vis = ok && chipMatch(items[i]);
           items[i].classList.toggle("is-filtered", !vis);
           if (vis) { shown++; }
+          // Highlight the typed words in the name and folder tag (visible rows only; plain text when not searching).
+          if (vis || items[i].__hlOn) {
+            var hlTokens = (vis && searching) ? tokens : [];
+            paintHits(items[i].querySelector(".pz-nm"), hlTokens);
+            paintHits(items[i].querySelector(".pz-cat"), hlTokens);
+            items[i].__hlOn = hlTokens.length > 0;
+          }
         }
 
         var chips = chipsTrack.querySelectorAll(".pz-chip");
@@ -6795,7 +6842,7 @@
         var last = presetLastStore.is(folder, p.file);
         var sup = supportResult(p.file);
         var isSel = Presets.sel === p.file;
-        return '<div class="pz-row' + (fav ? " is-favorite" : "") + (last ? " is-last-used" : "") + (isSel ? " is-selected" : "") + '" role="option" tabindex="0" aria-selected="' + isSel + '" draggable="true" data-file="' + escapeHtml(p.file) + '" data-folder="' + escapeHtml(groupName || "") + '" data-support="' + (sup ? sup.state : "") + '" data-search="' + escapeHtml((p.name + " " + p.file + " " + (groupName || "")).toLowerCase()) + '">' +
+        return '<div class="pz-row' + (fav ? " is-favorite" : "") + (last ? " is-last-used" : "") + (isSel ? " is-selected" : "") + '" role="option" tabindex="0" aria-selected="' + isSel + '" draggable="true" data-file="' + escapeHtml(p.file) + '" data-folder="' + escapeHtml(groupName || "") + '" data-support="' + (sup ? sup.state : "") + '" data-search="' + escapeHtml((p.name + " " + (groupName || "")).toLowerCase()) + '">' +
           '<div class="pz-main">' +
             '<button class="pz-star" type="button" data-action="fav" aria-pressed="' + fav + '" title="' + (fav ? "Remove from favorites" : "Add to favorites") + '" aria-label="' + (fav ? "Unfavorite " : "Favorite ") + escapeHtml(p.name) + '">' + (fav ? ICON_STAR_SVG : PZ_STAR_LINE) + "</button>" +
             '<div class="pz-text">' +

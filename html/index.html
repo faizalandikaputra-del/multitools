@@ -477,6 +477,28 @@
         </div>
       </div>
 
+      <!-- Original layers: what happens to the source layer after Unprecompose, Split Text and Auto Mask. Logic: ToolOrig in main.js
+           (mtx.delUnpre / mtx.delSplit / mtx.delMask; "1" = delete). The same switches sit in the Tools cards and stay in step. -->
+      <div class="field field-column" id="orig-opts">
+        <span class="field-label">Original layers</span>
+        <label class="switch-row" for="opt-del-unpre">
+          <span>Unprecompose: delete the pre-comp layer</span>
+          <input type="checkbox" id="opt-del-unpre" data-orig-del="unpre">
+          <span class="switch-track"></span>
+        </label>
+        <label class="switch-row" for="opt-del-split">
+          <span>Split Text: delete the original layer</span>
+          <input type="checkbox" id="opt-del-split" data-orig-del="split">
+          <span class="switch-track"></span>
+        </label>
+        <label class="switch-row" for="opt-del-mask">
+          <span>Auto Mask: delete the shape layer</span>
+          <input type="checkbox" id="opt-del-mask" data-orig-del="mask">
+          <span class="switch-track"></span>
+        </label>
+        <p class="field-note">Off: the original layer stays (Unprecompose disables it, Split Text turns it off, Auto Mask hides it). On: it is removed. Applies to the buttons and to the keyboard shortcuts.</p>
+      </div>
+
       <!-- Animations: master switch for all panel animations. Logic: Motion module in main.js (mtx.animations; "0" = off).
            Independent of the Windows / macOS "Show animations" setting. -->
       <div class="field field-column">
@@ -803,7 +825,7 @@
   <script src="../js/mt-pro.js?v=3"></script>
   <script src="../js/mt-shape-data.js?v=1"></script>
   <script src="../js/mt-shape.js?v=5"></script>
-  <script src="../js/main.js?v=124"></script>
+  <script src="../js/main.js?v=125"></script>
   <script src="../js/mt-loader.js?v=1"></script>
   <script src="../js/mt-curve-top.js?v=2"></script>
   <script src="../js/mt-smooth.js?v=4"></script>

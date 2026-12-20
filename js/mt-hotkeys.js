@@ -78,6 +78,7 @@
 
   // ---------- commands ----------
   // Split Text label colors set in Settings (Layer labels > Split Text); hotkeys use the same ones as the panel's Apply button.
+  function origDel(k) { try { return !!(core && core.origDel && core.origDel(k)); } catch (e) { return false; } }
   function splitLabels() { try { return core && core.splitLabels ? core.splitLabels() : []; } catch (e) { return []; } }
   function call(fn, args) {
     return core.Bridge.call(fn, args || []).then(function (res) {
@@ -120,17 +121,17 @@
     add(list, "aa:flip:v", "Anchor & Align", "Flip vertical", function () { call("flipSelectedLayers", ["v"]); }, "mirror");
 
     // Tools tab
-    add(list, "tool:split:char", "Tools", "Split text into characters", function () { call("TOOLS_splitText", ["char", false].concat(splitLabels())); });
-    add(list, "tool:split:word", "Tools", "Split text into words", function () { call("TOOLS_splitText", ["word", false].concat(splitLabels())); });
-    add(list, "tool:split:line", "Tools", "Split text into lines", function () { call("TOOLS_splitText", ["line", false].concat(splitLabels())); });
+    add(list, "tool:split:char", "Tools", "Split text into characters", function () { call("TOOLS_splitText", ["char", origDel("split")].concat(splitLabels())); });
+    add(list, "tool:split:word", "Tools", "Split text into words", function () { call("TOOLS_splitText", ["word", origDel("split")].concat(splitLabels())); });
+    add(list, "tool:split:line", "Tools", "Split text into lines", function () { call("TOOLS_splitText", ["line", origDel("split")].concat(splitLabels())); });
     add(list, "tool:stagger", "Tools", "Stagger layers (2 frames, top to bottom)", function () { call("TOOLS_stagger", [2, "top-down"]); }, "sequence offset");
     add(list, "tool:trim:in", "Tools", "Trim in point to playhead", function () { call("TOOLS_trimToPlayhead", ["in"]); });
     add(list, "tool:trim:out", "Tools", "Trim out point to playhead", function () { call("TOOLS_trimToPlayhead", ["out"]); });
     add(list, "tool:precomp:each", "Tools", "Pre-compose each layer", function () { call("TOOLS_precomposeEach", [true]); });
     add(list, "tool:precomp:all", "Tools", "Pre-compose layers together", function () { call("TOOLS_precomposeTogether", [true]); });
-    add(list, "tool:unprecomp", "Tools", "Unprecompose (copy attributes)", function () { call("TOOLS_unprecompose", ["copy"]); });
+    add(list, "tool:unprecomp", "Tools", "Unprecompose (copy attributes)", function () { call("TOOLS_unprecompose", ["copy", origDel("unpre")]); });
     add(list, "tool:precomp:deep", "Tools", "Duplicate precomp (deep, nested too)", function () { call("TOOLS_duplicatePrecompDeep", [true]); }, "copy nested");
-    add(list, "tool:automask", "Tools", "Auto mask: shape layer to mask on image copy", function () { call("TOOLS_autoMask", [JSON.stringify({ mode: "add", dup: true, hide: true, del: false, inverted: false, feather: 0, label: core.autoMaskLabel ? core.autoMaskLabel() : "" })]); }, "masking shape duplicate");
+    add(list, "tool:automask", "Tools", "Auto mask: shape layer to mask on image copy", function () { call("TOOLS_autoMask", [JSON.stringify({ mode: "add", dup: true, hide: true, del: origDel("mask"), inverted: false, feather: 0, label: core.autoMaskLabel ? core.autoMaskLabel() : "" })]); }, "masking shape duplicate");
     add(list, "tool:color:sel", "Tools", "Color-code selected layers", function () { call("TOOLS_autoColorCode", ["selected"]); }, "label");
     add(list, "tool:color:all", "Tools", "Color-code whole comp", function () { call("TOOLS_autoColorCode", ["all"]); }, "label");
     function saveFrame(fmt) {

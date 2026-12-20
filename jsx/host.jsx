@@ -4352,7 +4352,7 @@ function _unpreMatchPasted(pasted, snaps) {
   return out;
 }
 
-function TOOLS_unprecompose(attrMode) {
+function TOOLS_unprecompose(attrMode, delPre) {
   // ---- strict checks first: if any fails, leave quietly (no exception, nothing touched) ----
   var comp = app.project ? app.project.activeItem : null;
   if (!(comp instanceof CompItem)) { return _notice("Open a composition first."); }                       // 1) active comp
@@ -4476,15 +4476,23 @@ function TOOLS_unprecompose(attrMode) {
       // 3) Copy Attributes: carry the pre-comp layer's effects over to the extracted layers.
       var fxNote = copyAttrs ? _unpreCopyEffects(comp, preLayer, sortedPasted, copyCmd, pasteCmd) : "";
 
-      // 4) Hide (don't delete) the original pre-comp layer, as a safety net.
-      preLayer.enabled = false;
-      preLayer.name = preName + " (unprecomposed)";
+      // 4) The original pre-comp layer: removed when Settings > Layers asks for it (delPre), otherwise hidden
+      // (not deleted) as a safety net.
+      var removePre = (delPre === true || delPre === "true");
+      var preNote;
+      if (removePre) {
+        try { preLayer.remove(); preNote = " The original pre-comp layer was deleted."; }
+        catch (rmErr) { preLayer.enabled = false; preLayer.name = preName + " (unprecomposed)"; preNote = " The pre-comp layer could not be deleted, so it was disabled."; }
+      } else {
+        preLayer.enabled = false;
+        preLayer.name = preName + " (unprecomposed)";
+        preNote = " The original pre-comp layer was disabled, not deleted.";
+      }
 
       var modeNote = copyAttrs
         ? " Pre-comp transform merged in."
         : " Pre-comp effects, masks and transform were discarded (raw layers).";
-      return _ok(sortedPasted.length + ' layer(s) extracted from "' + preName + '".' + modeNote + fxNote +
-        " The original pre-comp layer was disabled, not deleted.");
+      return _ok(sortedPasted.length + ' layer(s) extracted from "' + preName + '".' + modeNote + fxNote + preNote);
     } finally {
       app.endUndoGroup();
     }

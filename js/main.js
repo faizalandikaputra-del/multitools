@@ -3663,7 +3663,7 @@
               '<option value="char">Character</option><option value="word">Word</option><option value="line">Lines</option>' +
             '</select>' +
           '</div>' +
-          '<div class="chips"><label class="chip chip-solo"><input type="checkbox" id="split-del"><span>Delete original</span></label></div>' +
+          '<div class="chips"><label class="chip chip-solo"><input type="checkbox" id="split-del" data-orig-del="split"><span>Delete original</span></label></div>' +
           '<button class="btn-apply" data-tool-action="split-text">Split Text</button>' +
         '</div>' +
 
@@ -3706,6 +3706,7 @@
             '<label class="chip"><input type="radio" name="unpre-mode" value="copy" checked><span>Copy Attributes</span></label>' +
             '<label class="chip"><input type="radio" name="unpre-mode" value="delete"><span>Delete Attributes</span></label>' +
           '</div>' +
+          '<div class="chips"><label class="chip chip-solo"><input type="checkbox" id="unpre-del" data-orig-del="unpre"><span>Delete pre-comp layer</span></label></div>' +
           '<button class="btn-apply" data-tool-action="unprecompose">Unprecompose Selected Layer</button>' +
         '</div>' +
 
@@ -3725,7 +3726,7 @@
           '<label class="chip chip-solo"><input type="checkbox" id="am-dup" checked><span>Duplicate the image layer</span></label>' +
           '<div class="chips">' +
             '<label class="chip"><input type="checkbox" id="am-hide" checked><span>Hide shape layer</span></label>' +
-            '<label class="chip"><input type="checkbox" id="am-del"><span>Delete shape layer</span></label>' +
+            '<label class="chip"><input type="checkbox" id="am-del" data-orig-del="mask"><span>Delete shape layer</span></label>' +
           '</div>' +
           '<label class="chip chip-solo"><input type="checkbox" id="am-inv"><span>Invert mask</span></label>' +
           '<div class="param">' +
@@ -3855,6 +3856,7 @@
       (function () {                                   // Auto Mask: Delete shape layer replaces Hide, so Hide is greyed out while Delete is on
         var amDel = wrap.querySelector("#am-del"), amHide = wrap.querySelector("#am-hide");
         if (amDel && amHide) { amDel.addEventListener("change", function () { amHide.disabled = amDel.checked; }); }
+        ToolOrig.sync(wrap);                           // Delete original / shape / pre-comp boxes start from Settings > Layers
       })();
 
       (function () {
@@ -3906,7 +3908,7 @@
             call = Bridge.call("TOOLS_trimToPlayhead", [edge]);
           } else if (action === "unprecompose") {
             var attrMode = wrap.querySelector('input[name="unpre-mode"]:checked').value;
-            call = Bridge.call("TOOLS_unprecompose", [attrMode]);
+            call = Bridge.call("TOOLS_unprecompose", [attrMode, ToolOrig.get("unpre")]);
           } else if (action === "optimize") {
             var optRes = wrap.querySelector('input[name="optimize-res"]:checked').value;
             call = Bridge.call("TOOLS_optimizeAE", [optRes]);
@@ -6354,7 +6356,7 @@
         if (window.MTPro) { window.MTPro.reset(); }              // Settings > Density / Toast back to default
         Motion.set(true);
         if ($("anim-enabled")) { $("anim-enabled").checked = true; }
-        Store.remove("autoParent"); Store.remove("presetFolder");
+        Store.remove("autoParent"); Store.remove("presetFolder"); ToolOrig.reset();
         if ($("el-auto-parent")) { $("el-auto-parent").checked = false; }
         if (self.motionObjectUrl) { URL.revokeObjectURL(self.motionObjectUrl); self.motionObjectUrl = null; }
         self.applyColor(null); self.applyImage(null); self.applyTheme(null); self.applyMotion(null, null);
@@ -6377,6 +6379,33 @@
     get: function () { return Store.get(this.key) === "1"; },
     set: function (on) { Store.set(this.key, on ? "1" : "0"); }
   };
+
+  // ---------------------------------------------------------
+  // Original layers: should Unprecompose / Split Text / Auto Mask remove the source layer? ONE value per tool
+  // (mtx.delUnpre / mtx.delSplit / mtx.delMask, "1" = delete), shared by the Settings switch (#opt-del-*), the
+  // checkbox in the Tools card and the keyboard shortcut. Every checkbox with data-orig-del follows it. No host calls.
+  // ---------------------------------------------------------
+  var ToolOrig = {
+    keys: { unpre: "delUnpre", split: "delSplit", mask: "delMask" },
+    get: function (k) { return Store.get(this.keys[k]) === "1"; },
+    set: function (k, on) { Store.set(this.keys[k], on ? "1" : "0"); this.sync(document); },
+    sync: function (root) {
+      var boxes = (root || document).querySelectorAll("input[data-orig-del]"), i, b, on, hide;
+      for (i = 0; i < boxes.length; i++) {
+        b = boxes[i]; on = this.get(b.getAttribute("data-orig-del"));
+        if (b.checked !== on) { b.checked = on; }
+        if (b.id === "am-del") {
+          hide = b.closest ? b.closest(".ta-section") : null; hide = hide ? hide.querySelector("#am-hide") : null;
+          if (hide) { hide.disabled = on; }
+        }
+      }
+    },
+    reset: function () { var k; for (k in this.keys) { if (this.keys.hasOwnProperty(k)) { Store.remove(this.keys[k]); } } this.sync(document); }
+  };
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t && t.getAttribute && t.getAttribute("data-orig-del")) { ToolOrig.set(t.getAttribute("data-orig-del"), t.checked); }
+  });
 
   var EasyLayerOptions = {
     render: function () {
@@ -8598,6 +8627,7 @@
     runTool: runTool,
     SaveFrame: SaveFrame,
     autoMaskLabel: function () { return EasyLayerLabels.get("automask"); },
+    origDel: function (k) { return ToolOrig.get(k); },
     splitLabels: function () { return [EasyLayerLabels.get("split-pieces"), EasyLayerLabels.get("split-controller")]; },
     currentTab: function () { return currentTab; }
   };
@@ -8606,6 +8636,7 @@
   // Boot
   // ---------------------------------------------------------
   document.addEventListener("DOMContentLoaded", function () {
+    ToolOrig.sync(document);                                   // Settings switches start from the saved values
     // The Shortcutz tab was removed. Wipe everything it left behind so nothing is restored later from the
     // settings mirror file: pinned items, tile customization, its entry in the saved tab order, and the
     // tile icon / background images it copied into Documents/MyMultitoolExtension/Backgrounds.

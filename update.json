@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.312",
-    "changelog":  "- Update 1.8.312",
+    "latest_version":  "1.8.313",
+    "changelog":  "- Update 1.8.313",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -532,7 +532,7 @@
                   },
                   {
                       "path":  "neucurve/assets/index.js",
-                      "sha256":  "e75a7da928393f2a30183090a3e5dae83de194f64b5dc68942ec3c715fef576d"
+                      "sha256":  "27546d0ca9d13838c5fa4188c2f03dc23495f57f3ca03a792def0fd2b14c95ba"
                   },
                   {
                       "path":  "neucurve/CSInterface.js",
@@ -540,7 +540,7 @@
                   },
                   {
                       "path":  "neucurve/index.html",
-                      "sha256":  "20e639cb01509ab41a17691b793c5ecdba800dafc664df5da8c3f6e9149a54c3"
+                      "sha256":  "1f71a9776f8a7edd1369fd8c29f60a7a1135d4dcd93b0882f6be717119272c13"
                   },
                   {
                       "path":  "neucurve/nc-apply-glow.css",
@@ -876,7 +876,7 @@
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "8889bbcd69965eed33721aaa82303691a7d094f3d2a218825ea692e21666fcb5"
+                      "sha256":  "4fe82a540a1a06943c40a83e0c26721bbf0dac6e5cf9f99c0b7d7e95f6b38619"
                   }
               ]
 }

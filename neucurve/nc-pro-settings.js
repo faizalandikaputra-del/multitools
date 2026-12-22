@@ -15,7 +15,7 @@
     uiColor: "#FFFFFF", graphLineColor: "#FFFFFF", handleColor: "#FFFFFF",
     bgImagePath: "", bgOpacity: "1", bgOrig: "false", gWp: "", gHp: "", gWl: "", gHl: "",
     hStyle: "circle", hSize: "4.5", hLine: "1.2", hImg: "",
-    autoApply: "false", overshoot: "true", motionPreview: "1", layoutMode: "auto",
+    autoApply: "false", overshoot: "true", edgeHold: "heavy", motionPreview: "1", layoutMode: "auto",
     hidePresets: "false", hideGraph: "false", showPresetNames: "true"
   };
   var GROUPS = {
@@ -25,7 +25,7 @@
     colors: ["uiColor", "graphLineColor", "handleColor", "graphSolid"],
     media: ["bgImagePath", "bgOpacity", "bgOrig", "gWp", "gHp", "gWl", "gHl"],
     handleStyle: ["hStyle", "hSize", "hLine", "hImg"],
-    behavior: ["autoApply", "overshoot", "motionPreview", "layoutMode"],
+    behavior: ["autoApply", "overshoot", "edgeHold", "motionPreview", "layoutMode"],
     view: ["hidePresets", "hideGraph"],
     cards: ["cardStyle", "cardShape", "boxStyle", "showPresetNames"]
   };
@@ -228,6 +228,7 @@
     seg("ncpCardStyle", "cardStyle");
     seg("ncpCardShape", "cardShape");
     seg("ncpBoxStyle", "boxStyle");
+    seg("ncpEdgeHold", "edgeHold");
     resetGroup("ncpCardsReset", "cards");
 
     /* Reset buttons for the groups that had none */

@@ -1,6 +1,6 @@
 {
-    "latest_version":  "1.8.314",
-    "changelog":  "- Update 1.8.314",
+    "latest_version":  "1.8.315",
+    "changelog":  "- Update 1.8.315",
     "files":  [
                   {
                       "path":  "css/ambient-orbs.css",
@@ -532,7 +532,7 @@
                   },
                   {
                       "path":  "neucurve/assets/index.js",
-                      "sha256":  "27546d0ca9d13838c5fa4188c2f03dc23495f57f3ca03a792def0fd2b14c95ba"
+                      "sha256":  "33c1c52b2bdc3773824d670ff63bb49e287c0af33015be172c829f4597017c7d"
                   },
                   {
                       "path":  "neucurve/CSInterface.js",
@@ -540,7 +540,7 @@
                   },
                   {
                       "path":  "neucurve/index.html",
-                      "sha256":  "1f71a9776f8a7edd1369fd8c29f60a7a1135d4dcd93b0882f6be717119272c13"
+                      "sha256":  "0fff8ba3041f6c815e55aa745ad5ebfc63e10146cbe823cf9bd639062a6eb0e5"
                   },
                   {
                       "path":  "neucurve/nc-apply-glow.css",
@@ -780,7 +780,7 @@
                   },
                   {
                       "path":  "neucurve/nc-pro-settings.js",
-                      "sha256":  "567713060aee4220a2c937119b1eebe0707ed370f8e38af60238d9ce926c2ebf"
+                      "sha256":  "494de2d1a7604d2d77df8f4194c5c1cd2839128addfc507fc06234955d17de3f"
                   },
                   {
                       "path":  "neucurve/nc-quick.js",
@@ -872,11 +872,11 @@
                   },
                   {
                       "path":  "neucurve/settings.html",
-                      "sha256":  "4336df7f988162082ce9cce7f2547abd707cce667a8780fb6d1af6af686ddeea"
+                      "sha256":  "bff6fdafbbb5114e728e848c8df24b98582be3ae98c1dd6e907d6a5060e11a85"
                   },
                   {
                       "path":  "README.txt",
-                      "sha256":  "44514add5fe9688a8811927b7c5307bcf5909d1a8cac0eef1ea181c0193e27c8"
+                      "sha256":  "d70ab667b797ef0f05ac5791352ee2743021019522de3189c531411f9b88fcf1"
                   }
               ]
 }
